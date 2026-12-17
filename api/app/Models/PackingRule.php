@@ -6,7 +6,11 @@ use App\Models\Concerns\Auditable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 
-/** How an order is packed into cartons. */
+/**
+ * How an order is packed into cartons.
+ *
+ * @property list<array{size_id: int, quantity: int}>|null $size_ratio
+ */
 #[Fillable(['order_id', 'method', 'pieces_per_carton', 'size_ratio', 'instructions'])]
 class PackingRule extends Model
 {

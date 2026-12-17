@@ -1,5 +1,6 @@
 import { createClient } from '@orvyx/api-client'
 import { getValidToken, refreshTokens } from './auth/oauth'
+import { operatorHeaders } from './auth/operator'
 import { useAuth } from './auth/store'
 import { config } from './lib/config'
 import { batchHeaders } from './station/batch'
@@ -8,7 +9,8 @@ import { batchHeaders } from './station/batch'
 export const api = createClient({
   baseUrl: config.apiBase(),
   getToken: getValidToken,
-  headers: batchHeaders,
+  // A shared store computer signs with a staff PIN, a floor computer with an operator PIN.
+  headers: () => ({ ...batchHeaders(), ...operatorHeaders() }),
   onUnauthorized: async () => {
     const renewed = await refreshTokens()
     if (!renewed) useAuth.getState().clear()

@@ -1,6 +1,8 @@
 <?php
 
+use App\Support\Alerts;
 use App\Support\Backups;
+use App\Support\Licence;
 use App\Support\Payments;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
@@ -9,6 +11,13 @@ Artisan::command('payments:notify-overdue', function () {
     $this->info(Payments::notifyOverdue().' overdue invoices reported.');
 })->purpose('Tell those who watch payments about newly overdue invoices');
 
+Artisan::command('alerts:send', function (Alerts $alerts) {
+    if (Licence::has('production')) {
+        $this->info("{$alerts->send()} new alerts");
+    }
+})->purpose('Tell people about lines behind target and materials running short');
+
+Schedule::command('alerts:send')->everyFifteenMinutes()->withoutOverlapping();
 Schedule::command('payments:notify-overdue')->dailyAt('08:00')->timezone((string) config('inventory.timezone'));
 
 Artisan::command('backup:run', function () {

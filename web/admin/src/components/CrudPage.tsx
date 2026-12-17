@@ -1,3 +1,4 @@
+import { fetchOptions } from '../lib/options'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useState, type ReactNode } from 'react'
 import { ApiError } from '@orvyx/api-client'
@@ -43,7 +44,7 @@ export interface CrudField {
   hint?: string
   options?: FieldOption[]
   /** Options fetched from the API instead (roles for a user, permissions for a role); `map` turns one item of `data` into an option. */
-  optionsFrom?: { endpoint: string; map: (item: never) => FieldOption; /** Keeps only some of the fetched items. */ filter?: (item: never) => boolean }
+  optionsFrom?: { endpoint: string; /** One list inside `data`, for catalog answers. */ pluck?: string; map: (item: never) => FieldOption; /** Keeps only some of the fetched items. */ filter?: (item: never) => boolean }
   /** Field is shown (and sent) only when this returns true; `row` is null on create. */
   when?: (values: Record<string, unknown>, row: Row | null) => boolean
   /** A number field that may be emptied: a blank value is sent as null instead of being left out. */
@@ -306,7 +307,7 @@ export function CrudPage({ config }: { config: CrudConfig }) {
   )
 }
 
-function CrudForm({ config, row, onDone, onCancel }: { config: CrudConfig; row: Row | null; onDone: () => void; onCancel: () => void }) {
+export function CrudForm({ config, row, onDone, onCancel }: { config: CrudConfig; row: Row | null; onDone: () => void; onCancel: () => void }) {
   const queryClient = useQueryClient()
   const [values, setValues] = useState<Record<string, unknown>>(() => ({ ...blank(config.fields), ...(row ? (config.toForm?.(row) ?? row) : {}) }))
   const [errors, setErrors] = useState<Record<string, string>>({})
@@ -364,10 +365,10 @@ function CrudForm({ config, row, onDone, onCancel }: { config: CrudConfig; row: 
 function OptionsField({ field, value, error, onChange }: { field: CrudField; value: unknown; error?: string; onChange: (value: unknown) => void }) {
   const remote = field.optionsFrom
   const options = useQuery({
-    queryKey: ['options', remote?.endpoint, 'field'],
+    queryKey: ['options', remote?.endpoint, remote?.pluck, 'field'],
     enabled: remote !== undefined,
     staleTime: 60_000,
-    queryFn: async () => ((await api.request('GET', remote!.endpoint)) as { data: never[] }).data.filter(remote!.filter ?? (() => true)).map(remote!.map),
+    queryFn: async () => (await fetchOptions(remote!.endpoint, remote!.pluck)).filter(remote!.filter ?? (() => true)).map(remote!.map),
   })
 
   return (

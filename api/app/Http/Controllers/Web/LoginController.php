@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
+use App\Support\Audit;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -27,10 +28,14 @@ class LoginController extends Controller
         ]);
 
         if (! Auth::guard('web')->attempt([...$credentials, 'suspended_at' => null])) {
+            Audit::record('sign_in_failed', new: ['email' => $credentials['email']]);
+
             return back()->withErrors(['email' => 'These credentials do not match our records.'])->onlyInput('email');
         }
 
         $request->session()->regenerate();
+
+        Audit::record('signed_in', Auth::guard('web')->user());
 
         return redirect()->intended(url('/'));
     }
@@ -38,6 +43,10 @@ class LoginController extends Controller
     /** Ends the browser session and returns to the admin app's signed-out page. */
     public function destroy(Request $request): RedirectResponse
     {
+        if (($user = Auth::guard('web')->user()) !== null) {
+            Audit::record('signed_out', $user);
+        }
+
         Auth::guard('web')->logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();

@@ -106,6 +106,10 @@ final class Orders
             throw ValidationException::withMessages(['status' => 'Enter the quantities and the bill of materials before confirming.']);
         }
 
+        if ($status === 'cancelled' && $order->packingLists()->whereHas('delivery')->exists()) {
+            throw ValidationException::withMessages(['status' => 'Goods of this order have left the factory, so it cannot be cancelled.']);
+        }
+
         DB::transaction(function () use ($order, $status): void {
             $order->forceFill(['status' => $status])->save();
 

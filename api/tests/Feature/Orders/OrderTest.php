@@ -30,7 +30,7 @@ function orderFixtures(): array
 
 function merchandiser(): void
 {
-    actingAsRole('merch', ['orders.view', 'orders.create', 'orders.update', 'orders.delete', 'order_plans.view', 'order_plans.update', 'styles.view', 'styles.create', 'styles.update']);
+    actingAsRole('merch', ['orders.view', 'orders.create', 'orders.update', 'orders.delete', 'orders.close', 'order_plans.view', 'order_plans.update', 'styles.view', 'styles.create', 'styles.update']);
 }
 
 it('copies the style bill of materials into a new order and works out what it needs', function () {

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Support\Licence;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Spatie\Permission\Models\Permission;
@@ -24,6 +25,8 @@ class MeController extends Controller
         $permissions = $user->isSuperadmin()
             ? Permission::query()->where('guard_name', 'api')->orderBy('name')->pluck('name')
             : $user->getAllPermissions()->pluck('name')->sort()->values();
+
+        $permissions = $permissions->filter(Licence::allows(...))->values();
 
         return response()->json([
             'data' => [

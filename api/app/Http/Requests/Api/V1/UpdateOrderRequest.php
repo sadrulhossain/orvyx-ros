@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Api\V1;
 
 use App\Models\Order;
+use Brick\Math\BigDecimal;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;
 
@@ -35,6 +36,11 @@ class UpdateOrderRequest extends FormRequest
 
             if (! $order instanceof Order) {
                 return;
+            }
+
+            if (! $order->isLocked() && $order->unit_price !== null && (($this->has('currency') && $this->input('currency') !== $order->currency)
+                || (is_numeric($this->input('exchange_rate')) && ! BigDecimal::of((string) $this->input('exchange_rate'))->isEqualTo((string) $order->exchange_rate)))) {
+                $validator->errors()->add('currency', 'The currency and rate are fixed by the quotation.');
             }
 
             if ($order->isLocked()) {

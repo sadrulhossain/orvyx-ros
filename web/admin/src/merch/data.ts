@@ -33,6 +33,9 @@ export const ORDER_STATUSES = [
   { value: 'draft', label: 'Draft' },
   { value: 'confirmed', label: 'Confirmed' },
   { value: 'planned', label: 'Planned' },
+  { value: 'in_production', label: 'In production' },
+  { value: 'packed', label: 'Packed' },
+  { value: 'delivered', label: 'Delivered' },
   { value: 'closed', label: 'Closed' },
   { value: 'cancelled', label: 'Cancelled' },
 ]

@@ -10,7 +10,7 @@ use Illuminate\Validation\ValidationException;
 /** The order plan: material requirements with wastage, and the batches the pieces travel in. */
 final class OrderPlanner
 {
-    public function __construct(private readonly Requirements $requirements) {}
+    public function __construct(private readonly ProcessTemplates $templates, private readonly Requirements $requirements) {}
 
     /**
      * Creates or rebuilds the plan and marks the order planned.
@@ -42,6 +42,8 @@ final class OrderPlanner
 
             SyncLines::sync($plan->materials(), $requirements, ['material_id']);
             $this->batches($order, $size);
+            // The floor works through its own copy of the garment's stages.
+            $this->templates->copyTo($order);
             $order->forceFill(['status' => 'planned'])->save();
 
             return $plan;
@@ -58,6 +60,10 @@ final class OrderPlanner
                 throw ValidationException::withMessages(['order' => 'Only a planned order can be unplanned.']);
             }
 
+            // A planned order has no cut lays: the first cut puts it in production.
+            $order->lays->each->delete();
+            $order->allocations->each->delete();
+            $order->stages->each->delete();
             $order->batches()->delete();
             $order->plan()->first()?->delete();
             $order->forceFill(['status' => 'confirmed'])->save();

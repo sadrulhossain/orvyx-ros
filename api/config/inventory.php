@@ -124,6 +124,10 @@ return [
             'confirmed' => ['closed', 'cancelled'],
             // Set by saving the order plan, and left by removing it.
             'planned' => ['closed', 'cancelled'],
+            // Set by cutting, packing and dispatch.
+            'in_production' => ['closed', 'cancelled'],
+            'packed' => ['closed'],
+            'delivered' => ['closed'],
             'closed' => [],
             'cancelled' => [],
         ],

@@ -30,7 +30,7 @@ class Order extends Model implements Attachable
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['order_date' => 'date', 'delivery_date' => 'date', 'approval_date' => 'date', 'exchange_rate' => 'decimal:6', 'size_ratio' => 'array'];
+        return ['order_date' => 'date', 'delivery_date' => 'date', 'approval_date' => 'date', 'exchange_rate' => 'decimal:6', 'unit_price' => 'integer', 'production_days' => 'integer', 'is_abnormal' => 'boolean', 'size_ratio' => 'array'];
     }
 
     /**
@@ -77,6 +77,60 @@ class Order extends Model implements Attachable
     public function bomLines(): HasMany
     {
         return $this->hasMany(OrderBomLine::class)->orderBy('id');
+    }
+
+    /** @return HasMany<MaterialReceipt, $this> */
+    public function receipts(): HasMany
+    {
+        return $this->hasMany(MaterialReceipt::class);
+    }
+
+    /** @return HasMany<OrderStage, $this> */
+    public function stages(): HasMany
+    {
+        return $this->hasMany(OrderStage::class);
+    }
+
+    /** @return HasMany<LineAllocation, $this> */
+    public function allocations(): HasMany
+    {
+        return $this->hasMany(LineAllocation::class);
+    }
+
+    /** @return HasMany<Lay, $this> */
+    public function lays(): HasMany
+    {
+        return $this->hasMany(Lay::class);
+    }
+
+    /** @return HasMany<Bundle, $this> */
+    public function bundles(): HasMany
+    {
+        return $this->hasMany(Bundle::class);
+    }
+
+    /** @return HasMany<Carton, $this> */
+    public function cartons(): HasMany
+    {
+        return $this->hasMany(Carton::class);
+    }
+
+    /** @return HasMany<PackingList, $this> */
+    public function packingLists(): HasMany
+    {
+        return $this->hasMany(PackingList::class);
+    }
+
+    /** @return HasMany<OrderLineSetup, $this> */
+    public function lineSetups(): HasMany
+    {
+        return $this->hasMany(OrderLineSetup::class);
+    }
+
+    /** Neither closed nor cancelled. */
+    public function isOpen(): bool
+    {
+        return ! $this->isLocked();
     }
 
     /** @return HasOne<PackingRule, $this> */

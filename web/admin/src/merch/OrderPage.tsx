@@ -5,6 +5,9 @@ import { useAuth } from '../auth/store'
 import { AttachmentPanel } from '../components/AttachmentPanel'
 import { IconButton } from '../components/IconButton'
 import { toast } from '../components/Toast'
+import { LineSetupPlanner } from '../floor/components/LineSetupPlanner'
+import { Receipts } from '../floor/components/Receipts'
+import { Stages } from '../floor/components/Stages'
 import { BomEditor, type BomLine } from './BomEditor'
 import { Breakdown, type OrderLine } from './Breakdown'
 import { showError, statusLabel } from './data'
@@ -21,6 +24,11 @@ interface Order extends Approval {
   order_date: string
   delivery_date: string | null
   status: string
+  quantity: number
+  unit_price: string | null
+  currency: string
+  production_days: number | null
+  is_abnormal: boolean
   next_statuses: string[]
   editable: boolean
   size_ratio: Record<string, number>
@@ -48,7 +56,7 @@ export function OrderPage() {
   const refresh = () =>
     Promise.all([['order', id], ['order-plan', o.id], ['record', `/v1/orders/${o.id}/reservations`], ['crud', '/v1/orders']].map((queryKey) => queryClient.invalidateQueries({ queryKey })))
 
-  async function save(method: 'PUT' | 'POST' | 'DELETE', path: string, body: Record<string, unknown> | undefined, done: string): Promise<boolean> {
+  async function save(method: 'PUT' | 'POST' | 'PATCH' | 'DELETE', path: string, body: Record<string, unknown> | undefined, done: string): Promise<boolean> {
     try {
       await api.request(method, `/v1/orders/${o.id}${path}`, { body })
       await refresh()
@@ -87,14 +95,33 @@ export function OrderPage() {
           </p>
         </div>
         {can('orders.update') && (
-          <div className="flex gap-2">
-            {o.next_statuses.map((status) => (
+          <div className="flex flex-wrap gap-2">
+            {can('cutting.view') && ['planned', 'in_production'].includes(o.status) && (
+              <Link to={`/cutting/${o.id}`} className="btn btn-secondary">
+                Cutting
+              </Link>
+            )}
+            {can('cartons.view') && ['in_production', 'packed', 'delivered'].includes(o.status) && (
+              <Link to={`/packing/${o.id}`} className="btn btn-secondary">
+                Packing
+              </Link>
+            )}
+            {['packed', 'delivered', 'closed'].includes(o.status) && (
+              <IconButton showText variant="secondary" icon="shield" label={o.is_abnormal ? 'Mark as normal' : 'Mark as abnormal'} onClick={() => void save('PATCH', '/abnormal', { is_abnormal: !o.is_abnormal }, 'Saved')} />
+            )}
+            {o.next_statuses.filter((status) => status !== 'closed' || can('orders.close')).map((status) => (
               <IconButton key={status} showText variant={status === 'cancelled' ? 'secondary' : 'primary'} icon={status === 'cancelled' ? 'x' : 'check'} label={ACTIONS[status] ?? status} onClick={() => void move(status)} />
             ))}
           </div>
         )}
       </header>
 
+      {o.production_days !== null && (
+        <p className="text-ink-muted">
+          {o.unit_price !== null && `Price ${Number(o.unit_price).toFixed(2)} ${o.currency} a piece, `}
+          {o.production_days} production days (fixed by the quotation)
+        </p>
+      )}
       {o.status === 'planned' && <p className="text-ink-muted">Quantities and materials are fixed while the order is planned. Remove the plan to change them.</p>}
 
       <div className="space-y-2">
@@ -133,6 +160,10 @@ export function OrderPage() {
           <OrderPlan orderId={o.id} status={o.status} onChange={refresh} />
         </div>
       )}
+
+      {can('material_readiness.view') && !['draft', 'confirmed'].includes(o.status) && <Receipts order={o} />}
+      {can('line_plans.view') && ['confirmed', 'planned', 'in_production'].includes(o.status) && <LineSetupPlanner orderId={o.id} editable={can('line_plans.update')} />}
+      {can('order_plans.view') && <Stages order={o as never} />}
 
       {can('reservations.view') && (
         <div className="space-y-2">

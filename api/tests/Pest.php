@@ -8,6 +8,8 @@ use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
 use Tests\TestCase;
 
+require_once __DIR__.'/FloorHelpers.php';
+
 pest()->extend(TestCase::class)->use(RefreshDatabase::class)->in('Feature');
 
 /**

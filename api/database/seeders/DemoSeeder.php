@@ -14,6 +14,7 @@ use App\Models\Style;
 use App\Models\Supplier;
 use App\Models\Unit;
 use App\Models\User;
+use App\Support\Licence;
 use App\Support\OrderPlanner;
 use App\Support\Orders;
 use App\Support\Payments;
@@ -50,6 +51,10 @@ class DemoSeeder extends Seeder
         Auth::guard(ModuleSeeder::GUARD)->setUser($admin);
 
         DB::transaction(fn () => $this->fill());
+
+        if (Licence::has('production')) {
+            $this->call(ProductionDemoSeeder::class);
+        }
     }
 
     private function fill(): void

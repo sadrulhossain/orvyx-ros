@@ -43,7 +43,7 @@ final class MenuTree
 
             $visible = $menu->permission_name === null
                 ? $children !== []
-                : $user->can($menu->permission_name);
+                : Licence::allows($menu->permission_name) && $user->can($menu->permission_name);
 
             if (! $visible) {
                 continue;

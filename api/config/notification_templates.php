@@ -83,4 +83,18 @@ return [
         'email' => false,
     ],
 
+    'alert.behind' => [
+        'subject' => 'Line {line} is behind target',
+        'body' => 'Line {line} is at {percent}% of target today.',
+        'in_app' => true,
+        'email' => false,
+    ],
+
+    'alert.shortage' => [
+        'subject' => '{material} is short for order {order}',
+        'body' => '{order}: {material} is short by {quantity}, needed {date}.',
+        'in_app' => true,
+        'email' => false,
+    ],
+
 ];

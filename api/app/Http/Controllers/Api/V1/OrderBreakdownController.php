@@ -140,6 +140,11 @@ class OrderBreakdownController extends Controller
     {
         Gate::authorize('update', $order);
         Orders::assertOpen($order);
+
+        if ($order->lays()->where('status', 'cut')->exists()) {
+            throw ValidationException::withMessages(['order' => 'Fabric of this order is already cut.']);
+        }
+
         $order->update(['approval_date' => null, 'approval_reference' => null, 'approved_by' => null]);
 
         return $this->detail($order);
@@ -150,6 +155,11 @@ class OrderBreakdownController extends Controller
     {
         Gate::authorize('update', $order);
         $status = $request->validate(['status' => ['required', Rule::in($order->nextStatuses())]])['status'];
+
+        // Closing needs the general manager's approval.
+        if ($status === 'closed') {
+            Gate::authorize('orders.close');
+        }
         Orders::setStatus($order, (string) $status);
 
         return $this->detail($order);

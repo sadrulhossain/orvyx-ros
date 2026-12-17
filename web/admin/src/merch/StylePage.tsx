@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router'
 import { api } from '../api'
 import { useAuth } from '../auth/store'
 import { AttachmentPanel } from '../components/AttachmentPanel'
+import { OperationBreakdown } from '../floor/components/OperationBreakdown'
 import { BomEditor, type BomLine } from './BomEditor'
 
 interface Style {
@@ -17,6 +18,7 @@ interface Style {
 export function StylePage() {
   const { id } = useParams()
   const canEdit = useAuth((s) => s.can('styles.update'))
+  const canOperations = useAuth((s) => s.can('operations.view'))
   const queryClient = useQueryClient()
   const style = useQuery({ queryKey: ['style', id], queryFn: async () => ((await api.request('GET', `/v1/styles/${id}`)) as { data: Style }).data })
 
@@ -47,6 +49,7 @@ export function StylePage() {
           await queryClient.invalidateQueries({ queryKey: ['crud', '/v1/styles'] })
         }}
       />
+      {canOperations && <OperationBreakdown styleId={s.id} />}
       <div className="card p-4">
         <AttachmentPanel type="style" id={s.id} canEdit={canEdit} />
       </div>

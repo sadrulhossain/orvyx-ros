@@ -33,4 +33,11 @@ class Style extends Model implements Attachable
     {
         return $this->hasMany(StyleBomLine::class)->orderBy('id');
     }
+
+    /** The operation breakdown of the style, by stage. */
+    /** @return HasMany<OperationBreakdown, $this> */
+    public function operations(): HasMany
+    {
+        return $this->hasMany(OperationBreakdown::class);
+    }
 }
