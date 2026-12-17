@@ -5,22 +5,28 @@ import { useAuth } from '../auth/store'
 import { AttachmentPanel } from '../components/AttachmentPanel'
 import { IconButton } from '../components/IconButton'
 import { toast } from '../components/Toast'
+import { BomEditor, type BomLine } from './BomEditor'
 import { Breakdown, type OrderLine } from './Breakdown'
 import { showError, statusLabel } from './data'
+import { ApprovalForm, PackingForm, SplitForm, type Approval, type PackingRule } from './OrderForms'
 import { OrderPlan } from './OrderPlan'
 import { Reservations } from './Reservations'
 
-interface Order {
+interface Order extends Approval {
   id: number
   number: string
   buyer: string
   style: string
-  buyer_reference: string | null
+  buyer_po: string | null
   order_date: string
-  ship_date: string | null
+  delivery_date: string | null
   status: string
   next_statuses: string[]
+  editable: boolean
+  size_ratio: Record<string, number>
   lines: OrderLine[]
+  bom_lines: BomLine[]
+  packing_rule: PackingRule | null
 }
 
 const ACTIONS: Record<string, string> = { confirmed: 'Confirm order', closed: 'Close order', cancelled: 'Cancel order' }
@@ -36,8 +42,25 @@ export function OrderPage() {
 
   const o = order.data
   const locked = o.next_statuses.length === 0
-  const canEdit = can('orders.update') && !locked
-  const refresh = () => Promise.all([['order', id], ['order-plan', o.id], ['crud', '/v1/orders']].map((queryKey) => queryClient.invalidateQueries({ queryKey })))
+  const canChange = can('orders.update') && !locked
+  // Quantities and materials are fixed once the order is planned.
+  const canEdit = can('orders.update') && o.editable
+  const refresh = () =>
+    Promise.all([['order', id], ['order-plan', o.id], ['record', `/v1/orders/${o.id}/reservations`], ['crud', '/v1/orders']].map((queryKey) => queryClient.invalidateQueries({ queryKey })))
+
+  async function save(method: 'PUT' | 'POST' | 'DELETE', path: string, body: Record<string, unknown> | undefined, done: string): Promise<boolean> {
+    try {
+      await api.request(method, `/v1/orders/${o.id}${path}`, { body })
+      await refresh()
+      toast.success(done)
+
+      return true
+    } catch (error) {
+      showError(error, 'Could not save the order')
+
+      return false
+    }
+  }
 
   async function move(status: string) {
     if (status !== 'confirmed' && !window.confirm(`${ACTIONS[status]} ${o.number}? This cannot be undone.`)) return
@@ -60,7 +83,7 @@ export function OrderPage() {
           <h1 className="text-2xl font-semibold">Order {o.number}</h1>
           <p className="text-ink-muted">
             {o.buyer} · style {o.style} · ordered {o.order_date}
-            {o.ship_date ? ` · ships ${o.ship_date}` : ''} · <strong>{statusLabel(o.status)}</strong>
+            {o.delivery_date ? ` · delivery ${o.delivery_date}` : ''} · <strong>{statusLabel(o.status)}</strong>
           </p>
         </div>
         {can('orders.update') && (
@@ -71,6 +94,8 @@ export function OrderPage() {
           </div>
         )}
       </header>
+
+      {o.status === 'planned' && <p className="text-ink-muted">Quantities and materials are fixed while the order is planned. Remove the plan to change them.</p>}
 
       <div className="space-y-2">
         <h2 className="text-lg font-semibold">Colour and size breakdown</h2>
@@ -83,12 +108,29 @@ export function OrderPage() {
             await refresh()
           }}
         />
+        {canEdit && <SplitForm ratio={o.size_ratio} save={save} />}
+      </div>
+
+      <div className="space-y-2">
+        <h2 className="text-lg font-semibold">Bill of materials</h2>
+        <BomEditor
+          key={JSON.stringify(o.bom_lines)}
+          initial={o.bom_lines}
+          canEdit={canEdit}
+          onSave={async (lines) => {
+            await api.request('PUT', `/v1/orders/${o.id}/bom`, { body: { lines } })
+            await refresh()
+          }}
+        />
+        {canEdit && (
+          <IconButton showText variant="secondary" icon="download" label="Copy again from the style" onClick={() => window.confirm("Replace this order's materials with the style's current list?") && void save('POST', '/bom/copy', {}, 'Copied from the style')} />
+        )}
       </div>
 
       {can('order_plans.view') && (
         <div className="space-y-2">
           <h2 className="text-lg font-semibold">Order plan</h2>
-          <OrderPlan orderId={o.id} locked={locked} />
+          <OrderPlan orderId={o.id} status={o.status} onChange={refresh} />
         </div>
       )}
 
@@ -98,6 +140,16 @@ export function OrderPage() {
           <Reservations orderId={o.id} locked={locked} />
         </div>
       )}
+
+      <div className="space-y-2">
+        <h2 className="text-lg font-semibold">Packing</h2>
+        <PackingForm key={JSON.stringify(o.packing_rule)} rule={o.packing_rule} canEdit={canChange} save={save} />
+      </div>
+
+      <div className="space-y-2">
+        <h2 className="text-lg font-semibold">Buyer approval</h2>
+        <ApprovalForm approval={o} canEdit={canChange} save={save} />
+      </div>
 
       <div className="card p-4">
         <AttachmentPanel type="order" id={o.id} canEdit={can('orders.update')} />

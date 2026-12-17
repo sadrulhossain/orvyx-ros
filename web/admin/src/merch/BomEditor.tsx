@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { ApiError } from '@orvyx/api-client'
 import { IconButton } from '../components/IconButton'
 import { toast } from '../components/Toast'
-import { showError, useOptions, type Option } from './data'
+import { BOM_BASES, ROUNDINGS, showError, useOptions, type Option } from './data'
 
 export interface BomLine {
   material_id: number | string
@@ -10,9 +10,13 @@ export interface BomLine {
   size_id: number | string | null
   consumption: string
   wastage_percent: string
+  basis?: string
+  rounding?: string
+  by_colour_set?: boolean
+  notes?: string | null
 }
 
-const blankLine: BomLine = { material_id: '', colour_id: '', size_id: '', consumption: '', wastage_percent: '0' }
+const blankLine: BomLine = { material_id: '', colour_id: '', size_id: '', consumption: '', wastage_percent: '0', basis: 'per_piece', rounding: 'none', by_colour_set: false, notes: '' }
 
 /** What is sent: empty colour or size means every colour or size. */
 export const bomPayload = (lines: BomLine[]) =>
@@ -22,6 +26,10 @@ export const bomPayload = (lines: BomLine[]) =>
     size_id: l.size_id || null,
     consumption: l.consumption || null,
     wastage_percent: l.wastage_percent || '0',
+    basis: l.basis || 'per_piece',
+    rounding: l.rounding || 'none',
+    by_colour_set: Boolean(l.by_colour_set),
+    notes: l.notes || null,
   }))
 
 /** A bill of materials as an editable grid; saving replaces the whole list. */
@@ -58,6 +66,15 @@ export function BomEditor({ initial, canEdit, onSave }: { initial: BomLine[]; ca
       ))}
     </select>
   )
+  const choice = (index: number, field: 'basis' | 'rounding', label: string, options: { value: string; label: string }[]) => (
+    <select className="field !w-40" disabled={!canEdit} aria-label={`${label}, line ${index + 1}`} value={lines[index]![field] ?? options[0]!.value} onChange={(e) => set(index, { [field]: e.target.value })}>
+      {options.map((o) => (
+        <option key={o.value} value={o.value}>
+          {o.label}
+        </option>
+      ))}
+    </select>
+  )
   const decimal = (index: number, field: 'consumption' | 'wastage_percent', label: string) => (
     <input className="field !w-28 text-right" inputMode="decimal" disabled={!canEdit} aria-label={`${label}, line ${index + 1}`} value={lines[index]![field]} onChange={(e) => set(index, { [field]: e.target.value })} />
   )
@@ -68,7 +85,7 @@ export function BomEditor({ initial, canEdit, onSave }: { initial: BomLine[]; ca
         <table className="w-full text-left">
           <thead className="border-b border-line bg-surface-muted text-sm text-ink-muted">
             <tr>
-              {['Material', 'Garment colour', 'Garment size', 'Per piece', 'Wastage %', ''].map((h) => (
+              {['Material', 'Garment colour', 'Garment size', 'Counted', 'Quantity', 'Wastage %', 'Rounding', 'Per colour set', 'Notes', ''].map((h) => (
                 <th key={h} scope="col" className="px-2 py-2">
                   {h}
                 </th>
@@ -78,7 +95,7 @@ export function BomEditor({ initial, canEdit, onSave }: { initial: BomLine[]; ca
           <tbody>
             {lines.length === 0 && (
               <tr>
-                <td colSpan={6} className="px-3 py-3 text-ink-muted">
+                <td colSpan={11} className="px-3 py-3 text-ink-muted">
                   No materials yet.
                 </td>
               </tr>
@@ -94,8 +111,16 @@ export function BomEditor({ initial, canEdit, onSave }: { initial: BomLine[]; ca
                   </td>
                   <td className="px-2 py-1">{select(i, 'colour_id', 'Garment colour', colours, 'All colours')}</td>
                   <td className="px-2 py-1">{select(i, 'size_id', 'Garment size', sizes, 'All sizes')}</td>
-                  <td className="px-2 py-1">{decimal(i, 'consumption', 'Per piece')}</td>
+                  <td className="px-2 py-1">{choice(i, 'basis', 'Counted', BOM_BASES)}</td>
+                  <td className="px-2 py-1">{decimal(i, 'consumption', 'Quantity')}</td>
                   <td className="px-2 py-1">{decimal(i, 'wastage_percent', 'Wastage')}</td>
+                  <td className="px-2 py-1">{choice(i, 'rounding', 'Rounding', ROUNDINGS)}</td>
+                  <td className="px-2 py-2 text-center">
+                    <input type="checkbox" disabled={!canEdit} aria-label={`Per colour set, line ${i + 1}`} checked={Boolean(lines[i]!.by_colour_set)} onChange={(e) => set(i, { by_colour_set: e.target.checked })} />
+                  </td>
+                  <td className="px-2 py-1">
+                    <input className="field !w-40" disabled={!canEdit} aria-label={`Notes, line ${i + 1}`} value={lines[i]!.notes ?? ''} onChange={(e) => set(i, { notes: e.target.value })} />
+                  </td>
                   <td className="px-2 py-1">{canEdit && <IconButton variant="row-danger" icon="trash" label={`Remove line ${i + 1}`} onClick={() => setLines(lines.filter((__, n) => n !== i))} />}</td>
                 </tr>
               )
@@ -103,7 +128,7 @@ export function BomEditor({ initial, canEdit, onSave }: { initial: BomLine[]; ca
           </tbody>
         </table>
       </div>
-      <p className="text-sm text-ink-muted">Consumption is in the material's stock unit.</p>
+      <p className="text-sm text-ink-muted">Quantities are in the material's stock unit. Per colour set: one batch of every colour counts once.</p>
       {canEdit && (
         <div className="flex justify-end gap-2">
           <IconButton showText variant="secondary" icon="plus" label="Add line" onClick={() => setLines([...lines, { ...blankLine }])} />

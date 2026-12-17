@@ -1013,7 +1013,7 @@ export interface paths {
         put?: never;
         /**
          * Import materials from CSV
-         * @description Columns `code`, `name`, `category`, `unit`, `colour`, `size`, `description`, `reorder_level`. All or nothing: `errors` lists each bad line.
+         * @description Columns `code`, `name`, `category`, `unit`, `colour`, `size`, `description`, `reorder_level`, `composition`, `specification`, `wastage_percent`, `purchase_unit`, `purchase_factor`. All or nothing: `errors` lists each bad line.
          */
         post: operations["materialCsv.import"];
         delete?: never;
@@ -1302,7 +1302,7 @@ export interface paths {
         put?: never;
         /**
          * Create an order
-         * @description The style's bill of materials is copied into the order's plan, so later style edits do not change it.
+         * @description The order takes a copy of the style's bill of materials, so later style edits do not change it.
          */
         post: operations["orders.store"];
         delete?: never;
@@ -1363,8 +1363,100 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** Move an order to another status */
+        /** Move an order to another status. `planned` is set by saving the order plan */
         patch: operations["orderBreakdown.status"];
+        trace?: never;
+    };
+    "/v1/orders/{order}/split": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Split the quantity across colours and the batch size ratio
+         * @description Replaces the colour and size breakdown: equal shares by colour unless each colour has a quantity.
+         */
+        put: operations["orderBreakdown.split"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/orders/{order}/bom": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Save the order's bill of materials
+         * @description Send every line: lines left out are removed.
+         */
+        put: operations["orderBreakdown.bom"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/orders/{order}/bom/copy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Replace the order's bill of materials with the style's current one */
+        post: operations["orderBreakdown.copyBom"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/orders/{order}/packing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set how the order is packed into cartons */
+        put: operations["orderBreakdown.packing"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/orders/{order}/approval": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Record the buyer's approval */
+        put: operations["orderBreakdown.approve"];
+        post?: never;
+        /** Take back an approval entered by mistake */
+        delete: operations["orderBreakdown.unapprove"];
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/v1/orders/{order}/plan": {
@@ -1374,46 +1466,17 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Show an order's plan: key dates, materials with required quantities, totals and batches */
+        /** Show an order's plan: key dates, what each material requires and how many batches there are */
         get: operations["orderPlan.show"];
-        put?: never;
+        /**
+         * Plan the order
+         * @description Works out what each material requires from the order's bill of materials, cuts the quantities into batches of
+         *     one colour and marks the order planned. Saving again recalculates both.
+         */
+        put: operations["orderPlan.save"];
         post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Update the key dates */
-        patch: operations["orderPlan.update"];
-        trace?: never;
-    };
-    "/v1/orders/{order}/plan/materials": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Save the order's own materials list */
-        put: operations["orderPlan.materials"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/orders/{order}/plan/materials/copy": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Replace the order's materials with the style's current bill of materials */
-        post: operations["orderPlan.copy"];
-        delete?: never;
+        /** Remove the plan so quantities and materials can change again */
+        delete: operations["orderPlan.destroy"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1426,10 +1489,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** The batches of a planned order */
+        get: operations["orderPlan.batches"];
         put?: never;
-        /** Split the breakdown into batches, replacing the current ones */
-        post: operations["orderPlan.batches"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2882,6 +2945,11 @@ export interface components {
             size: string | null;
             consumption: string;
             wastage_percent: string;
+            /** @description An order's own lines have no rules of their own yet. */
+            basis: string;
+            rounding: string;
+            by_colour_set: boolean;
+            notes: string | null;
         };
         /** BuyerInvoiceResource */
         BuyerInvoiceResource: {
@@ -2924,6 +2992,8 @@ export interface components {
             id: number;
             name: string;
             code: string | null;
+            hex: string | null;
+            active: boolean;
         };
         /** DeliveryResource */
         DeliveryResource: {
@@ -3024,6 +3094,8 @@ export interface components {
             id: number;
             name: string;
             division: string;
+            code: string | null;
+            active: boolean;
         };
         /** MaterialResource */
         MaterialResource: {
@@ -3037,6 +3109,12 @@ export interface components {
             description: string | null;
             reorder_level: string | null;
             active: boolean;
+            composition: string | null;
+            specification: string | null;
+            wastage_percent: string;
+            purchase_unit_id: number | null;
+            purchase_factor: string | null;
+            purchase_unit: string | null;
             category: string;
             unit: string;
             colour: string | null;
@@ -3072,20 +3150,31 @@ export interface components {
             buyer: string;
             style_id: number;
             style: string;
-            buyer_reference: string | null;
+            buyer_po: string | null;
             order_date: string;
-            ship_date: string | null;
+            delivery_date: string | null;
+            currency: string;
+            exchange_rate: string;
+            size_ratio: string;
+            approval_date: string | null;
+            approval_reference: string | null;
+            approved_by: string | null;
+            editable: boolean;
             status: string;
             next_statuses: string[];
-            packing_method: string | null;
-            pieces_per_carton: number | null;
-            packing_notes: string | null;
             notes: string | null;
             total_quantity: number;
             certification_ids?: {
                 [key: string]: unknown;
             };
             lines?: string[];
+            bom_lines?: components["schemas"]["BomLineResource"][];
+            packing_rule?: {
+                method: string;
+                pieces_per_carton: number | null;
+                size_ratio: unknown[];
+                instructions: string | null;
+            } | null;
         };
         /** PaymentMethodResource */
         PaymentMethodResource: {
@@ -3170,6 +3259,56 @@ export interface components {
             users_count?: number;
             permissions: unknown[];
         };
+        /**
+         * SaveApprovalRequest
+         * @description The buyer's approval of an order.
+         */
+        SaveApprovalRequest: {
+            /** Format: date */
+            approval_date: string;
+            approval_reference: string;
+            /** @description Who gave it, on the buyer's side. */
+            approved_by: string;
+        };
+        /**
+         * SaveOrderSplitRequest
+         * @description The order quantity, its colours and the size ratio of one batch. The colour and size breakdown follows from them:
+         *     equal shares by colour unless a quantity is given for each.
+         */
+        SaveOrderSplitRequest: {
+            quantity: number;
+            colours: {
+                colour_id: number;
+                quantity?: number | null;
+            }[];
+            size_ratio: {
+                size_id: number;
+                pieces: number;
+            }[];
+        };
+        /** SavePackingRuleRequest */
+        SavePackingRuleRequest: {
+            /** @enum {string} */
+            method: "solid" | "batches" | "size_ratio" | "assorted";
+            pieces_per_carton: number;
+            size_ratio: {
+                size_id: number;
+                quantity: number;
+            }[];
+            instructions?: string | null;
+        };
+        /** SavePlanRequest */
+        SavePlanRequest: {
+            batch_size?: number;
+            /** Format: date */
+            material_need_by: string;
+            /** Format: date */
+            cutting_start: string;
+            /** Format: date */
+            sewing_start?: string | null;
+            /** Format: date */
+            finishing_start?: string | null;
+        };
         /** SettingResource */
         SettingResource: {
             [key: string]: unknown;
@@ -3179,6 +3318,8 @@ export interface components {
             id: number;
             name: string;
             sort: number;
+            code: string | null;
+            active: boolean;
         };
         /** StockCountResource */
         StockCountResource: {
@@ -3242,12 +3383,16 @@ export interface components {
         StoreColourRequest: {
             name: string;
             code?: string | null;
+            hex?: string | null;
+            active?: boolean;
         };
         /** StoreMaterialCategoryRequest */
         StoreMaterialCategoryRequest: {
             name: string;
             /** @enum {string} */
             division: "fabric" | "trims" | "packing" | "finished_goods" | "scrap";
+            code?: string | null;
+            active?: boolean;
         };
         /** StoreMaterialRequest */
         StoreMaterialRequest: {
@@ -3260,21 +3405,26 @@ export interface components {
             description?: string | null;
             reorder_level?: number | null;
             active?: boolean;
+            composition?: string | null;
+            specification?: string | null;
+            wastage_percent?: number;
+            purchase_unit_id?: number | null;
+            purchase_factor?: number | null;
         };
         /** StoreOrderRequest */
         StoreOrderRequest: {
             number: string;
+            /** @description Left out: the style's buyer. */
             buyer_id: number;
             style_id: number;
-            buyer_reference?: string | null;
+            buyer_po?: string | null;
             /** Format: date */
             order_date: string;
             /** Format: date */
-            ship_date?: string | null;
-            /** @enum {string|null} */
-            packing_method?: "solid_solid" | "solid_assorted" | "assorted" | null;
-            pieces_per_carton?: number | null;
-            packing_notes?: string | null;
+            delivery_date: string;
+            /** @enum {string} */
+            currency?: "USD" | "BDT";
+            exchange_rate?: number;
             notes?: string | null;
             certification_ids?: number[];
         };
@@ -3315,6 +3465,8 @@ export interface components {
         StoreSizeRequest: {
             name: string;
             sort?: number;
+            code?: string | null;
+            active?: boolean;
         };
         /** StoreStyleRequest */
         StoreStyleRequest: {
@@ -3323,6 +3475,23 @@ export interface components {
             buyer_id?: number | null;
             description?: string | null;
             active?: boolean;
+            /** @enum {string|null} */
+            garment_type?: "woven_shirt" | "knit_tshirt" | "polo" | "sweater" | "pants" | "jeans" | "jacket" | null;
+            label_main?: string | null;
+            label_size?: string | null;
+            label_care?: string | null;
+            /** @description Fibre content of the fabric, adding up to 100 percent. */
+            fabric_composition?: {
+                fibre: string;
+                percent: number;
+            }[] | null;
+            fabric_quality?: string | null;
+            fabric_certification_id?: number | null;
+            supplier_preference?: string | null;
+            buttons_front?: number | null;
+            buttons_cuff?: number | null;
+            pocket_count?: number | null;
+            wash_instruction?: string | null;
         };
         /** StoreSupplierMaterialRequest */
         StoreSupplierMaterialRequest: {
@@ -3367,6 +3536,7 @@ export interface components {
         StoreUnitRequest: {
             code: string;
             name: string;
+            active?: boolean;
         };
         /** StoreUserRequest */
         StoreUserRequest: {
@@ -3387,6 +3557,18 @@ export interface components {
             buyer: string | null;
             description: string | null;
             active: boolean;
+            garment_type: string | null;
+            label_main: string | null;
+            label_size: string | null;
+            label_care: string | null;
+            fabric_composition: unknown[];
+            fabric_quality: string | null;
+            fabric_certification_id: number | null;
+            supplier_preference: string | null;
+            buttons_front: number | null;
+            buttons_cuff: number | null;
+            pocket_count: number | null;
+            wash_instruction: string | null;
             bom_lines_count?: number;
             bom_lines?: components["schemas"]["BomLineResource"][];
         };
@@ -3429,6 +3611,12 @@ export interface components {
                 size_id?: number | null;
                 consumption: number;
                 wastage_percent?: number | null;
+                /** @enum {string|null} */
+                basis?: "per_piece" | "per_batch" | "per_order" | null;
+                /** @enum {string|null} */
+                rounding?: "none" | "up" | "nearest_100" | "nearest_1000" | "purchase_unit" | null;
+                by_colour_set?: boolean | null;
+                notes?: string | null;
             }[];
         };
         /** UnitConversionResource */
@@ -3445,6 +3633,7 @@ export interface components {
             id: number;
             code: string;
             name: string;
+            active: boolean;
         };
         /** UpdateBuyerRequest */
         UpdateBuyerRequest: {
@@ -3467,12 +3656,16 @@ export interface components {
         UpdateColourRequest: {
             name?: string;
             code?: string | null;
+            hex?: string | null;
+            active?: boolean;
         };
         /** UpdateMaterialCategoryRequest */
         UpdateMaterialCategoryRequest: {
             name?: string;
             /** @enum {string} */
             division?: "fabric" | "trims" | "packing" | "finished_goods" | "scrap";
+            code?: string | null;
+            active?: boolean;
         };
         /** UpdateMaterialRequest */
         UpdateMaterialRequest: {
@@ -3485,6 +3678,11 @@ export interface components {
             description?: string | null;
             reorder_level?: number | null;
             active?: boolean;
+            composition?: string | null;
+            specification?: string | null;
+            wastage_percent?: number;
+            purchase_unit_id?: number | null;
+            purchase_factor?: number | null;
         };
         /** UpdateMenuRequest */
         UpdateMenuRequest: {
@@ -3504,15 +3702,14 @@ export interface components {
             number?: string;
             buyer_id?: number;
             style_id?: number;
-            buyer_reference?: string | null;
+            buyer_po?: string | null;
             /** Format: date */
             order_date?: string;
             /** Format: date */
-            ship_date?: string | null;
-            /** @enum {string|null} */
-            packing_method?: "solid_solid" | "solid_assorted" | "assorted" | null;
-            pieces_per_carton?: number | null;
-            packing_notes?: string | null;
+            delivery_date?: string;
+            /** @enum {string} */
+            currency?: "USD" | "BDT";
+            exchange_rate?: number;
             notes?: string | null;
             certification_ids?: number[];
         };
@@ -3550,6 +3747,8 @@ export interface components {
         UpdateSizeRequest: {
             name?: string;
             sort?: number;
+            code?: string | null;
+            active?: boolean;
         };
         /** UpdateStyleRequest */
         UpdateStyleRequest: {
@@ -3558,6 +3757,22 @@ export interface components {
             buyer_id?: number | null;
             description?: string | null;
             active?: boolean;
+            /** @enum {string|null} */
+            garment_type?: "woven_shirt" | "knit_tshirt" | "polo" | "sweater" | "pants" | "jeans" | "jacket" | null;
+            label_main?: string | null;
+            label_size?: string | null;
+            label_care?: string | null;
+            fabric_composition?: {
+                fibre?: string;
+                percent?: number;
+            }[] | null;
+            fabric_quality?: string | null;
+            fabric_certification_id?: number | null;
+            supplier_preference?: string | null;
+            buttons_front?: number | null;
+            buttons_cuff?: number | null;
+            pocket_count?: number | null;
+            wash_instruction?: string | null;
         };
         /** UpdateSupplierMaterialRequest */
         UpdateSupplierMaterialRequest: {
@@ -3602,6 +3817,7 @@ export interface components {
         UpdateUnitRequest: {
             code?: string;
             name?: string;
+            active?: boolean;
         };
         /** UpdateUserRequest */
         UpdateUserRequest: {
@@ -7389,7 +7605,7 @@ export interface operations {
             content: {
                 "application/json": {
                     /** @enum {string} */
-                    status: "";
+                    status: "confirmed" | "cancelled";
                 };
             };
         };
@@ -7409,6 +7625,208 @@ export interface operations {
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
+        };
+    };
+    "orderBreakdown.split": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The order ID */
+                order: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveOrderSplitRequest"];
+            };
+        };
+        responses: {
+            /** @description `OrderResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["OrderResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "orderBreakdown.bom": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The order ID */
+                order: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    lines: {
+                        material_id: number;
+                        colour_id?: number | null;
+                        size_id?: number | null;
+                        consumption: number;
+                        wastage_percent?: number | null;
+                        /** @enum {string|null} */
+                        basis?: "per_piece" | "per_batch" | "per_order" | null;
+                        /** @enum {string|null} */
+                        rounding?: "none" | "up" | "nearest_100" | "nearest_1000" | "purchase_unit" | null;
+                        by_colour_set?: boolean | null;
+                        notes?: string | null;
+                    }[];
+                };
+            };
+        };
+        responses: {
+            /** @description `OrderResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["OrderResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "orderBreakdown.copyBom": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The order ID */
+                order: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `OrderResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["OrderResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "orderBreakdown.packing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The order ID */
+                order: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SavePackingRuleRequest"];
+            };
+        };
+        responses: {
+            /** @description `OrderResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["OrderResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "orderBreakdown.approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The order ID */
+                order: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveApprovalRequest"];
+            };
+        };
+        responses: {
+            /** @description `OrderResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["OrderResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "orderBreakdown.unapprove": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The order ID */
+                order: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `OrderResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["OrderResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
         };
     };
     "orderPlan.show": {
@@ -7431,20 +7849,23 @@ export interface operations {
                     "application/json": {
                         data: {
                             order: {
-                                id: string;
+                                id: number;
                                 number: string;
                                 status: string;
                                 buyer: string;
                                 style: string;
-                                ship_date: string | null;
+                                delivery_date: string | null;
                                 total_quantity: number;
                             };
-                            materials_due: string | null;
-                            production_start: string | null;
-                            production_end: string | null;
+                            plan: {
+                                batch_size: number;
+                                material_need_by: string | null;
+                                cutting_start: string | null;
+                                sewing_start: string | null;
+                                finishing_start: string | null;
+                            } | null;
                             materials: string[];
-                            totals: unknown[];
-                            batches: string[];
+                            batch_count: number;
                         };
                     };
                 };
@@ -7454,62 +7875,7 @@ export interface operations {
             404: components["responses"]["ModelNotFoundException"];
         };
     };
-    "orderPlan.update": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description The order ID */
-                order: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": {
-                    /** Format: date */
-                    materials_due?: string | null;
-                    /** Format: date */
-                    production_start?: string | null;
-                    /** Format: date */
-                    production_end?: string | null;
-                };
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: {
-                            order: {
-                                id: string;
-                                number: string;
-                                status: string;
-                                buyer: string;
-                                style: string;
-                                ship_date: string | null;
-                                total_quantity: number;
-                            };
-                            materials_due: string | null;
-                            production_start: string | null;
-                            production_end: string | null;
-                            materials: string[];
-                            totals: unknown[];
-                            batches: string[];
-                        };
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            403: components["responses"]["AuthorizationException"];
-            404: components["responses"]["ModelNotFoundException"];
-            422: components["responses"]["ValidationException"];
-        };
-    };
-    "orderPlan.materials": {
+    "orderPlan.save": {
         parameters: {
             query?: never;
             header?: never;
@@ -7521,15 +7887,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": {
-                    lines: {
-                        material_id: number;
-                        colour_id?: number | null;
-                        size_id?: number | null;
-                        consumption: number;
-                        wastage_percent?: number | null;
-                    }[];
-                };
+                "application/json": components["schemas"]["SavePlanRequest"];
             };
         };
         responses: {
@@ -7541,20 +7899,23 @@ export interface operations {
                     "application/json": {
                         data: {
                             order: {
-                                id: string;
+                                id: number;
                                 number: string;
                                 status: string;
                                 buyer: string;
                                 style: string;
-                                ship_date: string | null;
+                                delivery_date: string | null;
                                 total_quantity: number;
                             };
-                            materials_due: string | null;
-                            production_start: string | null;
-                            production_end: string | null;
+                            plan: {
+                                batch_size: number;
+                                material_need_by: string | null;
+                                cutting_start: string | null;
+                                sewing_start: string | null;
+                                finishing_start: string | null;
+                            } | null;
                             materials: string[];
-                            totals: unknown[];
-                            batches: string[];
+                            batch_count: number;
                         };
                     };
                 };
@@ -7565,7 +7926,7 @@ export interface operations {
             422: components["responses"]["ValidationException"];
         };
     };
-    "orderPlan.copy": {
+    "orderPlan.destroy": {
         parameters: {
             query?: never;
             header?: never;
@@ -7585,20 +7946,23 @@ export interface operations {
                     "application/json": {
                         data: {
                             order: {
-                                id: string;
+                                id: number;
                                 number: string;
                                 status: string;
                                 buyer: string;
                                 style: string;
-                                ship_date: string | null;
+                                delivery_date: string | null;
                                 total_quantity: number;
                             };
-                            materials_due: string | null;
-                            production_start: string | null;
-                            production_end: string | null;
+                            plan: {
+                                batch_size: number;
+                                material_need_by: string | null;
+                                cutting_start: string | null;
+                                sewing_start: string | null;
+                                finishing_start: string | null;
+                            } | null;
                             materials: string[];
-                            totals: unknown[];
-                            batches: string[];
+                            batch_count: number;
                         };
                     };
                 };
@@ -7618,13 +7982,7 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: {
-            content: {
-                "application/json": {
-                    count?: number;
-                };
-            };
-        };
+        requestBody?: never;
         responses: {
             200: {
                 headers: {
@@ -7633,29 +7991,19 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: {
-                            order: {
-                                id: string;
-                                number: string;
-                                status: string;
-                                buyer: string;
-                                style: string;
-                                ship_date: string | null;
-                                total_quantity: number;
-                            };
-                            materials_due: string | null;
-                            production_start: string | null;
-                            production_end: string | null;
-                            materials: string[];
-                            totals: unknown[];
-                            batches: string[];
-                        };
+                            id: number;
+                            number: number;
+                            colour: string;
+                            size: string | null;
+                            quantity: number;
+                            shade_lot: string | null;
+                        }[];
                     };
                 };
             };
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
-            422: components["responses"]["ValidationException"];
         };
     };
     "orderPlan.batch": {
@@ -7685,22 +8033,13 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: {
-                            order: {
-                                id: string;
-                                number: string;
-                                status: string;
-                                buyer: string;
-                                style: string;
-                                ship_date: string | null;
-                                total_quantity: number;
-                            };
-                            materials_due: string | null;
-                            production_start: string | null;
-                            production_end: string | null;
-                            materials: string[];
-                            totals: unknown[];
-                            batches: string[];
-                        };
+                            id: number;
+                            number: number;
+                            colour: string;
+                            size: string | null;
+                            quantity: number;
+                            shade_lot: string | null;
+                        }[];
                     };
                 };
             };

@@ -6900,7 +6900,7 @@
         "/v1/materials/import": {
             "post": {
                 "operationId": "materialCsv.import",
-                "description": "Columns `code`, `name`, `category`, `unit`, `colour`, `size`, `description`, `reorder_level`. All or nothing: `errors` lists each bad line.",
+                "description": "Columns `code`, `name`, `category`, `unit`, `colour`, `size`, `description`, `reorder_level`, `composition`, `specification`, `wastage_percent`, `purchase_unit`, `purchase_factor`. All or nothing: `errors` lists each bad line.",
                 "summary": "Import materials from CSV",
                 "tags": [
                     "MaterialCsv"
@@ -8054,7 +8054,7 @@
             },
             "post": {
                 "operationId": "orders.store",
-                "description": "The style's bill of materials is copied into the order's plan, so later style edits do not change it.",
+                "description": "The order takes a copy of the style's bill of materials, so later style edits do not change it.",
                 "summary": "Create an order",
                 "tags": [
                     "Order"
@@ -8086,7 +8086,9 @@
                                                     "type": "object",
                                                     "required": [
                                                         "certification_ids",
-                                                        "lines"
+                                                        "lines",
+                                                        "bom_lines",
+                                                        "packing_rule"
                                                     ]
                                                 }
                                             ]
@@ -8146,7 +8148,9 @@
                                                     "type": "object",
                                                     "required": [
                                                         "certification_ids",
-                                                        "lines"
+                                                        "lines",
+                                                        "bom_lines",
+                                                        "packing_rule"
                                                     ]
                                                 }
                                             ]
@@ -8213,7 +8217,9 @@
                                                     "type": "object",
                                                     "required": [
                                                         "certification_ids",
-                                                        "lines"
+                                                        "lines",
+                                                        "bom_lines",
+                                                        "packing_rule"
                                                     ]
                                                 }
                                             ]
@@ -8349,7 +8355,9 @@
                                                     "type": "object",
                                                     "required": [
                                                         "certification_ids",
-                                                        "lines"
+                                                        "lines",
+                                                        "bom_lines",
+                                                        "packing_rule"
                                                     ]
                                                 }
                                             ]
@@ -8380,7 +8388,7 @@
         "/v1/orders/{order}/status": {
             "patch": {
                 "operationId": "orderBreakdown.status",
-                "summary": "Move an order to another status",
+                "summary": "Move an order to another status. `planned` is set by saving the order plan",
                 "tags": [
                     "OrderBreakdown"
                 ],
@@ -8405,7 +8413,8 @@
                                     "status": {
                                         "type": "string",
                                         "enum": [
-                                            ""
+                                            "confirmed",
+                                            "cancelled"
                                         ]
                                     }
                                 },
@@ -8433,7 +8442,9 @@
                                                     "type": "object",
                                                     "required": [
                                                         "certification_ids",
-                                                        "lines"
+                                                        "lines",
+                                                        "bom_lines",
+                                                        "packing_rule"
                                                     ]
                                                 }
                                             ]
@@ -8461,142 +8472,13 @@
                 }
             }
         },
-        "/v1/orders/{order}/plan": {
-            "get": {
-                "operationId": "orderPlan.show",
-                "summary": "Show an order's plan: key dates, materials with required quantities, totals and batches",
+        "/v1/orders/{order}/split": {
+            "put": {
+                "operationId": "orderBreakdown.split",
+                "description": "Replaces the colour and size breakdown: equal shares by colour unless each colour has a quantity.",
+                "summary": "Split the quantity across colours and the batch size ratio",
                 "tags": [
-                    "OrderPlan"
-                ],
-                "parameters": [
-                    {
-                        "name": "order",
-                        "in": "path",
-                        "required": true,
-                        "description": "The order ID",
-                        "schema": {
-                            "type": "integer"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "data": {
-                                            "type": "object",
-                                            "properties": {
-                                                "order": {
-                                                    "type": "object",
-                                                    "properties": {
-                                                        "id": {
-                                                            "type": "string"
-                                                        },
-                                                        "number": {
-                                                            "type": "string"
-                                                        },
-                                                        "status": {
-                                                            "type": "string"
-                                                        },
-                                                        "buyer": {
-                                                            "type": "string"
-                                                        },
-                                                        "style": {
-                                                            "type": "string"
-                                                        },
-                                                        "ship_date": {
-                                                            "type": [
-                                                                "string",
-                                                                "null"
-                                                            ]
-                                                        },
-                                                        "total_quantity": {
-                                                            "type": "integer"
-                                                        }
-                                                    },
-                                                    "required": [
-                                                        "id",
-                                                        "number",
-                                                        "status",
-                                                        "buyer",
-                                                        "style",
-                                                        "ship_date",
-                                                        "total_quantity"
-                                                    ]
-                                                },
-                                                "materials_due": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ]
-                                                },
-                                                "production_start": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ]
-                                                },
-                                                "production_end": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ]
-                                                },
-                                                "materials": {
-                                                    "type": "array",
-                                                    "items": {
-                                                        "type": "string"
-                                                    }
-                                                },
-                                                "totals": {
-                                                    "type": "array",
-                                                    "items": {}
-                                                },
-                                                "batches": {
-                                                    "type": "array",
-                                                    "items": {
-                                                        "type": "string"
-                                                    }
-                                                }
-                                            },
-                                            "required": [
-                                                "order",
-                                                "materials_due",
-                                                "production_start",
-                                                "production_end",
-                                                "materials",
-                                                "totals",
-                                                "batches"
-                                            ]
-                                        }
-                                    },
-                                    "required": [
-                                        "data"
-                                    ]
-                                }
-                            }
-                        }
-                    },
-                    "404": {
-                        "$ref": "#/components/responses/ModelNotFoundException"
-                    },
-                    "403": {
-                        "$ref": "#/components/responses/AuthorizationException"
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/AuthenticationException"
-                    }
-                }
-            },
-            "patch": {
-                "operationId": "orderPlan.update",
-                "summary": "Update the key dates",
-                "tags": [
-                    "OrderPlan"
+                    "OrderBreakdown"
                 ],
                 "parameters": [
                     {
@@ -8610,129 +8492,37 @@
                     }
                 ],
                 "requestBody": {
+                    "required": true,
                     "content": {
                         "application/json": {
                             "schema": {
-                                "type": "object",
-                                "properties": {
-                                    "materials_due": {
-                                        "type": [
-                                            "string",
-                                            "null"
-                                        ],
-                                        "format": "date"
-                                    },
-                                    "production_start": {
-                                        "type": [
-                                            "string",
-                                            "null"
-                                        ],
-                                        "format": "date"
-                                    },
-                                    "production_end": {
-                                        "type": [
-                                            "string",
-                                            "null"
-                                        ],
-                                        "format": "date"
-                                    }
-                                }
+                                "$ref": "#/components/schemas/SaveOrderSplitRequest"
                             }
                         }
                     }
                 },
                 "responses": {
                     "200": {
-                        "description": "",
+                        "description": "`OrderResource`",
                         "content": {
                             "application/json": {
                                 "schema": {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "type": "object",
-                                            "properties": {
-                                                "order": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/OrderResource"
+                                                },
+                                                {
                                                     "type": "object",
-                                                    "properties": {
-                                                        "id": {
-                                                            "type": "string"
-                                                        },
-                                                        "number": {
-                                                            "type": "string"
-                                                        },
-                                                        "status": {
-                                                            "type": "string"
-                                                        },
-                                                        "buyer": {
-                                                            "type": "string"
-                                                        },
-                                                        "style": {
-                                                            "type": "string"
-                                                        },
-                                                        "ship_date": {
-                                                            "type": [
-                                                                "string",
-                                                                "null"
-                                                            ]
-                                                        },
-                                                        "total_quantity": {
-                                                            "type": "integer"
-                                                        }
-                                                    },
                                                     "required": [
-                                                        "id",
-                                                        "number",
-                                                        "status",
-                                                        "buyer",
-                                                        "style",
-                                                        "ship_date",
-                                                        "total_quantity"
+                                                        "certification_ids",
+                                                        "lines",
+                                                        "bom_lines",
+                                                        "packing_rule"
                                                     ]
-                                                },
-                                                "materials_due": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ]
-                                                },
-                                                "production_start": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ]
-                                                },
-                                                "production_end": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ]
-                                                },
-                                                "materials": {
-                                                    "type": "array",
-                                                    "items": {
-                                                        "type": "string"
-                                                    }
-                                                },
-                                                "totals": {
-                                                    "type": "array",
-                                                    "items": {}
-                                                },
-                                                "batches": {
-                                                    "type": "array",
-                                                    "items": {
-                                                        "type": "string"
-                                                    }
                                                 }
-                                            },
-                                            "required": [
-                                                "order",
-                                                "materials_due",
-                                                "production_start",
-                                                "production_end",
-                                                "materials",
-                                                "totals",
-                                                "batches"
                                             ]
                                         }
                                     },
@@ -8743,27 +8533,28 @@
                             }
                         }
                     },
-                    "422": {
-                        "$ref": "#/components/responses/ValidationException"
-                    },
                     "404": {
                         "$ref": "#/components/responses/ModelNotFoundException"
                     },
-                    "403": {
-                        "$ref": "#/components/responses/AuthorizationException"
-                    },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
                     }
                 }
             }
         },
-        "/v1/orders/{order}/plan/materials": {
+        "/v1/orders/{order}/bom": {
             "put": {
-                "operationId": "orderPlan.materials",
-                "summary": "Save the order's own materials list",
+                "operationId": "orderBreakdown.bom",
+                "description": "Send every line: lines left out are removed.",
+                "summary": "Save the order's bill of materials",
                 "tags": [
-                    "OrderPlan"
+                    "OrderBreakdown"
                 ],
                 "parameters": [
                     {
@@ -8813,6 +8604,45 @@
                                                     ],
                                                     "minimum": 0,
                                                     "maximum": 100
+                                                },
+                                                "basis": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "enum": [
+                                                        "per_piece",
+                                                        "per_batch",
+                                                        "per_order",
+                                                        null
+                                                    ]
+                                                },
+                                                "rounding": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "enum": [
+                                                        "none",
+                                                        "up",
+                                                        "nearest_100",
+                                                        "nearest_1000",
+                                                        "purchase_unit",
+                                                        null
+                                                    ]
+                                                },
+                                                "by_colour_set": {
+                                                    "type": [
+                                                        "boolean",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "notes": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "maxLength": 255
                                                 }
                                             },
                                             "required": [
@@ -8832,96 +8662,26 @@
                 },
                 "responses": {
                     "200": {
-                        "description": "",
+                        "description": "`OrderResource`",
                         "content": {
                             "application/json": {
                                 "schema": {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "type": "object",
-                                            "properties": {
-                                                "order": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/OrderResource"
+                                                },
+                                                {
                                                     "type": "object",
-                                                    "properties": {
-                                                        "id": {
-                                                            "type": "string"
-                                                        },
-                                                        "number": {
-                                                            "type": "string"
-                                                        },
-                                                        "status": {
-                                                            "type": "string"
-                                                        },
-                                                        "buyer": {
-                                                            "type": "string"
-                                                        },
-                                                        "style": {
-                                                            "type": "string"
-                                                        },
-                                                        "ship_date": {
-                                                            "type": [
-                                                                "string",
-                                                                "null"
-                                                            ]
-                                                        },
-                                                        "total_quantity": {
-                                                            "type": "integer"
-                                                        }
-                                                    },
                                                     "required": [
-                                                        "id",
-                                                        "number",
-                                                        "status",
-                                                        "buyer",
-                                                        "style",
-                                                        "ship_date",
-                                                        "total_quantity"
+                                                        "certification_ids",
+                                                        "lines",
+                                                        "bom_lines",
+                                                        "packing_rule"
                                                     ]
-                                                },
-                                                "materials_due": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ]
-                                                },
-                                                "production_start": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ]
-                                                },
-                                                "production_end": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ]
-                                                },
-                                                "materials": {
-                                                    "type": "array",
-                                                    "items": {
-                                                        "type": "string"
-                                                    }
-                                                },
-                                                "totals": {
-                                                    "type": "array",
-                                                    "items": {}
-                                                },
-                                                "batches": {
-                                                    "type": "array",
-                                                    "items": {
-                                                        "type": "string"
-                                                    }
                                                 }
-                                            },
-                                            "required": [
-                                                "order",
-                                                "materials_due",
-                                                "production_start",
-                                                "production_end",
-                                                "materials",
-                                                "totals",
-                                                "batches"
                                             ]
                                         }
                                     },
@@ -8932,14 +8692,14 @@
                             }
                         }
                     },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
                     "422": {
                         "$ref": "#/components/responses/ValidationException"
                     },
                     "404": {
                         "$ref": "#/components/responses/ModelNotFoundException"
-                    },
-                    "403": {
-                        "$ref": "#/components/responses/AuthorizationException"
                     },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
@@ -8947,10 +8707,282 @@
                 }
             }
         },
-        "/v1/orders/{order}/plan/materials/copy": {
+        "/v1/orders/{order}/bom/copy": {
             "post": {
-                "operationId": "orderPlan.copy",
-                "summary": "Replace the order's materials with the style's current bill of materials",
+                "operationId": "orderBreakdown.copyBom",
+                "summary": "Replace the order's bill of materials with the style's current one",
+                "tags": [
+                    "OrderBreakdown"
+                ],
+                "parameters": [
+                    {
+                        "name": "order",
+                        "in": "path",
+                        "required": true,
+                        "description": "The order ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`OrderResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/OrderResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "certification_ids",
+                                                        "lines",
+                                                        "bom_lines",
+                                                        "packing_rule"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/orders/{order}/packing": {
+            "put": {
+                "operationId": "orderBreakdown.packing",
+                "summary": "Set how the order is packed into cartons",
+                "tags": [
+                    "OrderBreakdown"
+                ],
+                "parameters": [
+                    {
+                        "name": "order",
+                        "in": "path",
+                        "required": true,
+                        "description": "The order ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SavePackingRuleRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`OrderResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/OrderResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "certification_ids",
+                                                        "lines",
+                                                        "bom_lines",
+                                                        "packing_rule"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    }
+                }
+            }
+        },
+        "/v1/orders/{order}/approval": {
+            "put": {
+                "operationId": "orderBreakdown.approve",
+                "summary": "Record the buyer's approval",
+                "tags": [
+                    "OrderBreakdown"
+                ],
+                "parameters": [
+                    {
+                        "name": "order",
+                        "in": "path",
+                        "required": true,
+                        "description": "The order ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SaveApprovalRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`OrderResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/OrderResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "certification_ids",
+                                                        "lines",
+                                                        "bom_lines",
+                                                        "packing_rule"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "orderBreakdown.unapprove",
+                "summary": "Take back an approval entered by mistake",
+                "tags": [
+                    "OrderBreakdown"
+                ],
+                "parameters": [
+                    {
+                        "name": "order",
+                        "in": "path",
+                        "required": true,
+                        "description": "The order ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`OrderResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/OrderResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "certification_ids",
+                                                        "lines",
+                                                        "bom_lines",
+                                                        "packing_rule"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/orders/{order}/plan": {
+            "get": {
+                "operationId": "orderPlan.show",
+                "summary": "Show an order's plan: key dates, what each material requires and how many batches there are",
                 "tags": [
                     "OrderPlan"
                 ],
@@ -8980,7 +9012,7 @@
                                                     "type": "object",
                                                     "properties": {
                                                         "id": {
-                                                            "type": "string"
+                                                            "type": "integer"
                                                         },
                                                         "number": {
                                                             "type": "string"
@@ -8994,7 +9026,7 @@
                                                         "style": {
                                                             "type": "string"
                                                         },
-                                                        "ship_date": {
+                                                        "delivery_date": {
                                                             "type": [
                                                                 "string",
                                                                 "null"
@@ -9010,26 +9042,50 @@
                                                         "status",
                                                         "buyer",
                                                         "style",
-                                                        "ship_date",
+                                                        "delivery_date",
                                                         "total_quantity"
                                                     ]
                                                 },
-                                                "materials_due": {
+                                                "plan": {
                                                     "type": [
-                                                        "string",
+                                                        "object",
                                                         "null"
-                                                    ]
-                                                },
-                                                "production_start": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ]
-                                                },
-                                                "production_end": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "batch_size": {
+                                                            "type": "integer"
+                                                        },
+                                                        "material_need_by": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "cutting_start": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "sewing_start": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "finishing_start": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "batch_size",
+                                                        "material_need_by",
+                                                        "cutting_start",
+                                                        "sewing_start",
+                                                        "finishing_start"
                                                     ]
                                                 },
                                                 "materials": {
@@ -9038,25 +9094,320 @@
                                                         "type": "string"
                                                     }
                                                 },
-                                                "totals": {
-                                                    "type": "array",
-                                                    "items": {}
-                                                },
-                                                "batches": {
-                                                    "type": "array",
-                                                    "items": {
-                                                        "type": "string"
-                                                    }
+                                                "batch_count": {
+                                                    "type": "integer",
+                                                    "minimum": 0
                                                 }
                                             },
                                             "required": [
                                                 "order",
-                                                "materials_due",
-                                                "production_start",
-                                                "production_end",
+                                                "plan",
                                                 "materials",
-                                                "totals",
-                                                "batches"
+                                                "batch_count"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "put": {
+                "operationId": "orderPlan.save",
+                "description": "Works out what each material requires from the order's bill of materials, cuts the quantities into batches of\none colour and marks the order planned. Saving again recalculates both.",
+                "summary": "Plan the order",
+                "tags": [
+                    "OrderPlan"
+                ],
+                "parameters": [
+                    {
+                        "name": "order",
+                        "in": "path",
+                        "required": true,
+                        "description": "The order ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SavePlanRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "order": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "integer"
+                                                        },
+                                                        "number": {
+                                                            "type": "string"
+                                                        },
+                                                        "status": {
+                                                            "type": "string"
+                                                        },
+                                                        "buyer": {
+                                                            "type": "string"
+                                                        },
+                                                        "style": {
+                                                            "type": "string"
+                                                        },
+                                                        "delivery_date": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "total_quantity": {
+                                                            "type": "integer"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "number",
+                                                        "status",
+                                                        "buyer",
+                                                        "style",
+                                                        "delivery_date",
+                                                        "total_quantity"
+                                                    ]
+                                                },
+                                                "plan": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "batch_size": {
+                                                            "type": "integer"
+                                                        },
+                                                        "material_need_by": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "cutting_start": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "sewing_start": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "finishing_start": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "batch_size",
+                                                        "material_need_by",
+                                                        "cutting_start",
+                                                        "sewing_start",
+                                                        "finishing_start"
+                                                    ]
+                                                },
+                                                "materials": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "batch_count": {
+                                                    "type": "integer",
+                                                    "minimum": 0
+                                                }
+                                            },
+                                            "required": [
+                                                "order",
+                                                "plan",
+                                                "materials",
+                                                "batch_count"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "orderPlan.destroy",
+                "summary": "Remove the plan so quantities and materials can change again",
+                "tags": [
+                    "OrderPlan"
+                ],
+                "parameters": [
+                    {
+                        "name": "order",
+                        "in": "path",
+                        "required": true,
+                        "description": "The order ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "order": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "integer"
+                                                        },
+                                                        "number": {
+                                                            "type": "string"
+                                                        },
+                                                        "status": {
+                                                            "type": "string"
+                                                        },
+                                                        "buyer": {
+                                                            "type": "string"
+                                                        },
+                                                        "style": {
+                                                            "type": "string"
+                                                        },
+                                                        "delivery_date": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "total_quantity": {
+                                                            "type": "integer"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "number",
+                                                        "status",
+                                                        "buyer",
+                                                        "style",
+                                                        "delivery_date",
+                                                        "total_quantity"
+                                                    ]
+                                                },
+                                                "plan": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "batch_size": {
+                                                            "type": "integer"
+                                                        },
+                                                        "material_need_by": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "cutting_start": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "sewing_start": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "finishing_start": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "batch_size",
+                                                        "material_need_by",
+                                                        "cutting_start",
+                                                        "sewing_start",
+                                                        "finishing_start"
+                                                    ]
+                                                },
+                                                "materials": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "batch_count": {
+                                                    "type": "integer",
+                                                    "minimum": 0
+                                                }
+                                            },
+                                            "required": [
+                                                "order",
+                                                "plan",
+                                                "materials",
+                                                "batch_count"
                                             ]
                                         }
                                     },
@@ -9080,9 +9431,9 @@
             }
         },
         "/v1/orders/{order}/plan/batches": {
-            "post": {
+            "get": {
                 "operationId": "orderPlan.batches",
-                "summary": "Split the breakdown into batches, replacing the current ones",
+                "summary": "The batches of a planned order",
                 "tags": [
                     "OrderPlan"
                 ],
@@ -9097,22 +9448,6 @@
                         }
                     }
                 ],
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "type": "object",
-                                "properties": {
-                                    "count": {
-                                        "type": "integer",
-                                        "minimum": 1,
-                                        "maximum": 500
-                                    }
-                                }
-                            }
-                        }
-                    }
-                },
                 "responses": {
                     "200": {
                         "description": "",
@@ -9122,90 +9457,44 @@
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "type": "object",
-                                            "properties": {
-                                                "order": {
-                                                    "type": "object",
-                                                    "properties": {
-                                                        "id": {
-                                                            "type": "string"
-                                                        },
-                                                        "number": {
-                                                            "type": "string"
-                                                        },
-                                                        "status": {
-                                                            "type": "string"
-                                                        },
-                                                        "buyer": {
-                                                            "type": "string"
-                                                        },
-                                                        "style": {
-                                                            "type": "string"
-                                                        },
-                                                        "ship_date": {
-                                                            "type": [
-                                                                "string",
-                                                                "null"
-                                                            ]
-                                                        },
-                                                        "total_quantity": {
-                                                            "type": "integer"
-                                                        }
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer"
                                                     },
-                                                    "required": [
-                                                        "id",
-                                                        "number",
-                                                        "status",
-                                                        "buyer",
-                                                        "style",
-                                                        "ship_date",
-                                                        "total_quantity"
-                                                    ]
-                                                },
-                                                "materials_due": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ]
-                                                },
-                                                "production_start": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ]
-                                                },
-                                                "production_end": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ]
-                                                },
-                                                "materials": {
-                                                    "type": "array",
-                                                    "items": {
+                                                    "number": {
+                                                        "type": "integer"
+                                                    },
+                                                    "colour": {
                                                         "type": "string"
+                                                    },
+                                                    "size": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "quantity": {
+                                                        "type": "integer"
+                                                    },
+                                                    "shade_lot": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
                                                     }
                                                 },
-                                                "totals": {
-                                                    "type": "array",
-                                                    "items": {}
-                                                },
-                                                "batches": {
-                                                    "type": "array",
-                                                    "items": {
-                                                        "type": "string"
-                                                    }
-                                                }
-                                            },
-                                            "required": [
-                                                "order",
-                                                "materials_due",
-                                                "production_start",
-                                                "production_end",
-                                                "materials",
-                                                "totals",
-                                                "batches"
-                                            ]
+                                                "required": [
+                                                    "id",
+                                                    "number",
+                                                    "colour",
+                                                    "size",
+                                                    "quantity",
+                                                    "shade_lot"
+                                                ]
+                                            }
                                         }
                                     },
                                     "required": [
@@ -9214,9 +9503,6 @@
                                 }
                             }
                         }
-                    },
-                    "422": {
-                        "$ref": "#/components/responses/ValidationException"
                     },
                     "404": {
                         "$ref": "#/components/responses/ModelNotFoundException"
@@ -9288,90 +9574,44 @@
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "type": "object",
-                                            "properties": {
-                                                "order": {
-                                                    "type": "object",
-                                                    "properties": {
-                                                        "id": {
-                                                            "type": "string"
-                                                        },
-                                                        "number": {
-                                                            "type": "string"
-                                                        },
-                                                        "status": {
-                                                            "type": "string"
-                                                        },
-                                                        "buyer": {
-                                                            "type": "string"
-                                                        },
-                                                        "style": {
-                                                            "type": "string"
-                                                        },
-                                                        "ship_date": {
-                                                            "type": [
-                                                                "string",
-                                                                "null"
-                                                            ]
-                                                        },
-                                                        "total_quantity": {
-                                                            "type": "integer"
-                                                        }
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer"
                                                     },
-                                                    "required": [
-                                                        "id",
-                                                        "number",
-                                                        "status",
-                                                        "buyer",
-                                                        "style",
-                                                        "ship_date",
-                                                        "total_quantity"
-                                                    ]
-                                                },
-                                                "materials_due": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ]
-                                                },
-                                                "production_start": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ]
-                                                },
-                                                "production_end": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ]
-                                                },
-                                                "materials": {
-                                                    "type": "array",
-                                                    "items": {
+                                                    "number": {
+                                                        "type": "integer"
+                                                    },
+                                                    "colour": {
                                                         "type": "string"
+                                                    },
+                                                    "size": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "quantity": {
+                                                        "type": "integer"
+                                                    },
+                                                    "shade_lot": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
                                                     }
                                                 },
-                                                "totals": {
-                                                    "type": "array",
-                                                    "items": {}
-                                                },
-                                                "batches": {
-                                                    "type": "array",
-                                                    "items": {
-                                                        "type": "string"
-                                                    }
-                                                }
-                                            },
-                                            "required": [
-                                                "order",
-                                                "materials_due",
-                                                "production_start",
-                                                "production_end",
-                                                "materials",
-                                                "totals",
-                                                "batches"
-                                            ]
+                                                "required": [
+                                                    "id",
+                                                    "number",
+                                                    "colour",
+                                                    "size",
+                                                    "quantity",
+                                                    "shade_lot"
+                                                ]
+                                            }
                                         }
                                     },
                                     "required": [
@@ -17838,6 +18078,22 @@
                     },
                     "wastage_percent": {
                         "type": "string"
+                    },
+                    "basis": {
+                        "type": "string",
+                        "description": "An order's own lines have no rules of their own yet."
+                    },
+                    "rounding": {
+                        "type": "string"
+                    },
+                    "by_colour_set": {
+                        "type": "boolean"
+                    },
+                    "notes": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     }
                 },
                 "required": [
@@ -17851,7 +18107,11 @@
                     "size_id",
                     "size",
                     "consumption",
-                    "wastage_percent"
+                    "wastage_percent",
+                    "basis",
+                    "rounding",
+                    "by_colour_set",
+                    "notes"
                 ],
                 "title": "BomLineResource"
             },
@@ -18010,12 +18270,23 @@
                             "string",
                             "null"
                         ]
+                    },
+                    "hex": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "active": {
+                        "type": "boolean"
                     }
                 },
                 "required": [
                     "id",
                     "name",
-                    "code"
+                    "code",
+                    "hex",
+                    "active"
                 ],
                 "title": "ColourResource"
             },
@@ -18414,12 +18685,23 @@
                     },
                     "division": {
                         "type": "string"
+                    },
+                    "code": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "active": {
+                        "type": "boolean"
                     }
                 },
                 "required": [
                     "id",
                     "name",
-                    "division"
+                    "division",
+                    "code",
+                    "active"
                 ],
                 "title": "MaterialCategoryResource"
             },
@@ -18468,6 +18750,39 @@
                     "active": {
                         "type": "boolean"
                     },
+                    "composition": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "specification": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "wastage_percent": {
+                        "type": "string"
+                    },
+                    "purchase_unit_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "purchase_factor": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "purchase_unit": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
                     "category": {
                         "type": "string"
                     },
@@ -18498,6 +18813,12 @@
                     "description",
                     "reorder_level",
                     "active",
+                    "composition",
+                    "specification",
+                    "wastage_percent",
+                    "purchase_unit_id",
+                    "purchase_factor",
+                    "purchase_unit",
                     "category",
                     "unit",
                     "colour",
@@ -18625,7 +18946,7 @@
                     "style": {
                         "type": "string"
                     },
-                    "buyer_reference": {
+                    "buyer_po": {
                         "type": [
                             "string",
                             "null"
@@ -18634,11 +18955,41 @@
                     "order_date": {
                         "type": "string"
                     },
-                    "ship_date": {
+                    "delivery_date": {
                         "type": [
                             "string",
                             "null"
                         ]
+                    },
+                    "currency": {
+                        "type": "string"
+                    },
+                    "exchange_rate": {
+                        "type": "string"
+                    },
+                    "size_ratio": {
+                        "type": "string"
+                    },
+                    "approval_date": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "approval_reference": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "approved_by": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "editable": {
+                        "type": "boolean"
                     },
                     "status": {
                         "type": "string"
@@ -18648,24 +18999,6 @@
                         "items": {
                             "type": "string"
                         }
-                    },
-                    "packing_method": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
-                    },
-                    "pieces_per_carton": {
-                        "type": [
-                            "integer",
-                            "null"
-                        ]
-                    },
-                    "packing_notes": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
                     },
                     "notes": {
                         "type": [
@@ -18685,6 +19018,45 @@
                         "items": {
                             "type": "string"
                         }
+                    },
+                    "bom_lines": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/BomLineResource"
+                        }
+                    },
+                    "packing_rule": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "properties": {
+                            "method": {
+                                "type": "string"
+                            },
+                            "pieces_per_carton": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            },
+                            "size_ratio": {
+                                "type": "array",
+                                "items": {}
+                            },
+                            "instructions": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "method",
+                            "pieces_per_carton",
+                            "size_ratio",
+                            "instructions"
+                        ]
                     }
                 },
                 "required": [
@@ -18694,14 +19066,18 @@
                     "buyer",
                     "style_id",
                     "style",
-                    "buyer_reference",
+                    "buyer_po",
                     "order_date",
-                    "ship_date",
+                    "delivery_date",
+                    "currency",
+                    "exchange_rate",
+                    "size_ratio",
+                    "approval_date",
+                    "approval_reference",
+                    "approved_by",
+                    "editable",
                     "status",
                     "next_statuses",
-                    "packing_method",
-                    "pieces_per_carton",
-                    "packing_notes",
                     "notes",
                     "total_quantity"
                 ],
@@ -19037,6 +19413,186 @@
                 ],
                 "title": "RoleResource"
             },
+            "SaveApprovalRequest": {
+                "type": "object",
+                "description": "The buyer's approval of an order.",
+                "properties": {
+                    "approval_date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "approval_reference": {
+                        "type": "string",
+                        "maxLength": 100
+                    },
+                    "approved_by": {
+                        "type": "string",
+                        "description": "Who gave it, on the buyer's side.",
+                        "maxLength": 100
+                    }
+                },
+                "required": [
+                    "approval_date",
+                    "approval_reference",
+                    "approved_by"
+                ],
+                "title": "SaveApprovalRequest"
+            },
+            "SaveOrderSplitRequest": {
+                "type": "object",
+                "description": "The order quantity, its colours and the size ratio of one batch. The colour and size breakdown follows from them:\nequal shares by colour unless a quantity is given for each.",
+                "properties": {
+                    "quantity": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 10000000
+                    },
+                    "colours": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "colour_id": {
+                                    "type": "integer"
+                                },
+                                "quantity": {
+                                    "type": [
+                                        "integer",
+                                        "null"
+                                    ],
+                                    "minimum": 1,
+                                    "maximum": 10000000
+                                }
+                            },
+                            "required": [
+                                "colour_id"
+                            ]
+                        },
+                        "minItems": 1,
+                        "maxItems": 50,
+                        "uniqueItems": true
+                    },
+                    "size_ratio": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "size_id": {
+                                    "type": "integer"
+                                },
+                                "pieces": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 1000
+                                }
+                            },
+                            "required": [
+                                "size_id",
+                                "pieces"
+                            ]
+                        },
+                        "minItems": 1,
+                        "uniqueItems": true
+                    }
+                },
+                "required": [
+                    "quantity",
+                    "colours",
+                    "size_ratio"
+                ],
+                "title": "SaveOrderSplitRequest"
+            },
+            "SavePackingRuleRequest": {
+                "type": "object",
+                "properties": {
+                    "method": {
+                        "type": "string",
+                        "enum": [
+                            "solid",
+                            "batches",
+                            "size_ratio",
+                            "assorted"
+                        ]
+                    },
+                    "pieces_per_carton": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 10000
+                    },
+                    "size_ratio": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "size_id": {
+                                    "type": "integer"
+                                },
+                                "quantity": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 10000
+                                }
+                            },
+                            "required": [
+                                "size_id",
+                                "quantity"
+                            ]
+                        },
+                        "minItems": 1,
+                        "uniqueItems": true
+                    },
+                    "instructions": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 1000
+                    }
+                },
+                "required": [
+                    "method",
+                    "pieces_per_carton",
+                    "size_ratio"
+                ],
+                "title": "SavePackingRuleRequest"
+            },
+            "SavePlanRequest": {
+                "type": "object",
+                "properties": {
+                    "batch_size": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 1000
+                    },
+                    "material_need_by": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "cutting_start": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "sewing_start": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date"
+                    },
+                    "finishing_start": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date"
+                    }
+                },
+                "required": [
+                    "material_need_by",
+                    "cutting_start"
+                ],
+                "title": "SavePlanRequest"
+            },
             "SettingResource": {
                 "type": "object",
                 "additionalProperties": {},
@@ -19053,12 +19609,23 @@
                     },
                     "sort": {
                         "type": "integer"
+                    },
+                    "code": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "active": {
+                        "type": "boolean"
                     }
                 },
                 "required": [
                     "id",
                     "name",
-                    "sort"
+                    "sort",
+                    "code",
+                    "active"
                 ],
                 "title": "SizeResource"
             },
@@ -19281,7 +19848,17 @@
                             "string",
                             "null"
                         ],
-                        "maxLength": 40
+                        "maxLength": 30
+                    },
+                    "hex": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "pattern": "^#[0-9a-fA-F]{6}$"
+                    },
+                    "active": {
+                        "type": "boolean"
                     }
                 },
                 "required": [
@@ -19305,6 +19882,16 @@
                             "finished_goods",
                             "scrap"
                         ]
+                    },
+                    "code": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 30
+                    },
+                    "active": {
+                        "type": "boolean"
                     }
                 },
                 "required": [
@@ -19357,6 +19944,37 @@
                     },
                     "active": {
                         "type": "boolean"
+                    },
+                    "composition": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 150
+                    },
+                    "specification": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 500
+                    },
+                    "wastage_percent": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100
+                    },
+                    "purchase_unit_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "purchase_factor": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
                     }
                 },
                 "required": [
@@ -19375,12 +19993,13 @@
                         "maxLength": 40
                     },
                     "buyer_id": {
-                        "type": "integer"
+                        "type": "integer",
+                        "description": "Left out: the style's buyer."
                     },
                     "style_id": {
                         "type": "integer"
                     },
-                    "buyer_reference": {
+                    "buyer_po": {
                         "type": [
                             "string",
                             "null"
@@ -19391,39 +20010,19 @@
                         "type": "string",
                         "format": "date"
                     },
-                    "ship_date": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
+                    "delivery_date": {
+                        "type": "string",
                         "format": "date"
                     },
-                    "packing_method": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
+                    "currency": {
+                        "type": "string",
                         "enum": [
-                            "solid_solid",
-                            "solid_assorted",
-                            "assorted",
-                            null
+                            "USD",
+                            "BDT"
                         ]
                     },
-                    "pieces_per_carton": {
-                        "type": [
-                            "integer",
-                            "null"
-                        ],
-                        "minimum": 1,
-                        "maximum": 100000
-                    },
-                    "packing_notes": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "maxLength": 500
+                    "exchange_rate": {
+                        "type": "number"
                     },
                     "notes": {
                         "type": [
@@ -19445,7 +20044,8 @@
                     "number",
                     "buyer_id",
                     "style_id",
-                    "order_date"
+                    "order_date",
+                    "delivery_date"
                 ],
                 "title": "StoreOrderRequest"
             },
@@ -19550,6 +20150,16 @@
                         "type": "integer",
                         "minimum": 0,
                         "maximum": 10000
+                    },
+                    "code": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 30
+                    },
+                    "active": {
+                        "type": "boolean"
                     }
                 },
                 "required": [
@@ -19583,6 +20193,119 @@
                     },
                     "active": {
                         "type": "boolean"
+                    },
+                    "garment_type": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "enum": [
+                            "woven_shirt",
+                            "knit_tshirt",
+                            "polo",
+                            "sweater",
+                            "pants",
+                            "jeans",
+                            "jacket",
+                            null
+                        ]
+                    },
+                    "label_main": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 100
+                    },
+                    "label_size": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 100
+                    },
+                    "label_care": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 100
+                    },
+                    "fabric_composition": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "description": "Fibre content of the fabric, adding up to 100 percent.",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "fibre": {
+                                    "type": "string",
+                                    "maxLength": 40
+                                },
+                                "percent": {
+                                    "type": "number",
+                                    "maximum": 100
+                                }
+                            },
+                            "required": [
+                                "fibre",
+                                "percent"
+                            ]
+                        },
+                        "maxItems": 10
+                    },
+                    "fabric_quality": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 100
+                    },
+                    "fabric_certification_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "supplier_preference": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 150
+                    },
+                    "buttons_front": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "minimum": 0,
+                        "maximum": 100
+                    },
+                    "buttons_cuff": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "minimum": 0,
+                        "maximum": 100
+                    },
+                    "pocket_count": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "minimum": 0,
+                        "maximum": 100
+                    },
+                    "wash_instruction": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 500
                     }
                 },
                 "required": [
@@ -19793,6 +20516,9 @@
                     "name": {
                         "type": "string",
                         "maxLength": 60
+                    },
+                    "active": {
+                        "type": "boolean"
                     }
                 },
                 "required": [
@@ -19878,6 +20604,76 @@
                     "active": {
                         "type": "boolean"
                     },
+                    "garment_type": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "label_main": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "label_size": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "label_care": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "fabric_composition": {
+                        "type": "array",
+                        "items": {}
+                    },
+                    "fabric_quality": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "fabric_certification_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "supplier_preference": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "buttons_front": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "buttons_cuff": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "pocket_count": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "wash_instruction": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
                     "bom_lines_count": {
                         "type": "integer"
                     },
@@ -19895,7 +20691,19 @@
                     "buyer_id",
                     "buyer",
                     "description",
-                    "active"
+                    "active",
+                    "garment_type",
+                    "label_main",
+                    "label_size",
+                    "label_care",
+                    "fabric_composition",
+                    "fabric_quality",
+                    "fabric_certification_id",
+                    "supplier_preference",
+                    "buttons_front",
+                    "buttons_cuff",
+                    "pocket_count",
+                    "wash_instruction"
                 ],
                 "title": "StyleResource"
             },
@@ -20090,6 +20898,45 @@
                                     ],
                                     "minimum": 0,
                                     "maximum": 100
+                                },
+                                "basis": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "enum": [
+                                        "per_piece",
+                                        "per_batch",
+                                        "per_order",
+                                        null
+                                    ]
+                                },
+                                "rounding": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "enum": [
+                                        "none",
+                                        "up",
+                                        "nearest_100",
+                                        "nearest_1000",
+                                        "purchase_unit",
+                                        null
+                                    ]
+                                },
+                                "by_colour_set": {
+                                    "type": [
+                                        "boolean",
+                                        "null"
+                                    ]
+                                },
+                                "notes": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "maxLength": 255
                                 }
                             },
                             "required": [
@@ -20148,12 +20995,16 @@
                     },
                     "name": {
                         "type": "string"
+                    },
+                    "active": {
+                        "type": "boolean"
                     }
                 },
                 "required": [
                     "id",
                     "code",
-                    "name"
+                    "name",
+                    "active"
                 ],
                 "title": "UnitResource"
             },
@@ -20235,7 +21086,17 @@
                             "string",
                             "null"
                         ],
-                        "maxLength": 40
+                        "maxLength": 30
+                    },
+                    "hex": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "pattern": "^#[0-9a-fA-F]{6}$"
+                    },
+                    "active": {
+                        "type": "boolean"
                     }
                 },
                 "title": "UpdateColourRequest"
@@ -20256,6 +21117,16 @@
                             "finished_goods",
                             "scrap"
                         ]
+                    },
+                    "code": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 30
+                    },
+                    "active": {
+                        "type": "boolean"
                     }
                 },
                 "title": "UpdateMaterialCategoryRequest"
@@ -20304,6 +21175,37 @@
                     },
                     "active": {
                         "type": "boolean"
+                    },
+                    "composition": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 150
+                    },
+                    "specification": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 500
+                    },
+                    "wastage_percent": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100
+                    },
+                    "purchase_unit_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "purchase_factor": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
                     }
                 },
                 "title": "UpdateMaterialRequest"
@@ -20361,7 +21263,7 @@
                     "style_id": {
                         "type": "integer"
                     },
-                    "buyer_reference": {
+                    "buyer_po": {
                         "type": [
                             "string",
                             "null"
@@ -20372,39 +21274,19 @@
                         "type": "string",
                         "format": "date"
                     },
-                    "ship_date": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
+                    "delivery_date": {
+                        "type": "string",
                         "format": "date"
                     },
-                    "packing_method": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
+                    "currency": {
+                        "type": "string",
                         "enum": [
-                            "solid_solid",
-                            "solid_assorted",
-                            "assorted",
-                            null
+                            "USD",
+                            "BDT"
                         ]
                     },
-                    "pieces_per_carton": {
-                        "type": [
-                            "integer",
-                            "null"
-                        ],
-                        "minimum": 1,
-                        "maximum": 100000
-                    },
-                    "packing_notes": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "maxLength": 500
+                    "exchange_rate": {
+                        "type": "number"
                     },
                     "notes": {
                         "type": [
@@ -20575,6 +21457,16 @@
                         "type": "integer",
                         "minimum": 0,
                         "maximum": 10000
+                    },
+                    "code": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 30
+                    },
+                    "active": {
+                        "type": "boolean"
                     }
                 },
                 "title": "UpdateSizeRequest"
@@ -20605,6 +21497,114 @@
                     },
                     "active": {
                         "type": "boolean"
+                    },
+                    "garment_type": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "enum": [
+                            "woven_shirt",
+                            "knit_tshirt",
+                            "polo",
+                            "sweater",
+                            "pants",
+                            "jeans",
+                            "jacket",
+                            null
+                        ]
+                    },
+                    "label_main": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 100
+                    },
+                    "label_size": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 100
+                    },
+                    "label_care": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 100
+                    },
+                    "fabric_composition": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "fibre": {
+                                    "type": "string",
+                                    "maxLength": 40
+                                },
+                                "percent": {
+                                    "type": "number",
+                                    "maximum": 100
+                                }
+                            }
+                        },
+                        "maxItems": 10
+                    },
+                    "fabric_quality": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 100
+                    },
+                    "fabric_certification_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "supplier_preference": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 150
+                    },
+                    "buttons_front": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "minimum": 0,
+                        "maximum": 100
+                    },
+                    "buttons_cuff": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "minimum": 0,
+                        "maximum": 100
+                    },
+                    "pocket_count": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "minimum": 0,
+                        "maximum": 100
+                    },
+                    "wash_instruction": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 500
                     }
                 },
                 "title": "UpdateStyleRequest"
@@ -20795,6 +21795,9 @@
                     "name": {
                         "type": "string",
                         "maxLength": 60
+                    },
+                    "active": {
+                        "type": "boolean"
                     }
                 },
                 "title": "UpdateUnitRequest"

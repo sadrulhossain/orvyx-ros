@@ -32,7 +32,7 @@ export function Reservations({ orderId, locked }: { orderId: number; locked: boo
       <Table
         headers={['Material', 'Plan needs', 'Reserved', 'Still held', 'Free in store']}
         rows={requirements.map((r) => [`${r.code} - ${r.name}`, `${qty(r.required)} ${r.unit}`, qty(r.reserved), qty(r.held), qty(r.available)])}
-        empty="The order plan has no materials yet."
+        empty="Plan the order to see what it needs."
       />
 
       {canReserve && requirements.length > 0 && (
