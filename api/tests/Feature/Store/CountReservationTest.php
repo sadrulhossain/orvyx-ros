@@ -45,7 +45,7 @@ beforeEach(function (): void {
         $order->lines()->create(['colour_id' => $colour->id, 'size_id' => $size->id, 'quantity' => 100]);
         $plan = new OrderPlan;
         $plan->forceFill(['order_id' => $order->id])->save();
-        $plan->materials()->create(['material_id' => $this->material->id, 'consumption' => '1', 'wastage_percent' => '0']);
+        $plan->materials()->create(['material_id' => $this->material->id, 'required_quantity' => '100']);
 
         return $order;
     };

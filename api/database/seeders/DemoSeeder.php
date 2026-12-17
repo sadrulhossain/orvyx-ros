@@ -3,15 +3,19 @@
 namespace Database\Seeders;
 
 use App\Models\Buyer;
+use App\Models\Colour;
 use App\Models\Location;
 use App\Models\Material;
 use App\Models\MaterialCategory;
 use App\Models\Order;
 use App\Models\PaymentMethod;
+use App\Models\Size;
 use App\Models\Style;
 use App\Models\Supplier;
 use App\Models\Unit;
 use App\Models\User;
+use App\Support\OrderPlanner;
+use App\Support\Orders;
 use App\Support\Payments;
 use App\Support\Purchasing;
 use App\Support\Receiving;
@@ -71,8 +75,15 @@ class DemoSeeder extends Seeder
         $buyer = Buyer::query()->create(['code' => 'DEMO-B1', 'name' => 'Demo Buyer Ltd']);
         $mill = Supplier::query()->create(['code' => 'DEMO-S1', 'name' => 'Demo Knit Mill']);
         $style = Style::query()->create(['code' => 'DEMO-ST1', 'name' => 'Polo shirt', 'buyer_id' => $buyer->id]);
-        $order = Order::query()->create(['number' => 'DEMO-1001', 'buyer_id' => $buyer->id, 'style_id' => $style->id, 'order_date' => $day(40), 'ship_date' => $day(-30)]);
-        $order->forceFill(['status' => 'confirmed'])->save();
+        $order = Order::query()->create(['number' => 'DEMO-1001', 'buyer_id' => $buyer->id, 'style_id' => $style->id, 'order_date' => $day(40), 'delivery_date' => $day(-30)]);
+        $colour = Colour::query()->firstOrCreate(['name' => 'Navy']);
+        $size = Size::query()->firstOrCreate(['name' => 'M']);
+        $style->bomLines()->create(['material_id' => $jersey->id, 'consumption' => '0.32', 'wastage_percent' => '3']);
+        $style->bomLines()->create(['material_id' => $button->id, 'consumption' => '3', 'wastage_percent' => '2']);
+        Orders::copyBom($order);
+        Orders::syncLines($order, [['colour_id' => $colour->id, 'size_id' => $size->id, 'quantity' => 3000]]);
+        Orders::setStatus($order, 'confirmed');
+        app(OrderPlanner::class)->plan($order, ['material_need_by' => $day(20), 'cutting_start' => $day(15)]);
 
         $purchase = Purchasing::createOrder(['supplier_id' => $mill->id, 'order_id' => $order->id, 'order_date' => $day(35), 'ownership' => 'own']);
         Purchasing::setLines($purchase, [

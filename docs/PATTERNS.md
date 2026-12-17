@@ -102,7 +102,8 @@ singleton reference: Settings. Paths below are relative to `api/app` unless note
 ## Orders and plans (RI2)
 - **Detail pages**: when a record is more than a form (order, style), the list links to `/<module>/:id` with its own route in `router.tsx`; lists of lines are saved whole (`PUT .../lines`), the API adds, changes and removes to match, auditing each.
 - **Rules** of a document live in one class (`App\Support\Orders`); status moves come from `config/inventory.php` flows, and a status with no next status is locked.
-- **Calculated quantities** are worked out in PostgreSQL numerics (`App\Support\Requirements`), rounded up, never stored and never floats; the admin shows the strings it receives.
+- **Material requirements** are worked out in exact decimals (`App\Support\Requirements`) when the order is planned and saved with their inputs (`plan_materials`); never floats, and the admin shows the strings it receives.
+- **Child lists** are saved whole and matched on their key (`App\Support\SyncLines`, `Bom::sync`), so each real change is audited.
 
 ## Purchasing, receiving and stock (RI3)
 - **Numbered documents**: `App\Support\Documents` gives the number (a database sequence), moves a status along its flow (approve and reject need `<module>.approve` and record who) and notifies approvers.

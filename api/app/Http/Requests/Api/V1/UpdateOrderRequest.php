@@ -19,9 +19,9 @@ class UpdateOrderRequest extends FormRequest
         $order = $this->route('order');
         $rules = StoreOrderRequest::fields($order instanceof Order ? $order->id : null);
 
-        // The ship date is checked against the stored order date when only the ship date is sent.
+        // The delivery date is checked against the stored order date when only the delivery date is sent.
         if (! $this->has('order_date') && $order instanceof Order) {
-            $rules['ship_date'] = ['nullable', 'date_format:Y-m-d', 'after_or_equal:'.$order->order_date->toDateString()];
+            $rules['delivery_date'] = ['required', 'date_format:Y-m-d', 'after_or_equal:'.$order->order_date->toDateString()];
         }
 
         return array_map(fn (array $r) => ['sometimes', ...$r], $rules);
@@ -41,6 +41,12 @@ class UpdateOrderRequest extends FormRequest
                 $validator->errors()->add('status', "A {$order->status} order cannot be changed.");
             } elseif ($order->status !== 'draft' && $this->has('style_id') && $this->integer('style_id') !== $order->style_id) {
                 $validator->errors()->add('style_id', 'The style can be changed only while the order is a draft.');
+            } elseif (! $order->isEditable() && $this->has('certification_ids')) {
+                $current = $order->certifications()->pluck('certifications.id')->sort()->values()->all();
+
+                if ($current !== collect((array) $this->input('certification_ids'))->map(intval(...))->sort()->values()->all()) {
+                    $validator->errors()->add('certification_ids', 'Certification needs are fixed once the order is planned.');
+                }
             }
         }];
     }

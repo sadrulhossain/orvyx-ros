@@ -9,11 +9,12 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
 /**
- * @property Carbon|null $materials_due
- * @property Carbon|null $production_start
- * @property Carbon|null $production_end
+ * @property Carbon|null $material_need_by
+ * @property Carbon|null $cutting_start
+ * @property Carbon|null $sewing_start
+ * @property Carbon|null $finishing_start
  */
-#[Fillable(['materials_due', 'production_start', 'production_end'])]
+#[Fillable(['order_id', 'batch_size', 'material_need_by', 'cutting_start', 'sewing_start', 'finishing_start'])]
 class OrderPlan extends Model
 {
     use Auditable;
@@ -21,18 +22,12 @@ class OrderPlan extends Model
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['materials_due' => 'date', 'production_start' => 'date', 'production_end' => 'date'];
+        return ['batch_size' => 'integer', 'material_need_by' => 'date', 'cutting_start' => 'date', 'sewing_start' => 'date', 'finishing_start' => 'date'];
     }
 
     /** @return HasMany<PlanMaterial, $this> */
     public function materials(): HasMany
     {
-        return $this->hasMany(PlanMaterial::class)->orderBy('id');
-    }
-
-    /** @return HasMany<Batch, $this> */
-    public function batches(): HasMany
-    {
-        return $this->hasMany(Batch::class)->orderBy('number');
+        return $this->hasMany(PlanMaterial::class)->orderBy('material_id');
     }
 }

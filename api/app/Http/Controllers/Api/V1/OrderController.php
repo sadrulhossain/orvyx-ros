@@ -20,7 +20,7 @@ use Illuminate\Validation\ValidationException;
 
 class OrderController extends Controller
 {
-    private const DETAIL = ['buyer', 'style', 'lines', 'certifications'];
+    public const DETAIL = ['buyer', 'style', 'lines', 'certifications', 'bomLines.material.unit', 'bomLines.colour', 'bomLines.size', 'packingRule'];
 
     /** List orders */
     public function index(Request $request): AnonymousResourceCollection
@@ -49,7 +49,7 @@ class OrderController extends Controller
     /**
      * Create an order
      *
-     * The style's bill of materials is copied into the order's plan, so later style edits do not change it.
+     * The order takes a copy of the style's bill of materials, so later style edits do not change it.
      */
     public function store(StoreOrderRequest $request): OrderResource
     {

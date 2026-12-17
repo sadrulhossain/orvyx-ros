@@ -15,18 +15,22 @@ use Illuminate\Support\Carbon;
 
 /**
  * @property Carbon $order_date
- * @property Carbon|null $ship_date
+ * @property Carbon|null $delivery_date
+ * @property Carbon|null $approval_date
  */
-#[Fillable(['number', 'buyer_id', 'style_id', 'buyer_reference', 'order_date', 'ship_date', 'packing_method', 'pieces_per_carton', 'packing_notes', 'notes'])]
+#[Fillable(['number', 'buyer_id', 'style_id', 'buyer_po', 'order_date', 'delivery_date', 'currency', 'exchange_rate', 'size_ratio', 'notes', 'approval_date', 'approval_reference', 'approved_by'])]
 class Order extends Model implements Attachable
 {
     use Auditable;
     use HasAttachments;
 
+    /** @var array<string, mixed> */
+    protected $attributes = ['status' => 'draft', 'currency' => 'BDT'];
+
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['order_date' => 'date', 'ship_date' => 'date', 'pieces_per_carton' => 'integer'];
+        return ['order_date' => 'date', 'delivery_date' => 'date', 'approval_date' => 'date', 'exchange_rate' => 'decimal:6', 'size_ratio' => 'array'];
     }
 
     /**
@@ -43,6 +47,12 @@ class Order extends Model implements Attachable
     public function isLocked(): bool
     {
         return $this->nextStatuses() === [];
+    }
+
+    /** Quantities, bill of materials and certifications can still change. */
+    public function isEditable(): bool
+    {
+        return in_array($this->status, (array) config('orders.editable_statuses'), true);
     }
 
     /** @return BelongsTo<Buyer, $this> */
@@ -63,10 +73,28 @@ class Order extends Model implements Attachable
         return $this->hasMany(OrderLine::class)->orderBy('id');
     }
 
+    /** @return HasMany<OrderBomLine, $this> */
+    public function bomLines(): HasMany
+    {
+        return $this->hasMany(OrderBomLine::class)->orderBy('id');
+    }
+
+    /** @return HasOne<PackingRule, $this> */
+    public function packingRule(): HasOne
+    {
+        return $this->hasOne(PackingRule::class);
+    }
+
     /** @return HasOne<OrderPlan, $this> */
     public function plan(): HasOne
     {
         return $this->hasOne(OrderPlan::class);
+    }
+
+    /** @return HasMany<Batch, $this> */
+    public function batches(): HasMany
+    {
+        return $this->hasMany(Batch::class)->orderBy('number');
     }
 
     /** @return BelongsToMany<Certification, $this> */

@@ -2,68 +2,40 @@
 
 namespace App\Support;
 
+use App\Models\Material;
+use App\Models\Order;
 use App\Models\OrderPlan;
+use Brick\Math\BigDecimal;
+use Brick\Math\RoundingMode;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 /**
- * What an order needs: pieces x consumption x (1 + wastage), rounded up to 4 decimals so it never falls short.
- * Calculated in PostgreSQL numerics, never in floats, and never stored.
+ * Material requirements of an order from its bill of materials, in exact decimals.
+ *
+ * Per line: quantity by basis (per piece, per batch, per order) x (1 + wastage), then the line's rounding rule.
+ * A figure is kept with its inputs and the quantity lost to rounding.
  */
 final class Requirements
 {
-    /** @return array<int, array{pieces: int, required: string}> plan material id => figures */
-    public static function lines(OrderPlan $plan): array
-    {
-        $rows = DB::select(<<<'SQL'
-            select pm.id,
-                   coalesce(sum(l.quantity), 0) as pieces,
-                   (ceil(coalesce(sum(l.quantity), 0) * pm.consumption * (100 + pm.wastage_percent) * 100) / 10000)::numeric(20, 4) as required
-            from plan_materials pm
-            join order_plans p on p.id = pm.order_plan_id
-            left join order_lines l on l.order_id = p.order_id
-                and (pm.colour_id is null or l.colour_id = pm.colour_id)
-                and (pm.size_id is null or l.size_id = pm.size_id)
-            where pm.order_plan_id = ?
-            group by pm.id
-            SQL, [$plan->id]);
-
-        $figures = [];
-
-        foreach ($rows as $row) {
-            $figures[(int) $row->id] = ['pieces' => (int) $row->pieces, 'required' => (string) $row->required];
-        }
-
-        return $figures;
-    }
+    private const SCALE = 8;
 
     /**
-     * One total per material, for purchasing.
+     * The saved requirement of each material of a planned order, for purchasing and reservations.
      *
      * @return list<array{material_id: int, code: string, name: string, unit: string, required: string}>
      */
     public static function totals(OrderPlan $plan): array
     {
-        $figures = self::lines($plan);
-
-        if ($figures === []) {
-            return [];
-        }
-
-        $values = implode(', ', array_fill(0, count($figures), '(?::bigint, ?::numeric)'));
-        $bindings = [];
-
-        foreach ($figures as $id => $figure) {
-            array_push($bindings, $id, $figure['required']);
-        }
-
-        $rows = DB::select("
-            select m.id as material_id, m.code, m.name, u.code as unit, sum(f.required)::numeric(20, 4) as required
-            from (values {$values}) as f(id, required)
-            join plan_materials pm on pm.id = f.id
+        $rows = DB::select(<<<'SQL'
+            select m.id as material_id, m.code, m.name, u.code as unit, pm.required_quantity as required
+            from plan_materials pm
             join materials m on m.id = pm.material_id
             join units u on u.id = m.unit_id
-            group by m.id, u.code
-            order by m.code", $bindings);
+            where pm.order_plan_id = ?
+            order by m.code
+            SQL, [$plan->id]);
 
         return array_values(array_map(fn (object $row) => [
             'material_id' => (int) $row->material_id,
@@ -72,5 +44,122 @@ final class Requirements
             'unit' => (string) $row->unit,
             'required' => (string) $row->required,
         ], $rows));
+    }
+
+    /**
+     * @return list<array{material_id: int, required_quantity: string, raw_quantity: string, rounding_loss: string, purchase_quantity: string|null, purchase_unit_id: int|null, inputs: list<array<string, mixed>>}>
+     */
+    public function forOrder(Order $order, int $batchSize): array
+    {
+        $lines = $order->lines()->get(['colour_id', 'size_id', 'quantity']);
+        $total = $lines->sum('quantity');
+        $colours = $lines->pluck('colour_id')->unique()->count();
+        $perColour = $lines->groupBy('colour_id')->map(fn ($g) => (int) $g->sum('quantity'));
+        $batches = BigDecimal::of((string) (int) ceil($total / max($batchSize, 1)));
+        $materials = Material::query()->whereIn('id', $order->bomLines()->pluck('material_id'))->get()->keyBy('id');
+
+        $result = [];
+
+        foreach ($order->bomLines()->orderBy('material_id')->orderBy('id')->get() as $line) {
+            $pieces = (int) $lines
+                ->filter(fn ($l) => ($line->colour_id === null || $l->colour_id === $line->colour_id) && ($line->size_id === null || $l->size_id === $line->size_id))
+                ->sum('quantity');
+
+            if ($pieces === 0) {
+                continue;
+            }
+
+            $material = $materials[$line->material_id];
+            $lineBatches = $this->batchesFor($line->by_colour_set, $line->colour_id, $batches, $colours, $perColour, $total);
+            $raw = $this->raw($line->basis, BigDecimal::of((string) $line->consumption), $pieces, $lineBatches)
+                ->multipliedBy(BigDecimal::of((string) $line->wastage_percent)->dividedBy(100, self::SCALE)->plus(1));
+            $rounded = $this->round($raw, $line->rounding, $material);
+
+            $result[$line->material_id]['inputs'][] = [
+                'basis' => $line->basis,
+                'consumption' => $line->consumption,
+                'wastage_percent' => $line->wastage_percent,
+                'rounding' => $line->rounding,
+                'colour_id' => $line->colour_id,
+                'size_id' => $line->size_id,
+                'pieces' => $pieces,
+                'batches' => (string) $lineBatches->toScale(4, RoundingMode::HalfUp),
+                'raw' => (string) $raw->toScale(4, RoundingMode::Up),
+                'rounded' => (string) $rounded->toScale(4, RoundingMode::Up),
+            ];
+            $result[$line->material_id]['raw'] = ($result[$line->material_id]['raw'] ?? BigDecimal::zero())->plus($raw);
+            $result[$line->material_id]['rounded'] = ($result[$line->material_id]['rounded'] ?? BigDecimal::zero())->plus($rounded);
+        }
+
+        $rows = [];
+
+        foreach ($result as $materialId => $r) {
+            $material = $materials[$materialId];
+            $factor = $material->purchase_factor === null ? null : BigDecimal::of((string) $material->purchase_factor);
+            $required = $r['rounded']->toScale(4, RoundingMode::Up);
+
+            $rows[] = [
+                'material_id' => (int) $materialId,
+                'required_quantity' => (string) $required,
+                'raw_quantity' => (string) $r['raw']->toScale(4, RoundingMode::Up),
+                'rounding_loss' => (string) $r['rounded']->minus($r['raw'])->toScale(4, RoundingMode::HalfUp),
+                'purchase_quantity' => $factor?->isPositive() ? (string) $required->dividedBy($factor, 4, RoundingMode::HalfUp) : null,
+                'purchase_unit_id' => $factor?->isPositive() ? $material->purchase_unit_id : null,
+                'inputs' => $r['inputs'],
+            ];
+        }
+
+        usort($rows, fn (array $a, array $b) => $a['material_id'] <=> $b['material_id']);
+
+        return $rows;
+    }
+
+    /**
+     * Batches of the pack: all of them, the share of one colour, or one of each colour (total divided by the colours).
+     *
+     * @param  Collection<int, int>  $perColour
+     */
+    private function batchesFor(bool $bySet, ?int $colourId, BigDecimal $batches, int $colours, Collection $perColour, int $total): BigDecimal
+    {
+        if ($bySet) {
+            return $batches->dividedBy(max($colours, 1), self::SCALE, RoundingMode::HalfUp);
+        }
+
+        if ($colourId !== null) {
+            return $batches->multipliedBy((int) ($perColour[$colourId] ?? 0))->dividedBy(max($total, 1), self::SCALE, RoundingMode::HalfUp);
+        }
+
+        return $batches;
+    }
+
+    private function raw(string $basis, BigDecimal $consumption, int $pieces, BigDecimal $batches): BigDecimal
+    {
+        return match ($basis) {
+            'per_batch' => $consumption->multipliedBy($batches),
+            'per_order' => $consumption,
+            default => $consumption->multipliedBy($pieces),
+        };
+    }
+
+    private function round(BigDecimal $raw, string $rule, Material $material): BigDecimal
+    {
+        return match ($rule) {
+            'up' => $raw->toScale(0, RoundingMode::Up),
+            'nearest_100' => $raw->dividedBy(100, 0, RoundingMode::HalfUp)->multipliedBy(100),
+            'nearest_1000' => $raw->dividedBy(1000, 0, RoundingMode::HalfUp)->multipliedBy(1000),
+            'purchase_unit' => $this->purchaseUnits($raw, $material),
+            default => $raw->toScale(4, RoundingMode::Up),
+        };
+    }
+
+    private function purchaseUnits(BigDecimal $raw, Material $material): BigDecimal
+    {
+        if ($material->purchase_factor === null || BigDecimal::of((string) $material->purchase_factor)->isZero()) {
+            throw ValidationException::withMessages(['order' => "{$material->code} is rounded to a purchase unit, but the item has no unit conversion."]);
+        }
+
+        $factor = BigDecimal::of((string) $material->purchase_factor);
+
+        return $raw->dividedBy($factor, 0, RoundingMode::Up)->multipliedBy($factor);
     }
 }

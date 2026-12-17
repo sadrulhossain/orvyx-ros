@@ -148,12 +148,17 @@ Route::prefix('v1')->group(function (): void {
         Route::apiResource('orders', OrderController::class);
         Route::put('orders/{order}/lines', [OrderBreakdownController::class, 'lines']);
         Route::patch('orders/{order}/status', [OrderBreakdownController::class, 'status']);
+        Route::put('orders/{order}/split', [OrderBreakdownController::class, 'split']);
+        Route::put('orders/{order}/bom', [OrderBreakdownController::class, 'bom']);
+        Route::post('orders/{order}/bom/copy', [OrderBreakdownController::class, 'copyBom']);
+        Route::put('orders/{order}/packing', [OrderBreakdownController::class, 'packing']);
+        Route::put('orders/{order}/approval', [OrderBreakdownController::class, 'approve']);
+        Route::delete('orders/{order}/approval', [OrderBreakdownController::class, 'unapprove']);
         Route::get('orders/{order}/plan', [OrderPlanController::class, 'show'])->middleware('can:order_plans.view');
+        Route::get('orders/{order}/plan/batches', [OrderPlanController::class, 'batches'])->middleware('can:order_plans.view');
         Route::middleware('can:order_plans.update')->group(function (): void {
-            Route::patch('orders/{order}/plan', [OrderPlanController::class, 'update']);
-            Route::put('orders/{order}/plan/materials', [OrderPlanController::class, 'materials']);
-            Route::post('orders/{order}/plan/materials/copy', [OrderPlanController::class, 'copy']);
-            Route::post('orders/{order}/plan/batches', [OrderPlanController::class, 'batches']);
+            Route::put('orders/{order}/plan', [OrderPlanController::class, 'save']);
+            Route::delete('orders/{order}/plan', [OrderPlanController::class, 'destroy']);
             Route::patch('orders/{order}/plan/batches/{batch}', [OrderPlanController::class, 'batch']);
         });
         Route::get('locations/options', [LocationController::class, 'options']);

@@ -21,8 +21,6 @@ return [
     // Quantities are exact decimals with this many places.
     'quantity_scale' => 4,
 
-    'default_batches' => 12,
-
     // How much more than a purchase order line may be received, in percent of the line quantity.
     'over_receipt_percent' => 5,
 
@@ -61,12 +59,6 @@ return [
         'passed' => 'Passed',
         'failed' => 'Failed',
         'hold' => 'On hold',
-    ],
-
-    'packing_methods' => [
-        'solid_solid' => 'Solid colour, solid size',
-        'solid_assorted' => 'Solid colour, assorted sizes',
-        'assorted' => 'Assorted colours and sizes',
     ],
 
     // Who owns the goods in a stock entry.
@@ -130,6 +122,8 @@ return [
         'order' => [
             'draft' => ['confirmed', 'cancelled'],
             'confirmed' => ['closed', 'cancelled'],
+            // Set by saving the order plan, and left by removing it.
+            'planned' => ['closed', 'cancelled'],
             'closed' => [],
             'cancelled' => [],
         ],

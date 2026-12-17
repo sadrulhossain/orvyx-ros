@@ -51,6 +51,9 @@ return [
     /* Statuses in which quantities, bill of materials and certifications may still change. */
     'editable_statuses' => ['draft', 'confirmed'],
 
+    /* Pieces in a batch: a pack of one colour in the order's size ratio. */
+    'batch_size' => 12,
+
     'max_batches' => 20_000,
 
     /* How far above the ordered quantity a colour and size may be packed. */

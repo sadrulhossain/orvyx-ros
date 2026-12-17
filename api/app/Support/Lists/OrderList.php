@@ -15,8 +15,8 @@ final class OrderList
         return ListQuery::apply(
             Order::query()->with(['buyer', 'style', 'certifications'])->withSum('lines', 'quantity'),
             $request,
-            search: ['number', 'buyer_reference'],
-            sortable: ['id', 'number', 'order_date', 'ship_date'],
+            search: ['number', 'buyer_po'],
+            sortable: ['id', 'number', 'order_date', 'delivery_date'],
             filters: [
                 'status' => fn (Builder $q, string $value) => $q->where('status', $value),
                 'buyer_id' => fn (Builder $q, string $value) => $q->where('buyer_id', (int) $value),

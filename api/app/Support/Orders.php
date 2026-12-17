@@ -54,10 +54,20 @@ final class Orders
     public static function copyBom(Order $order): void
     {
         $lines = $order->style()->sole()->bomLines()->get()
-            ->map(fn ($line) => $line->only(['material_id', 'colour_id', 'size_id', 'consumption', 'wastage_percent']))
+            ->map(fn ($line) => $line->only(['material_id', 'colour_id', 'size_id', 'basis', 'consumption', 'wastage_percent', 'rounding', 'by_colour_set', 'notes']))
             ->all();
 
-        Bom::sync($order->plan()->firstOrCreate()->materials(), array_values($lines));
+        Bom::sync($order->bomLines(), array_values($lines));
+    }
+
+    /** Quantities and materials are fixed once the order is planned. */
+    public static function assertEditable(Order $order): void
+    {
+        self::assertOpen($order);
+
+        if (! $order->isEditable()) {
+            throw ValidationException::withMessages(['order' => 'Remove the order plan first: quantities and materials are fixed once planned.']);
+        }
     }
 
     /** @param  list<array{colour_id: int, size_id: int, quantity: int}>  $lines */
@@ -92,8 +102,8 @@ final class Orders
 
     public static function setStatus(Order $order, string $status): void
     {
-        if ($status === 'confirmed' && $order->lines()->doesntExist()) {
-            throw ValidationException::withMessages(['status' => 'Add the colour and size quantities before confirming.']);
+        if ($status === 'confirmed' && ($order->lines()->doesntExist() || $order->bomLines()->doesntExist())) {
+            throw ValidationException::withMessages(['status' => 'Enter the quantities and the bill of materials before confirming.']);
         }
 
         DB::transaction(function () use ($order, $status): void {
@@ -102,29 +112,6 @@ final class Orders
             // What the order did not use goes back to every other order.
             if (in_array($status, ['closed', 'cancelled'], true)) {
                 Reservations::releaseFor($order);
-            }
-        });
-    }
-
-    public static function makeBatches(Order $order, int $count): void
-    {
-        $lines = array_values($order->lines()->get()->map(fn ($l) => ['colour_id' => $l->colour_id, 'size_id' => $l->size_id, 'quantity' => $l->quantity])->all());
-
-        if ($lines === []) {
-            throw ValidationException::withMessages(['count' => 'Add the colour and size quantities first.']);
-        }
-
-        $plan = $order->plan()->firstOrCreate();
-
-        if ($plan->batches()->whereNotNull('shade_lot')->exists()) {
-            throw ValidationException::withMessages(['count' => 'Some batches already have a shade lot. Clear those before splitting again.']);
-        }
-
-        DB::transaction(function () use ($plan, $lines, $count): void {
-            $plan->batches()->get()->each->delete();
-
-            foreach (BatchSplitter::split($lines, $count) as $batch) {
-                $plan->batches()->create($batch);
             }
         });
     }
