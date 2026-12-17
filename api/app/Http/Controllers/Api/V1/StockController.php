@@ -11,6 +11,7 @@ use App\Support\Csv;
 use App\Support\ListQuery;
 use App\Support\Lists\StockEntryList;
 use App\Support\Lists\StockList;
+use App\Support\Money;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -36,7 +37,7 @@ class StockController extends Controller
             $m->unit?->getAttribute('code'),
             $m->getAttribute('balance'),
             $m->reorder_level,
-            ...($valued ? [self::taka((int) $m->getAttribute('value'))] : []),
+            ...($valued ? [Money::format((int) $m->getAttribute('value'))] : []),
         ]));
     }
 
@@ -60,11 +61,5 @@ class StockController extends Controller
             $e->quantity,
             $e->material?->unit?->getAttribute('code'),
         ]));
-    }
-
-    /** Paisa as a taka amount, without floating point. */
-    private static function taka(int $paisa): string
-    {
-        return ($paisa < 0 ? '-' : '').intdiv(abs($paisa), 100).'.'.str_pad((string) (abs($paisa) % 100), 2, '0', STR_PAD_LEFT);
     }
 }

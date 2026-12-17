@@ -30,11 +30,11 @@ beforeEach(function (): void {
         return $user;
     };
 
-    /** An approved purchase order for $quantity metres at 125 paisa. */
+    /** An approved purchase order for $quantity metres at 1.25 taka. */
     $this->approvedOrder = function (string $quantity = '100'): array {
         ($this->as)('purchase_officer');
         $id = $this->postJson('/api/v1/purchase-orders', ['supplier_id' => $this->supplier->id, 'order_date' => '2026-12-07'])->assertCreated()->json('data.id');
-        $line = $this->putJson("/api/v1/purchase-orders/{$id}/lines", ['lines' => [['material_id' => $this->material->id, 'quantity' => $quantity, 'unit_price' => 125]]])->assertOk()->json('data.lines.0.id');
+        $line = $this->putJson("/api/v1/purchase-orders/{$id}/lines", ['lines' => [['material_id' => $this->material->id, 'quantity' => $quantity, 'unit_price' => 12500]]])->assertOk()->json('data.lines.0.id');
         $this->patchJson("/api/v1/purchase-orders/{$id}/status", ['status' => 'submitted'])->assertOk();
         ($this->as)('general_manager');
         $this->patchJson("/api/v1/purchase-orders/{$id}/status", ['status' => 'approved'])->assertOk()->assertJsonPath('data.status', 'approved');
@@ -52,7 +52,7 @@ it('keeps a purchase order from being approved by the person who only writes it'
     ($this->as)('purchase_officer');
     $id = $this->postJson('/api/v1/purchase-orders', ['supplier_id' => $this->supplier->id, 'order_date' => '2026-12-07'])->json('data.id');
     $this->patchJson("/api/v1/purchase-orders/{$id}/status", ['status' => 'submitted'])->assertUnprocessable();
-    $this->putJson("/api/v1/purchase-orders/{$id}/lines", ['lines' => [['material_id' => $this->material->id, 'quantity' => '10', 'unit_price' => 100]]])->assertOk()->assertJsonPath('data.total_amount', 1000);
+    $this->putJson("/api/v1/purchase-orders/{$id}/lines", ['lines' => [['material_id' => $this->material->id, 'quantity' => '10', 'unit_price' => 10000]]])->assertOk()->assertJsonPath('data.total_amount', 100000);
     $this->patchJson("/api/v1/purchase-orders/{$id}/status", ['status' => 'submitted'])->assertOk();
     $this->patchJson("/api/v1/purchase-orders/{$id}/status", ['status' => 'approved'])->assertForbidden();
     $this->putJson("/api/v1/purchase-orders/{$id}/lines", ['lines' => []])->assertUnprocessable();
@@ -65,7 +65,7 @@ it('adds goods to stock only when the check-in is approved, and receives in part
     $delivery = ($this->checkIn)($order, [
         ['purchase_order_line_id' => $line, 'quantity' => '40.5', 'damaged_quantity' => '2', 'shade_lot' => 'S1'],
         ['purchase_order_line_id' => $line, 'quantity' => '9.5', 'shade_lot' => 'S2'],
-    ], ['invoice_number' => 'INV-9', 'invoice_amount' => 6250])->assertCreated()->assertJsonPath('data.status', 'pending')->json('data.id');
+    ], ['invoice_number' => 'INV-9', 'invoice_amount' => 625000])->assertCreated()->assertJsonPath('data.status', 'pending')->json('data.id');
 
     expect(StockEntry::query()->count())->toBe(0);
     $this->patchJson("/api/v1/deliveries/{$delivery}/status", ['status' => 'approved'])->assertForbidden();
@@ -140,7 +140,7 @@ it('asks for an exchange rate on a foreign-currency order and stores stock in BD
     $this->postJson('/api/v1/purchase-orders', $base)->assertUnprocessable()->assertJsonStructure(['error' => ['details' => ['exchange_rate']]]);
 
     $id = $this->postJson('/api/v1/purchase-orders', [...$base, 'exchange_rate' => '120'])->assertCreated()->json('data.id');
-    $line = $this->putJson("/api/v1/purchase-orders/{$id}/lines", ['lines' => [['material_id' => $this->material->id, 'quantity' => '10', 'unit_price' => 125]]])->json('data.lines.0.id');
+    $line = $this->putJson("/api/v1/purchase-orders/{$id}/lines", ['lines' => [['material_id' => $this->material->id, 'quantity' => '10', 'unit_price' => 12500]]])->json('data.lines.0.id');
     $this->patchJson("/api/v1/purchase-orders/{$id}/status", ['status' => 'submitted'])->assertOk();
     ($this->as)('general_manager');
     $this->patchJson("/api/v1/purchase-orders/{$id}/status", ['status' => 'approved'])->assertOk();
@@ -149,8 +149,8 @@ it('asks for an exchange rate on a foreign-currency order and stores stock in BD
     ($this->as)('store_manager');
     $this->patchJson("/api/v1/deliveries/{$delivery}/status", ['status' => 'approved'])->assertOk();
 
-    expect(Lot::query()->first()->unit_price)->toBe(15000)
-        ->and(StockEntry::query()->first()->unit_cost)->toBe(15000);
+    expect(Lot::query()->first()->unit_price)->toBe(1500000)
+        ->and(StockEntry::query()->first()->unit_cost)->toBe(1500000);
 });
 
 it('keeps a BDT order priced as entered', function (): void {
@@ -160,5 +160,5 @@ it('keeps a BDT order priced as entered', function (): void {
     ($this->as)('store_manager');
     $this->patchJson("/api/v1/deliveries/{$delivery}/status", ['status' => 'approved'])->assertOk();
 
-    expect(Lot::query()->first()->unit_price)->toBe(125);
+    expect(Lot::query()->first()->unit_price)->toBe(12500);
 });

@@ -511,7 +511,7 @@ export interface paths {
         /** List supplier invoices */
         get: operations["invoices.index"];
         put?: never;
-        /** Record an invoice. `amount` is integer paisa */
+        /** Record an invoice. `amount` is whole 1/10000 of its currency */
         post: operations["invoices.store"];
         delete?: never;
         options?: never;
@@ -1494,7 +1494,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Export a statement as CSV, amounts in minor units of its currency */
+        /** Export a statement as CSV, amounts in its currency */
         get: operations["partyAccount.export"];
         put?: never;
         post?: never;
@@ -1533,7 +1533,7 @@ export interface paths {
         put?: never;
         /**
          * Record a payment or receipt
-         * @description Amounts are integer minor units (paisa, cents) of `currency`, BDT unless given. A foreign payment needs
+         * @description Amounts are whole 1/10000 units of `currency`, BDT unless given. A foreign payment needs
          *     `exchange_rate`, the BDT for one unit, and pays only invoices in its currency. It counts only after
          *     approval. What is not allocated is an advance.
          */
@@ -1751,7 +1751,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Save the lines of a draft purchase order. Prices are integer paisa per stock unit */
+        /** Save the lines of a draft purchase order. Prices are whole 1/10000 units per stock unit */
         put: operations["purchaseOrder.lines"];
         post?: never;
         delete?: never;
@@ -1786,7 +1786,7 @@ export interface paths {
         };
         /**
          * Stock movement, stock age or valuation
-         * @description `movement` takes `from` and `to` (the current month by default). `valuation` is in paisa and needs `stock.value`.
+         * @description `movement` takes `from` and `to` (the current month by default). `valuation` is in stored money units and needs `stock.value`.
          */
         get: operations["report.show"];
         put?: never;
@@ -3107,7 +3107,7 @@ export interface components {
             amount: number;
             currency: string;
             exchange_rate: string;
-            /** @description What the payment is worth in taka (paisa) at its own rate. */
+            /** @description What the payment is worth in taka at its own rate. */
             bdt_amount: number;
             unallocated: number;
             note: unknown;

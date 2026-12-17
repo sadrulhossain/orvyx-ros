@@ -10,6 +10,7 @@ use App\Models\Order;
 use App\Models\StockEntry;
 use App\Support\CsvImport;
 use App\Support\CsvLookup;
+use App\Support\Money;
 use App\Support\Store;
 use Closure;
 use Illuminate\Http\JsonResponse;
@@ -43,7 +44,7 @@ class OpeningStockController extends Controller
             'material' => ['required', $material->rule(), $unused],
             'location' => ['required', $location->rule()],
             'quantity' => ['required', 'numeric', 'decimal:0,4', 'gt:0', 'lt:100000000'],
-            'unit_price' => ['nullable', 'regex:/^\d{1,10}(\.\d{1,2})?$/'],
+            'unit_price' => ['nullable', 'regex:/^\d{1,10}(\.\d{1,4})?$/'],
             'date' => ['required', 'date_format:Y-m-d'],
             'ownership' => ['nullable', Rule::in(array_keys((array) config('inventory.ownership')))],
             'order' => ['nullable', $order->rule()],
@@ -51,8 +52,6 @@ class OpeningStockController extends Controller
             'certification' => ['nullable', $certification->rule()],
             'certificate_number' => ['nullable', 'string', 'max:80'],
         ], function (array $row) use ($material, $location, $order, $certification): void {
-            [$taka, $paisa] = explode('.', ($row['unit_price'] ?? '0').'.');
-
             Store::openingStock([
                 'material_id' => $material->id($row['material']),
                 'order_id' => $order->id($row['order']),
@@ -60,7 +59,7 @@ class OpeningStockController extends Controller
                 'shade_lot' => $row['shade_lot'],
                 'certification_id' => $certification->id($row['certification']),
                 'certificate_number' => $row['certificate_number'],
-                'unit_price' => (int) $taka * 100 + (int) str_pad($paisa, 2, '0'),
+                'unit_price' => Money::toStored($row['unit_price'] ?? '0'),
                 'received_date' => $row['date'],
             ], (int) $location->id($row['location']), (string) $row['quantity']);
         });

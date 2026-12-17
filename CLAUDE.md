@@ -48,4 +48,4 @@ Inventory and purchasing for a garment factory store: one factory per installati
 - Theme: reuse the existing tokens and components; do not restyle. The admin is English only.
 - Catalogs: fixed keys, status flows and calculation rules are in config/inventory.php. Records store the key, never the label.
 - Stock is an append-only ledger; balances are sums of entries, never a stored stock field.
-- Money is integer paisa (BDT). Quantities are exact decimals, never floats. Business dates are Asia/Dhaka.
+- Money is whole 1/10000 of its currency with an exchange rate (`App\Support\Money`); totals worked out from unit prices round to 0.01. Quantities are exact decimals, never floats. Business dates are Asia/Dhaka.

@@ -36,7 +36,7 @@ class InvoiceController extends Controller
         return $this->resource($invoice);
     }
 
-    /** Record an invoice. `amount` is integer paisa. */
+    /** Record an invoice. `amount` is whole 1/10000 of its currency. */
     public function store(Request $request): InvoiceResource
     {
         Gate::authorize('create', Invoice::class);
@@ -100,10 +100,10 @@ class InvoiceController extends Controller
             'supplier_id' => ['required', 'integer', 'exists:suppliers,id'],
             'number' => ['required', 'string', 'max:60'],
             'invoice_date' => ['required', 'date_format:Y-m-d'],
-            'amount' => ['required', 'integer', 'between:0,100000000000000'],
+            'amount' => ['required', 'integer', 'between:0,1000000000000000'],
             'due_date' => ['nullable', 'date_format:Y-m-d'],
             'currency' => ['sometimes', 'string', Rule::in(config('inventory.currencies'))],
-            'tax_amount' => ['sometimes', 'integer', 'between:0,100000000000000'],
+            'tax_amount' => ['sometimes', 'integer', 'between:0,1000000000000000'],
         ];
     }
 

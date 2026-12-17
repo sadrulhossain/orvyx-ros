@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Support\Csv;
+use App\Support\Money;
 use App\Support\Payments;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -36,12 +37,15 @@ class PartyAccountController extends Controller
         return ['data' => ['party' => $name, ...$statement]];
     }
 
-    /** Export a statement as CSV, amounts in minor units of its currency */
+    /** Export a statement as CSV, amounts in its currency */
     public function export(Request $request, string $direction, int $party): StreamedResponse
     {
         [, $statement] = $this->load($request, $direction, $party);
 
-        return Csv::download('statement.csv', ['date', 'kind', 'reference', 'charge_paisa', 'paid_paisa', 'balance_paisa', 'currency'], array_map(fn (array $line) => [...array_values($line), $statement['currency']], $statement['lines']));
+        return Csv::download('statement.csv', ['date', 'kind', 'reference', 'charge', 'paid', 'balance', 'currency'], array_map(fn (array $line) => [
+            ...array_values([...$line, 'charge' => Money::format($line['charge']), 'paid' => Money::format($line['paid']), 'balance' => Money::format($line['balance'])]),
+            $statement['currency'],
+        ], $statement['lines']));
     }
 
     /** @return array{0: string, 1: array{currency: string, currencies: list<string>, opening: int, closing: int, lines: list<array{date: string, kind: string, reference: string, charge: int, paid: int, balance: int}>}} */

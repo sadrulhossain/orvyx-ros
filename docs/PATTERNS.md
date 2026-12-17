@@ -109,7 +109,7 @@ singleton reference: Settings. Paths below are relative to `api/app` unless note
 - **Stock** changes only through `App\Support\Stock::post()` with a movement type from `inventory.movements`; the table refuses updates and deletes. Lock the lot and check `Stock::holds()` before taking out.
 - **Nothing enters stock unapproved**: a check-in is pending; approval creates one lot per line and posts the receipts. Damaged quantity is recorded on the line only.
 - **Over-delivery** is limited by `inventory.over_receipt_percent`, counting check-ins still pending.
-- **Money in the admin** is typed in taka and sent as paisa with `toPaisa()` (no floating point); `toForm`/`toPayload` on a module config convert in plain forms.
+- **Money in the admin** is typed as an amount and sent in stored units with `toMoney()` (no floating point); `toForm`/`toPayload` on a module config convert in plain forms.
 
 ## Store (RI4)
 - **Store rules** live in `App\Support\Store`: lock the lot (several: in id order), check `Stock::holds()`, post, then `Stock::warnIfLow()` for what went out.

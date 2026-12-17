@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Support\Csv;
+use App\Support\Money;
 use App\Support\Reports;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -21,7 +22,7 @@ class ReportController extends Controller
     /**
      * Stock movement, stock age or valuation
      *
-     * `movement` takes `from` and `to` (the current month by default). `valuation` is in paisa and needs `stock.value`.
+     * `movement` takes `from` and `to` (the current month by default). `valuation` is in stored money units and needs `stock.value`.
      *
      * @return array{data: list<array<string, string>>}
      */
@@ -34,7 +35,11 @@ class ReportController extends Controller
     public function export(Request $request, string $report): StreamedResponse
     {
         $rows = $this->rows($request, $report);
-        $columns = array_map(fn (string $c) => $report === 'valuation' && $c === 'value' ? 'value_paisa' : $c, self::COLUMNS[$report]);
+        $columns = array_map(fn (string $c) => $report === 'valuation' && $c === 'value' ? 'value_taka' : $c, self::COLUMNS[$report]);
+
+        if ($report === 'valuation') {
+            $rows = array_map(fn (array $row) => [...$row, 'value' => Money::format((int) $row['value'])], $rows);
+        }
 
         return Csv::download("{$report}.csv", $columns, array_map(fn (array $row) => array_values($row), $rows));
     }

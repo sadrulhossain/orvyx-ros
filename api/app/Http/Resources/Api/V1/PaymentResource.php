@@ -4,8 +4,8 @@ namespace App\Http\Resources\Api\V1;
 
 use App\Models\Payment;
 use App\Models\PaymentAllocation;
+use App\Support\Money;
 use Brick\Math\BigDecimal;
-use Brick\Math\RoundingMode;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -27,8 +27,8 @@ class PaymentResource extends JsonResource
             'amount' => $this->amount,
             'currency' => $this->currency,
             'exchange_rate' => $this->exchange_rate,
-            // What the payment is worth in taka (paisa) at its own rate.
-            'bdt_amount' => BigDecimal::of($this->amount)->multipliedBy($this->exchange_rate)->toScale(0, RoundingMode::HalfUp)->toInt(),
+            // What the payment is worth in taka at its own rate.
+            'bdt_amount' => Money::roundToCent(BigDecimal::of($this->amount)->multipliedBy($this->exchange_rate)),
             'unallocated' => $this->amount - (int) $this->allocations->sum('amount'),
             'note' => $this->getAttribute('note'),
             'status' => $this->getAttribute('status'),

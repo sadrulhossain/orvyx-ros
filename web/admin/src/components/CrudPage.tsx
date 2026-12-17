@@ -89,7 +89,7 @@ export interface CrudConfig {
   csv?: { export?: boolean; import?: string[]; importPermission?: string }
   /** Key in the API's config/attachments.php: the edit form lists and uploads the record's files. */
   attachments?: string
-  /** Where the form's values differ from the API's (money is typed in taka, stored in paisa). */
+  /** Where the form's values differ from the API's (money is typed as an amount, stored in money units). */
   toForm?: (row: Row) => Record<string, unknown>
   toPayload?: (body: Record<string, unknown>) => Record<string, unknown>
   /** QR labels for the rows on screen. */

@@ -7,6 +7,8 @@ export interface SettingsField {
   type?: Extract<FieldType, 'text' | 'textarea' | 'checkbox'>
   required?: boolean
   hint?: string
+  /** Typed as an amount, stored in the API's money units. */
+  money?: boolean
 }
 
 /** An uploaded image kept by its own endpoint (`POST|DELETE /v1/settings/<name>`), not by the PATCH form. */
@@ -70,7 +72,7 @@ export const settings: SingletonConfig = {
           const name = { requisition: 'Requisitions', purchase_order: 'Purchase orders', adjustment: 'Stock adjustments', stock_count: 'Stock-count variances' }[kind]
 
           return [
-            { name: `approval_${kind}_limit`, label: `${name}: limit in paisa`, hint: 'Above this amount the senior role must approve (100 paisa = 1 taka). Leave empty for no limit.' },
+            { name: `approval_${kind}_limit`, label: `${name}: limit (৳)`, money: true, hint: 'Above this amount the senior role must approve. Leave empty for no limit.' },
             { name: `approval_${kind}_role`, label: `${name}: senior role`, hint: 'The role name, for example general_manager.' },
           ]
         }),

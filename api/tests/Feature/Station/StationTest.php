@@ -105,7 +105,7 @@ it('reports movement, stock age and valuation from demo data that is added once'
     $this->getJson('/api/v1/reports/stock-age')->assertOk()->assertJsonPath('data.0.days_30', '400.0000');
     $this->get('/api/v1/reports/movement/export')->assertOk();
 
-    $this->actingAs(($this->user)('general_manager'), 'api')->getJson('/api/v1/reports/valuation')->assertOk()->assertJsonPath('data.0.division', 'fabric')->assertJsonPath('data.0.value', '12800000');
+    $this->actingAs(($this->user)('general_manager'), 'api')->getJson('/api/v1/reports/valuation')->assertOk()->assertJsonPath('data.0.division', 'fabric')->assertJsonPath('data.0.value', '1280000000');
     $this->actingAs(($this->user)('storekeeper'), 'api')->getJson('/api/v1/reports/valuation')->assertForbidden();
 });
 

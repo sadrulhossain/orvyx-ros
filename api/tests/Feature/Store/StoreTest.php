@@ -71,7 +71,7 @@ it('loads opening stock once and reports stock and value', function (): void {
     ($this->stock)();
     ($this->import)('FAB-1,F-01,100,1.25,2026-12-01,,,,,')->assertUnprocessable();
 
-    $this->getJson('/api/v1/stock?search=FAB')->assertOk()->assertJsonPath('data.0.balance', '100.0000')->assertJsonPath('data.0.value', 12500)->assertJsonPath('data.0.low', false);
+    $this->getJson('/api/v1/stock?search=FAB')->assertOk()->assertJsonPath('data.0.balance', '100.0000')->assertJsonPath('data.0.value', 1250000)->assertJsonPath('data.0.low', false);
     $this->getJson('/api/v1/stock-entries?type=opening')->assertOk()->assertJsonCount(1, 'data');
     $this->get('/api/v1/stock/export')->assertOk();
 

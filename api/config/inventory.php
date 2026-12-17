@@ -13,7 +13,7 @@
 
 return [
 
-    // Money is stored as integer paisa. Business dates are read in this timezone.
+    // Money is stored as whole 1/10000 of its currency (App\Support\Money). Business dates are read in this timezone.
     'currency' => ['code' => 'BDT', 'symbol' => '৳', 'minor_units' => 100],
     'currencies' => ['BDT', 'USD', 'EUR', 'CNY', 'INR'],
     'timezone' => 'Asia/Dhaka',

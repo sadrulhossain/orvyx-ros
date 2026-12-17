@@ -192,12 +192,12 @@ final class Receiving
             ]);
     }
 
-    /** The line's price in paisa of BDT: stock and its value are always BDT, whatever currency the order is in. */
+    /** The line's price in BDT: stock and its value are always BDT, whatever currency the order is in. */
     private static function takaPrice(DeliveryLine $line, ?PurchaseOrder $order): int
     {
         $price = (int) ($line->purchaseOrderLine->unit_price ?? 0);
 
-        return $order === null || $order->currency === 'BDT' ? $price : (int) round($price * (float) $order->exchange_rate);
+        return $order === null || $order->currency === 'BDT' ? $price : Money::convert($price, (string) $order->exchange_rate, '1');
     }
 
     private static function receive(Delivery $delivery, ?PurchaseOrder $order, DeliveryLine $line): void

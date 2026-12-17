@@ -1,5 +1,5 @@
 import type { CrudConfig, CrudField } from './components/CrudPage'
-import { CURRENCIES, fromPaisa, toPaisa } from './purchasing/data'
+import { CURRENCIES, fromMoney, toMoney } from './purchasing/data'
 
 type Option = { id: number; label: string }
 
@@ -124,12 +124,12 @@ export const masterData: CrudConfig[] = [
     ],
     toForm: (r) => ({
       ...r,
-      credit_limit: r.credit_limit == null ? '' : fromPaisa(r.credit_limit),
+      credit_limit: r.credit_limit == null ? '' : fromMoney(r.credit_limit),
       contacts_text: ((r.contacts ?? []) as Contact[]).map((c) => [c.name, c.role, c.phone, c.email].map((v) => v ?? '').join(' | ').replace(/( \| )+$/, '')).join('\n'),
     }),
     toPayload: ({ contacts_text, credit_limit, ...body }) => ({
       ...body,
-      credit_limit: credit_limit == null ? null : toPaisa(credit_limit),
+      credit_limit: credit_limit == null ? null : toMoney(credit_limit),
       contacts: parseContacts(contacts_text),
     }),
   }),

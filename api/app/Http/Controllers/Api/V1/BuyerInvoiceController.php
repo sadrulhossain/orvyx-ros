@@ -95,7 +95,7 @@ class BuyerInvoiceController extends Controller
             'number' => ['required', 'string', 'max:60', new UniqueInsensitive('buyer_invoices', 'number', $ignore)],
             'invoice_date' => ['required', 'date_format:Y-m-d'],
             'due_date' => ['nullable', 'date_format:Y-m-d'],
-            'amount' => ['required', 'integer', 'between:1,100000000000000'],
+            'amount' => ['required', 'integer', 'between:1,1000000000000000'],
             'currency' => ['sometimes', 'string', Rule::in(config('inventory.currencies'))],
         ];
     }

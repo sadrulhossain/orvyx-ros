@@ -1,18 +1,20 @@
 import { describe, expect, it } from 'vitest'
 import { linesFor } from './CheckInPage'
-import { fromPaisa, money, qty, toPaisa } from './data'
+import { fromMoney, money, qty, toMoney } from './data'
 
 describe('money and quantities', () => {
-  it('converts taka to paisa without floating point', () => {
-    expect(toPaisa('1,250.5')).toBe(125050)
-    expect(toPaisa('0.29')).toBe(29)
-    expect(toPaisa('1.234')).toBe('1.234')
-    expect(fromPaisa(125005)).toBe('1250.05')
-    expect(money(123456789)).toBe('৳1,234,567.89')
-    expect(money(-100000)).toBe('-৳1,000.00')
-    expect(money(125000, 'USD')).toBe('$1,250.00')
-    expect(money(-100, 'EUR')).toBe('-€1.00')
-    expect(money(-5)).toBe('-৳0.05')
+  it('converts to and from 1/10000 units without floating point', () => {
+    expect(toMoney('1,250.5')).toBe(12505000)
+    expect(toMoney('0.03')).toBe(300)
+    expect(toMoney('1.23456')).toBe('1.23456')
+    expect(fromMoney(12500500)).toBe('1250.05')
+    expect(fromMoney(300)).toBe('0.03')
+    expect(fromMoney(12345)).toBe('1.2345')
+    expect(money(12345678900)).toBe('৳1,234,567.89')
+    expect(money(-10000000)).toBe('-৳1,000.00')
+    expect(money(12500000, 'USD')).toBe('$1,250.00')
+    expect(money(-10000, 'EUR')).toBe('-€1.00')
+    expect(money(-500)).toBe('-৳0.05')
   })
 
   it('drops trailing zeros only after the point', () => {

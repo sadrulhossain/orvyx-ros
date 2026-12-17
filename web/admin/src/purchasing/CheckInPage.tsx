@@ -6,7 +6,7 @@ import { api } from '../api'
 import { IconButton } from '../components/IconButton'
 import { toast } from '../components/Toast'
 import { showError, today, useOptions, type Option } from '../merch/data'
-import { qty, toPaisa } from './data'
+import { qty, toMoney } from './data'
 
 interface OpenOrder {
   id: number
@@ -45,7 +45,7 @@ export function CheckInPage() {
     setErrors({})
     const body = {
       ...Object.fromEntries(Object.entries(header).filter(([, v]) => v !== '')),
-      ...(header.invoice_amount ? { invoice_amount: toPaisa(header.invoice_amount) } : {}),
+      ...(header.invoice_amount ? { invoice_amount: toMoney(header.invoice_amount) } : {}),
       lines: lines.map((l) => ({ ...Object.fromEntries(Object.entries(l).filter(([, v]) => v !== '')), quantity: l.quantity || '0' })),
     }
     try {

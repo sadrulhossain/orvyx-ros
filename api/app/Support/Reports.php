@@ -4,7 +4,7 @@ namespace App\Support;
 
 use Illuminate\Support\Facades\DB;
 
-/** Stock reports, all summed from the ledger. Quantities come back as exact decimal strings, money as paisa. */
+/** Stock reports, all summed from the ledger. Quantities come back as exact decimal strings, money in stored units (App\Support\Money). */
 final class Reports
 {
     /**
@@ -62,7 +62,7 @@ final class Reports
     public static function valuation(): array
     {
         return self::rows(<<<'SQL'
-            select c.division, e.ownership, round(sum(e.quantity * l.unit_price))::bigint as value
+            select c.division, e.ownership, round(sum(e.quantity * l.unit_price), -2)::bigint as value
             from stock_entries e
             join lots l on l.id = e.lot_id
             join materials m on m.id = e.material_id

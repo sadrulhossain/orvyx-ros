@@ -7,7 +7,7 @@ it('keeps terms and several contacts on a supplier and replaces contacts on upda
 
     $id = $this->postJson('/api/v1/suppliers', [
         'code' => 'S-9', 'name' => 'Mill', 'currency' => 'USD', 'payment_terms_days' => 30, 'lead_time_days' => 14,
-        'tax_number' => 'BIN-1', 'credit_limit' => 500000,
+        'tax_number' => 'BIN-1', 'credit_limit' => 50000000,
         'contacts' => [['name' => 'Rina', 'role' => 'Sales'], ['name' => 'Karim', 'role' => 'Accounts', 'email' => 'k@example.com']],
     ])->assertCreated()->assertJsonPath('data.currency', 'USD')->assertJsonCount(2, 'data.contacts')->json('data.id');
 

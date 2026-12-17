@@ -9,13 +9,28 @@ import { toast } from '../components/Toast'
 import { IconButton } from '../components/IconButton'
 import { fieldErrors } from '../lib/crud'
 import { blanksToNull, getPath, setPath } from '../lib/object-path'
+import { fromMoney, toMoney } from '../purchasing/data'
 import { settingsKeys, type SingletonConfig } from '../settingsConfig'
 
 type Values = Record<string, unknown>
 
+/** Applies `convert` to every filled money field of the form. */
+function mapMoney(config: SingletonConfig, values: Values, convert: (value: unknown) => unknown): Values {
+  return config.tabs
+    .flatMap((tab) => tab.fields)
+    .filter((f) => f.money)
+    .reduce((all, f) => {
+      const value = getPath(all, f.name)
+
+      return value === null || value === undefined || value === '' ? all : setPath(all, f.name, convert(value))
+    }, values)
+}
+
 /** What PATCH receives: the form-owned top-level keys only, blanks as null. */
 export function settingsPayload(config: SingletonConfig, values: Values): Values {
-  return Object.fromEntries(settingsKeys(config).map((key) => [key, blanksToNull(values[key])]))
+  const stored = mapMoney(config, values, toMoney)
+
+  return Object.fromEntries(settingsKeys(config).map((key) => [key, blanksToNull(stored[key])]))
 }
 
 export function SettingsPage({ config }: { config: SingletonConfig }) {
@@ -43,14 +58,14 @@ export function SettingsPage({ config }: { config: SingletonConfig }) {
 function SettingsForm({ config, initial }: { config: SingletonConfig; initial: Values }) {
   const queryClient = useQueryClient()
   const canUpdate = useAuth((s) => s.can)(`${config.key}.update`)
-  const [values, setValues] = useState<Values>(initial)
+  const [values, setValues] = useState<Values>(() => mapMoney(config, initial, fromMoney))
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [active, setActive] = useState(config.tabs[0]!.id)
 
   const save = useMutation({
     mutationFn: () => api.request('PATCH', config.endpoint, { body: settingsPayload(config, values) }) as Promise<{ data: Values }>,
     onSuccess: ({ data }) => {
-      setValues(data)
+      setValues(mapMoney(config, data, fromMoney))
       queryClient.setQueryData(['single', config.endpoint], data)
       toast.success('Settings saved')
     },
