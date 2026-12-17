@@ -23,7 +23,7 @@ it('shows the seeded defaults', function () {
 
     $this->getJson('/api/v1/settings')
         ->assertOk()
-        ->assertJsonPath('data.site_name', 'RMG Inventory')
+        ->assertJsonPath('data.site_name', 'RMG Operations Suite')
         ->assertJsonPath('data.address', null);
 });
 

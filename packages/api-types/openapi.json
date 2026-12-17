@@ -1,12 +1,12 @@
 {
     "openapi": "3.1.2",
     "info": {
-        "title": "RMG Inventory",
+        "title": "RMG Operations Suite",
         "version": "0.0.1"
     },
     "servers": [
         {
-            "url": "http://api.orvyx-rmg-inventory.localhost:41080/api"
+            "url": "http://api.orvyx-ros.localhost:42080/api"
         }
     ],
     "paths": {

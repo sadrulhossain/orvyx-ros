@@ -1,5 +1,5 @@
 {
-  "name": "orvyx-rmg-inventory",
+  "name": "orvyx-ros",
   "private": true,
   "packageManager": "pnpm@12.18.0",
   "engines": {

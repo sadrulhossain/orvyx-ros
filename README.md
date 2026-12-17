@@ -1,4 +1,4 @@
-# orvyx-rmg-inventory
+# orvyx-ros
 
 Inventory and purchasing for a garment factory store: a Laravel API and a React admin app.
 Admin is English only. Cache, queue and sessions use PostgreSQL (no Redis).
@@ -16,7 +16,7 @@ Versions and their security floors: [docs/VERSIONS.md](docs/VERSIONS.md).
 You need Docker with Compose and a browser. Nothing else is installed on the host.
 
 ```sh
-git clone <repository-url> orvyx-rmg-inventory && cd orvyx-rmg-inventory
+git clone <repository-url> orvyx-ros && cd orvyx-ros
 cp .env.example .env     # then set APP_KEY=base64:<output of: openssl rand -base64 32> and change every change-me
 docker compose up -d --build --wait
 docker compose exec -T php composer install
@@ -29,9 +29,9 @@ Then open (the `.localhost` names resolve to your machine in modern browsers; no
 
 | URL | What |
 |-----|------|
-| http://admin.orvyx-rmg-inventory.localhost:41080 | Admin (sign in with the superadmin below) |
-| http://api.orvyx-rmg-inventory.localhost:41080/docs/api | API reference (Scramble, dev only) |
-| http://localhost:41026 | Mailpit, catches outgoing mail |
+| http://admin.orvyx-ros.localhost:42080 | Admin (sign in with the superadmin below) |
+| http://api.orvyx-ros.localhost:42080/docs/api | API reference (Scramble, dev only) |
+| http://localhost:42026 | Mailpit, catches outgoing mail |
 
 First run only: set `SUPERADMIN_EMAIL`, `SUPERADMIN_PASSWORD` and `OAUTH_ADMIN_REDIRECT_URI` in `api/.env` (copy `api/.env.example`), then
 `docker compose exec php php artisan migrate --seed`. Change every `change-me` in `.env`.

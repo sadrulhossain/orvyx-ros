@@ -19,7 +19,7 @@
 return [
 
     'settings' => [
-        'site_name' => ['type' => 'string', 'default' => 'RMG Inventory', 'public' => true, 'rules' => ['required', 'string', 'max:120']],
+        'site_name' => ['type' => 'string', 'default' => 'RMG Operations Suite', 'public' => true, 'rules' => ['required', 'string', 'max:120']],
         'logo' => ['type' => 'image', 'default' => null, 'public' => true],
         'favicon' => ['type' => 'image', 'default' => null, 'public' => true],
         'address' => ['type' => 'text', 'default' => null, 'public' => true, 'rules' => ['nullable', 'string', 'max:500']],

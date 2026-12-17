@@ -2,19 +2,19 @@
 # built images only. Use it with its own env file:
 #   docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build --wait
 # Published ports: 80 and 443 (nginx) only. PostgreSQL has no published port; there is no Redis, no Mailpit, no dev server.
-name: ${COMPOSE_PROJECT_NAME:-orvyx-rmg-inventory}
+name: ${COMPOSE_PROJECT_NAME:-orvyx-ros}
 
 x-logging: &logging
   driver: json-file
   options: { max-size: "10m", max-file: "3" }
 
 x-php: &php
-  image: ${COMPOSE_PROJECT_NAME:-orvyx-rmg-inventory}-php:${PHP_VERSION}
+  image: ${COMPOSE_PROJECT_NAME:-orvyx-ros}-php:${PHP_VERSION}
   restart: always
   init: true
   logging: *logging
   environment: &php-env
-    - APP_NAME=${APP_NAME:-RMG Inventory}
+    - APP_NAME=${APP_NAME:-RMG Operations Suite}
     - APP_ENV=production
     - APP_DEBUG=false
     - APP_KEY=${APP_KEY:?set APP_KEY}
@@ -42,7 +42,7 @@ x-php: &php
     - MAIL_USERNAME=${MAIL_USERNAME:-}
     - MAIL_PASSWORD=${MAIL_PASSWORD:-}
     - MAIL_FROM_ADDRESS=${MAIL_FROM_ADDRESS:-no-reply@${APP_DOMAIN}}
-    - MAIL_FROM_NAME=${APP_NAME:-RMG Inventory}
+    - MAIL_FROM_NAME=${APP_NAME:-RMG Operations Suite}
     - UPLOADS_CONTAINER_PATH=${UPLOADS_CONTAINER_PATH}
     - UPLOADS_MAX_MB=${UPLOADS_MAX_MB:-5}
     - BACKUP_PATH=/var/backups/orvyx
@@ -60,7 +60,7 @@ x-php: &php
 services:
   postgres:
     image: postgres:${POSTGRES_VERSION}-alpine
-    container_name: ${COMPOSE_PROJECT_NAME:-orvyx-rmg-inventory}-postgres
+    container_name: ${COMPOSE_PROJECT_NAME:-orvyx-ros}-postgres
     restart: always
     logging: *logging
     # No `ports:` on purpose: only containers on this compose network can reach the database.
@@ -79,7 +79,7 @@ services:
 
   php:
     <<: *php
-    container_name: ${COMPOSE_PROJECT_NAME:-orvyx-rmg-inventory}-php
+    container_name: ${COMPOSE_PROJECT_NAME:-orvyx-ros}-php
     # The one php service that builds the image; the queue worker and the scheduler reuse it.
     build:
       context: .
@@ -100,7 +100,7 @@ services:
 
   php-queue:
     <<: *php
-    container_name: ${COMPOSE_PROJECT_NAME:-orvyx-rmg-inventory}-php-queue
+    container_name: ${COMPOSE_PROJECT_NAME:-orvyx-ros}-php-queue
     user: www-data
     command: ["php", "artisan", "queue:work", "--sleep=3", "--tries=3", "--max-time=3600"]
     healthcheck:
@@ -113,7 +113,7 @@ services:
 
   php-scheduler:
     <<: *php
-    container_name: ${COMPOSE_PROJECT_NAME:-orvyx-rmg-inventory}-php-scheduler
+    container_name: ${COMPOSE_PROJECT_NAME:-orvyx-ros}-php-scheduler
     user: www-data
     command: ["php", "artisan", "schedule:work"]
     healthcheck:
@@ -125,7 +125,7 @@ services:
       php: { condition: service_healthy }
 
   nginx:
-    image: ${COMPOSE_PROJECT_NAME:-orvyx-rmg-inventory}-nginx:${NGINX_VERSION}
+    image: ${COMPOSE_PROJECT_NAME:-orvyx-ros}-nginx:${NGINX_VERSION}
     build:
       context: .
       dockerfile: docker/prod/nginx.Dockerfile
@@ -133,7 +133,7 @@ services:
         NODE_VERSION: ${NODE_VERSION}
         NGINX_VERSION: ${NGINX_VERSION}
         OAUTH_ADMIN_CLIENT_ID: ${OAUTH_ADMIN_CLIENT_ID}
-    container_name: ${COMPOSE_PROJECT_NAME:-orvyx-rmg-inventory}-nginx
+    container_name: ${COMPOSE_PROJECT_NAME:-orvyx-ros}-nginx
     restart: always
     logging: *logging
     environment:

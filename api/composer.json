@@ -1,8 +1,8 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "orvyx/rmg-inventory",
+    "name": "orvyx/ros",
     "type": "project",
-    "description": "RMG Inventory API",
+    "description": "RMG Operations Suite API",
     "keywords": [
         "laravel",
         "framework"
