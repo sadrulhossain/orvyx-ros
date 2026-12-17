@@ -25,6 +25,8 @@ class StoreSizeRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:30', new UniqueInsensitive('sizes', 'name', $ignore)],
             'sort' => ['sometimes', 'integer', 'between:0,10000'],
+            'code' => ['nullable', 'string', 'max:30', new UniqueInsensitive('sizes', 'code', $ignore)],
+            'active' => ['sometimes', 'boolean'],
         ];
     }
 }

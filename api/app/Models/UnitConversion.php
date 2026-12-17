@@ -16,7 +16,7 @@ class UnitConversion extends Model
     protected function casts(): array
     {
         return [
-            'factor' => 'decimal:6',
+            'factor' => 'decimal:8',
         ];
     }
 

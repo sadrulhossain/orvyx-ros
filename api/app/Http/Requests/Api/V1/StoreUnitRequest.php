@@ -25,6 +25,7 @@ class StoreUnitRequest extends FormRequest
         return [
             'code' => ['required', 'string', 'max:12', new UniqueInsensitive('units', 'code', $ignore)],
             'name' => ['required', 'string', 'max:60', new UniqueInsensitive('units', 'name', $ignore)],
+            'active' => ['sometimes', 'boolean'],
         ];
     }
 }

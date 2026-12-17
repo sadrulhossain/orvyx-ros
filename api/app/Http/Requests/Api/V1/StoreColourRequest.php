@@ -24,7 +24,9 @@ class StoreColourRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:80', new UniqueInsensitive('colours', 'name', $ignore)],
-            'code' => ['nullable', 'string', 'max:40'],
+            'code' => ['nullable', 'string', 'max:30', new UniqueInsensitive('colours', 'code', $ignore)],
+            'hex' => ['nullable', 'regex:/^#[0-9a-fA-F]{6}$/'],
+            'active' => ['sometimes', 'boolean'],
         ];
     }
 }

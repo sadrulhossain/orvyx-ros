@@ -20,11 +20,12 @@ final class CsvImport
      * @param  array<string, list<mixed>>  $rules  column => validation rules; these are the accepted columns
      * @param  Closure(array<string, mixed>): mixed  $save  called once per row, inside one transaction
      * @param  list<string>  $unique  columns whose values may appear only once in the file
+     * @param  list<string>  $optional  columns a file may leave out; they read as empty
      * @return array{imported: int, errors: list<array{line: int, column: string, message: string}>}
      */
-    public static function run(UploadedFile $file, array $rules, Closure $save, array $unique = []): array
+    public static function run(UploadedFile $file, array $rules, Closure $save, array $unique = [], array $optional = []): array
     {
-        $rows = self::read($file, array_keys($rules));
+        $rows = self::read($file, array_keys($rules), $optional);
         $errors = [];
         $seen = [];
 
@@ -59,14 +60,15 @@ final class CsvImport
 
     /**
      * @param  list<string>  $columns
+     * @param  list<string>  $optional
      * @return array<int, array<string, string|null>> line number => row
      */
-    private static function read(UploadedFile $file, array $columns): array
+    private static function read(UploadedFile $file, array $columns, array $optional): array
     {
         $handle = fopen($file->getRealPath(), 'r');
         $header = fgetcsv($handle, escape: '') ?: [];
         $header = array_map(fn ($h) => strtolower(trim((string) preg_replace('/^\xEF\xBB\xBF/', '', (string) $h))), $header);
-        $missing = array_diff($columns, $header);
+        $missing = array_diff($columns, $optional, $header);
 
         if ($missing !== []) {
             fclose($handle);
@@ -88,7 +90,8 @@ final class CsvImport
             $row = [];
 
             foreach ($columns as $column) {
-                $value = trim((string) ($values[array_search($column, $header, true)] ?? ''));
+                $at = array_search($column, $header, true);
+                $value = $at === false ? '' : trim((string) ($values[$at] ?? ''));
 
                 if (! mb_check_encoding($value, 'UTF-8')) {
                     fclose($handle);

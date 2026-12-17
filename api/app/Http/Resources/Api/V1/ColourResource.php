@@ -16,6 +16,8 @@ class ColourResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'code' => $this->code,
+            'hex' => $this->hex,
+            'active' => $this->active,
         ];
     }
 }
