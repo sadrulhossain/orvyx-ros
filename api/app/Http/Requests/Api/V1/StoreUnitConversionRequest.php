@@ -25,7 +25,7 @@ class StoreUnitConversionRequest extends FormRequest
         return [
             'from_unit_id' => ['required', 'integer', 'exists:units,id'],
             'to_unit_id' => ['required', 'integer', 'exists:units,id'],
-            'factor' => ['required', 'numeric', 'decimal:0,6', 'gt:0', 'lt:1000000000'],
+            'factor' => ['required', 'numeric', 'decimal:0,8', 'gt:0', 'lt:1000000000'],
         ];
     }
 

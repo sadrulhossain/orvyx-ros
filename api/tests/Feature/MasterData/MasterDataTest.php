@@ -70,7 +70,7 @@ it('refuses a conversion to the same unit or one already defined either way', fu
 
     $this->postJson('/api/v1/unit-conversions', ['from_unit_id' => $a, 'to_unit_id' => $a, 'factor' => '1'])->assertUnprocessable();
     $id = $this->postJson('/api/v1/unit-conversions', ['from_unit_id' => $a, 'to_unit_id' => $b, 'factor' => '0.9144'])
-        ->assertCreated()->assertJsonPath('data.factor', '0.914400')->json('data.id');
+        ->assertCreated()->assertJsonPath('data.factor', '0.91440000')->json('data.id');
     $this->postJson('/api/v1/unit-conversions', ['from_unit_id' => $b, 'to_unit_id' => $a, 'factor' => '2'])->assertUnprocessable();
     $this->patchJson("/api/v1/unit-conversions/{$id}", ['factor' => '0.9'])->assertOk();
 });

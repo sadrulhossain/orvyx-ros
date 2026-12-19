@@ -26,6 +26,8 @@ class StoreMaterialCategoryRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:80', new UniqueInsensitive('material_categories', 'name', $ignore)],
             'division' => ['required', Rule::in(array_keys((array) config('inventory.store_divisions')))],
+            'code' => ['nullable', 'string', 'max:30', new UniqueInsensitive('material_categories', 'code', $ignore)],
+            'active' => ['sometimes', 'boolean'],
         ];
     }
 }

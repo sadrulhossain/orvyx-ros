@@ -138,7 +138,7 @@ final class Purchasing
                    coalesce(d.pending, 0)::numeric(20, 4) as pending,
                    greatest(p.quantity - coalesce(d.received, 0) + coalesce(r.returned, 0), 0)::numeric(20, 4) as outstanding,
                    greatest(trunc(p.quantity * (100 + ?::numeric) / 100, 4) - coalesce(d.received, 0) + coalesce(r.returned, 0) - coalesce(d.pending, 0), 0)::numeric(20, 4) as room,
-                   round(p.quantity * p.unit_price)::bigint as amount
+                   round(p.quantity * p.unit_price, -2)::bigint as amount
             from purchase_order_lines p
             left join lateral (
                 select sum(dl.quantity) filter (where dv.status = 'approved') as received,

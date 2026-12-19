@@ -22,7 +22,7 @@ it('seeds roles, the dashboard module, the superadmin and the admin client', fun
     $this->seed(DatabaseSeeder::class);
 
     expect(Role::pluck('name')->sort()->values()->all())->toBe([
-        'accounts_officer', 'admin', 'general_manager', 'merchandiser', 'purchase_officer', 'store_manager', 'storekeeper', 'superadmin', 'viewer',
+        'accounts_officer', 'admin', 'cutting_incharge', 'finishing_packing_incharge', 'general_manager', 'line_supervisor', 'merchandiser', 'planner', 'purchase_officer', 'quality_inspector', 'store_manager', 'storekeeper', 'superadmin', 'viewer',
     ]);
     expect(Menu::where('permission_name', 'dashboard.view')->exists())->toBeTrue();
     expect(Role::findByName('admin', 'api')->hasPermissionTo('dashboard.view'))->toBeTrue();

@@ -84,7 +84,7 @@ class DeliveryController extends Controller
             'note' => ['nullable', 'string', 'max:500'],
             'invoice_number' => ['nullable', 'string', 'max:60'],
             'invoice_date' => ['nullable', 'date_format:Y-m-d'],
-            'invoice_amount' => ['nullable', 'integer', 'between:0,100000000000000'],
+            'invoice_amount' => ['nullable', 'integer', 'between:0,1000000000000000'],
             'lines' => ['required', 'array', 'min:1', 'max:300'],
             'lines.*.purchase_order_line_id' => ['nullable', 'integer'],
             'lines.*.material_id' => ['nullable', 'integer', 'exists:materials,id'],

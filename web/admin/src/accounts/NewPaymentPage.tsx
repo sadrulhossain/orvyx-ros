@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router'
 import { api } from '../api'
 import { IconButton } from '../components/IconButton'
 import { showError, today, useOptions } from '../merch/data'
-import { CURRENCIES, toPaisa } from '../purchasing/data'
+import { CURRENCIES, toMoney } from '../purchasing/data'
 import { PageHeader } from '../purchasing/ui'
 import { AllocationTable } from './Allocations'
 import { DIRECTIONS, party } from './data'
@@ -29,7 +29,7 @@ export function NewPaymentPage() {
 
   async function save(event: FormEvent) {
     event.preventDefault()
-    const body = { ...values, exchange_rate: currency === 'BDT' ? undefined : values.exchange_rate, amount: toPaisa(values.amount), allocations: toAllocations(allocations) }
+    const body = { ...values, exchange_rate: currency === 'BDT' ? undefined : values.exchange_rate, amount: toMoney(values.amount), allocations: toAllocations(allocations) }
 
     try {
       const created = (await api.request('POST', '/v1/payments', { body })) as { data: { id: number } }

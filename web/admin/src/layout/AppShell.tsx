@@ -5,6 +5,7 @@ import { useAuth } from '../auth/store'
 import { Brand } from '../components/Brand'
 import { Icon } from '../components/Icon'
 import { NotificationBell } from '../components/NotificationBell'
+import { OperatorBar } from '../components/OperatorBar'
 import { ThemeToggle } from '../components/ThemeToggle'
 import { ToastHost } from '../components/Toast'
 import { useFavicon } from '../lib/branding'
@@ -137,7 +138,11 @@ function UserMenu() {
 }
 
 /** Glass sidebar (from /me/menus, already filtered by permission), top bar and the routed page. */
+const FLOOR_PATHS = ['floor', 'hourly', 'cutting', 'quality', 'stations', 'packing', 'outsourced', 'inspections', 'line-staff', 'line-loading']
+
 export function AppShell() {
+  // A shared computer on the floor signs with an operator PIN, one in the store with a staff PIN.
+  const onFloor = FLOOR_PATHS.includes(useLocation().pathname.split('/')[1])
   const menus = useMenus()
   const [collapsed, setCollapsed] = useState(() => {
     try {
@@ -244,8 +249,9 @@ export function AppShell() {
             <UserMenu />
           </div>
         </header>
-        <StationBar />
+        {onFloor ? null : <StationBar />}
         <main className="min-w-0 flex-1 p-3 sm:p-6">
+          {onFloor && <OperatorBar />}
           <Outlet />
         </main>
       </div>

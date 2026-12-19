@@ -32,6 +32,11 @@ class StoreMaterialRequest extends FormRequest
             'description' => ['nullable', 'string', 'max:500'],
             'reorder_level' => ['nullable', 'numeric', 'decimal:0,4', 'gte:0', 'lt:10000000000'],
             'active' => ['sometimes', 'boolean'],
+            'composition' => ['nullable', 'string', 'max:150'],
+            'specification' => ['nullable', 'string', 'max:500'],
+            'wastage_percent' => ['sometimes', 'numeric', 'decimal:0,2', 'between:0,100'],
+            'purchase_unit_id' => ['nullable', 'integer', 'exists:units,id', 'required_with:purchase_factor'],
+            'purchase_factor' => ['nullable', 'numeric', 'decimal:0,4', 'gt:0', 'lt:10000000000', 'required_with:purchase_unit_id'],
         ];
     }
 }

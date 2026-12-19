@@ -27,4 +27,10 @@ Stored on a volume shared by php, php-queue and nginx, with random server-side n
 2026-12-07. Default roles are created on first install; a permission is granted to them only when it is first synced. Menu rows are found by a stable `key`; title, order, place, icon and visibility are never overwritten.
 
 ## 009 — Money, quantities, time
-2026-12-07. Money is integer paisa shown as BDT; quantities are exact decimals (`config/inventory.php`). Timestamps are stored in UTC; business dates are read in Asia/Dhaka.
+2026-12-07. Money was integer paisa shown as BDT (replaced by 010); quantities are exact decimals (`config/inventory.php`). Timestamps are stored in UTC; business dates are read in Asia/Dhaka.
+
+## 010 — Money in 1/10000 with a currency and a rate
+2026-12-17 (merge into ROS). Stored money is a whole number of 1/10000 of its currency (`App\Support\Money`); a document in another currency carries the value of one unit in BDT. The migration `convert_money_to_ten_thousandths` multiplies every paisa column and approval limit by 100, and rolls back only while no value is finer than 0.01. Totals worked out from unit prices and quantities (stock value, purchase order lines, approval amounts, BDT worth of a payment) round to 0.01, so converted figures do not move; unit prices keep four decimals. Audit-log entries written earlier stay as recorded, in paisa.
+
+## 011 — One order model
+2026-12-17 (merge into ROS). The order owns its bill of materials (`order_bom_lines`). Saving the order plan works out what each material requires (`App\Support\Requirements`), cuts the quantities into batches of one colour (12 pieces by default) and marks the order `planned`; quantities, materials and certifications are then fixed until the plan is removed. Purchasing and reservations read the saved requirements, so they exist only for a planned order. The migration `merge_orders_and_plans` moves existing materials onto their order, works out their requirements with the old formula, keeps batches and shade lots, and marks those orders `planned`. It cannot be rolled back.

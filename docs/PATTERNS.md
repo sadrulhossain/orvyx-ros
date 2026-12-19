@@ -102,14 +102,15 @@ singleton reference: Settings. Paths below are relative to `api/app` unless note
 ## Orders and plans (RI2)
 - **Detail pages**: when a record is more than a form (order, style), the list links to `/<module>/:id` with its own route in `router.tsx`; lists of lines are saved whole (`PUT .../lines`), the API adds, changes and removes to match, auditing each.
 - **Rules** of a document live in one class (`App\Support\Orders`); status moves come from `config/inventory.php` flows, and a status with no next status is locked.
-- **Calculated quantities** are worked out in PostgreSQL numerics (`App\Support\Requirements`), rounded up, never stored and never floats; the admin shows the strings it receives.
+- **Material requirements** are worked out in exact decimals (`App\Support\Requirements`) when the order is planned and saved with their inputs (`plan_materials`); never floats, and the admin shows the strings it receives.
+- **Child lists** are saved whole and matched on their key (`App\Support\SyncLines`, `Bom::sync`), so each real change is audited.
 
 ## Purchasing, receiving and stock (RI3)
 - **Numbered documents**: `App\Support\Documents` gives the number (a database sequence), moves a status along its flow (approve and reject need `<module>.approve` and record who) and notifies approvers.
 - **Stock** changes only through `App\Support\Stock::post()` with a movement type from `inventory.movements`; the table refuses updates and deletes. Lock the lot and check `Stock::holds()` before taking out.
 - **Nothing enters stock unapproved**: a check-in is pending; approval creates one lot per line and posts the receipts. Damaged quantity is recorded on the line only.
 - **Over-delivery** is limited by `inventory.over_receipt_percent`, counting check-ins still pending.
-- **Money in the admin** is typed in taka and sent as paisa with `toPaisa()` (no floating point); `toForm`/`toPayload` on a module config convert in plain forms.
+- **Money in the admin** is typed as an amount and sent in stored units with `toMoney()` (no floating point); `toForm`/`toPayload` on a module config convert in plain forms.
 
 ## Store (RI4)
 - **Store rules** live in `App\Support\Store`: lock the lot (several: in id order), check `Stock::holds()`, post, then `Stock::warnIfLow()` for what went out.

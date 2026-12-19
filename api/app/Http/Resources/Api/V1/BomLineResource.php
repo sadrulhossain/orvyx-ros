@@ -29,6 +29,11 @@ class BomLineResource extends JsonResource
             'size' => $this->size?->name,
             'consumption' => $this->consumption,
             'wastage_percent' => $this->wastage_percent,
+            // An order's own lines have no rules of their own yet.
+            'basis' => $this->basis ?? 'per_piece',
+            'rounding' => $this->rounding ?? 'none',
+            'by_colour_set' => (bool) $this->by_colour_set,
+            'notes' => $this->notes,
         ];
     }
 }

@@ -56,7 +56,7 @@ class PaymentController extends Controller
     /**
      * Record a payment or receipt
      *
-     * Amounts are integer minor units (paisa, cents) of `currency`, BDT unless given. A foreign payment needs
+     * Amounts are whole 1/10000 units of `currency`, BDT unless given. A foreign payment needs
      * `exchange_rate`, the BDT for one unit, and pays only invoices in its currency. It counts only after
      * approval. What is not allocated is an advance.
      */
@@ -72,7 +72,7 @@ class PaymentController extends Controller
             'payment_method_id' => ['required', 'integer', Rule::exists('payment_methods', 'id')->where('active', true)],
             'payment_date' => ['required', 'date_format:Y-m-d'],
             'transaction_number' => ['nullable', 'string', 'max:80'],
-            'amount' => ['required', 'integer', 'between:1,100000000000000'],
+            'amount' => ['required', 'integer', 'between:1,1000000000000000'],
             'note' => ['nullable', 'string', 'max:500'],
             ...$this->allocationRules('sometimes'),
         ]);
@@ -125,7 +125,7 @@ class PaymentController extends Controller
         return [
             'allocations' => [$presence, 'array', 'max:200'],
             'allocations.*.invoice_id' => ['required', 'integer', 'distinct'],
-            'allocations.*.amount' => ['required', 'integer', 'between:1,100000000000000'],
+            'allocations.*.amount' => ['required', 'integer', 'between:1,1000000000000000'],
         ];
     }
 }

@@ -25,7 +25,7 @@ class MaterialCsvController extends Controller
     {
         Gate::authorize('viewAny', Material::class);
 
-        return Csv::download('materials.csv', ['code', 'name', 'category', 'unit', 'colour', 'size', 'description', 'reorder_level', 'active'], MaterialList::query($request)->lazy()->map(fn (Material $m) => [
+        return Csv::download('materials.csv', ['code', 'name', 'category', 'unit', 'colour', 'size', 'description', 'reorder_level', 'active', 'composition', 'specification', 'wastage_percent', 'purchase_unit', 'purchase_factor'], MaterialList::query($request)->lazy()->map(fn (Material $m) => [
             $m->code,
             $m->name,
             $m->category?->name,
@@ -35,13 +35,18 @@ class MaterialCsvController extends Controller
             $m->description,
             $m->reorder_level,
             $m->active ? 'yes' : 'no',
+            $m->composition,
+            $m->specification,
+            $m->wastage_percent,
+            $m->purchaseUnit?->code,
+            $m->purchase_factor,
         ]));
     }
 
     /**
      * Import materials from CSV
      *
-     * Columns `code`, `name`, `category`, `unit`, `colour`, `size`, `description`, `reorder_level`. All or nothing: `errors` lists each bad line.
+     * Columns `code`, `name`, `category`, `unit`, `colour`, `size`, `description`, `reorder_level`, `composition`, `specification`, `wastage_percent`, `purchase_unit`, `purchase_factor`. All or nothing: `errors` lists each bad line.
      */
     public function import(Request $request): JsonResponse
     {
@@ -62,6 +67,11 @@ class MaterialCsvController extends Controller
             'size' => ['nullable', $size->rule()],
             'description' => $fields['description'],
             'reorder_level' => $fields['reorder_level'],
+            'composition' => $fields['composition'],
+            'specification' => $fields['specification'],
+            'wastage_percent' => ['nullable', 'numeric', 'decimal:0,2', 'between:0,100'],
+            'purchase_unit' => ['nullable', 'required_with:purchase_factor', $unit->rule()],
+            'purchase_factor' => ['nullable', 'required_with:purchase_unit', 'numeric', 'decimal:0,4', 'gt:0'],
         ], function (array $row) use ($category, $unit, $colour, $size): void {
             Material::query()->create([
                 'code' => $row['code'],
@@ -72,8 +82,13 @@ class MaterialCsvController extends Controller
                 'unit_id' => $unit->id($row['unit']),
                 'colour_id' => $colour->id($row['colour']),
                 'size_id' => $size->id($row['size']),
+                'composition' => $row['composition'],
+                'specification' => $row['specification'],
+                'wastage_percent' => $row['wastage_percent'] ?? 0,
+                'purchase_unit_id' => $unit->id($row['purchase_unit']),
+                'purchase_factor' => $row['purchase_factor'],
             ]);
-        }, unique: ['code']);
+        }, unique: ['code'], optional: ['composition', 'specification', 'wastage_percent', 'purchase_unit', 'purchase_factor']);
 
         return response()->json(['data' => $report], $report['errors'] === [] ? 200 : 422);
     }

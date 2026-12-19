@@ -16,6 +16,8 @@ class SizeResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'sort' => $this->sort,
+            'code' => $this->code,
+            'active' => $this->active,
         ];
     }
 }

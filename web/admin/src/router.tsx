@@ -1,3 +1,27 @@
+import { QuotationDetailPage } from './floor/pages/QuotationDetail'
+import { ShortagesPage } from './floor/pages/Shortages'
+import { ProcessTemplatesPage } from './floor/pages/ProcessTemplates'
+import { LineLoadingPage } from './floor/pages/LineLoading'
+import { LineSetupPage } from './floor/pages/LineSetup'
+import { CuttingListPage } from './floor/pages/CuttingList'
+import { CuttingOrderPage } from './floor/pages/CuttingOrder'
+import { FloorPage } from './floor/pages/Floor'
+import { HourlyReportPage } from './floor/pages/HourlyReport'
+import { QualityPage } from './floor/pages/Quality'
+import { OutsourcedPage } from './floor/pages/Outsourced'
+import { StationsPage } from './floor/pages/Stations'
+import { InspectionsPage } from './floor/pages/Inspections'
+import { LineStaffPage } from './floor/pages/LineStaff'
+import { PackingListPage } from './floor/pages/PackingList'
+import { PackingOrderPage } from './floor/pages/PackingOrder'
+import { LivePage } from './floor/pages/Live'
+import { PlannerListPage } from './floor/pages/PlannerList'
+import { ReportsPage as FloorReportsPage } from './floor/pages/FloorReports'
+import { OperatorsPage } from './floor/pages/Operators'
+import { TicketsPage } from './floor/pages/Tickets'
+import { PackingPrintPage } from './floor/pages/PackingPrint'
+import { QuotationPrintPage } from './floor/pages/QuotationPrint'
+import { WallPage } from './floor/pages/Wall'
 import type { ComponentType } from 'react'
 import { AgeingPage } from './accounts/AgeingPage'
 import { PaymentsPage } from './accounts/configs'
@@ -57,12 +81,85 @@ const records: [path: string, permission: string, Page: ComponentType][] = [
   ['ageing', 'payments.reports', AgeingPage],
   ['statements/:direction/:id', 'payments.reports', StatementPage],
   ['reports', 'reports.view', ReportsPage],
+  // The production floor, planning and quotation.
+  ['quotations/:id', 'quotations.view', QuotationDetailPage],
+  ['shortages', 'material_readiness.view', ShortagesPage],
+  ['process-templates', 'process_templates.view', ProcessTemplatesPage],
+  ['line-loading', 'line_loading.view', LineLoadingPage],
+  ['line-setup', 'line_plans.view', LineSetupPage],
+  ['cutting', 'cutting.view', CuttingListPage],
+  ['cutting/:id', 'cutting.view', CuttingOrderPage],
+  ['floor', 'floor_tracking.view', FloorPage],
+  ['hourly', 'floor_tracking.view', HourlyReportPage],
+  ['quality', 'quality.view', QualityPage],
+  ['outsourced', 'outsourced_jobs.view', OutsourcedPage],
+  ['stations', 'stations.view', StationsPage],
+  ['inspections', 'inspections.view', InspectionsPage],
+  ['line-staff', 'line_staff.view', LineStaffPage],
+  ['packing', 'cartons.view', PackingListPage],
+  ['packing/:id', 'cartons.view', PackingOrderPage],
+  ['live', 'analytics.view', LivePage],
+  ['planner-list', 'planner_list.view', PlannerListPage],
+  ['floor-reports', 'floor_reports.view', FloorReportsPage],
+  ['operators', 'operators.view', OperatorsPage],
 ]
 
 export const router = createBrowserRouter([
   // Public: the OAuth redirect target, and the post-logout page.
   { path: '/auth/callback', element: <Callback /> },
   { path: '/signed-out', element: <SignedOut /> },
+
+  // Print pages and the wall board: signed in, without the app shell around them.
+  {
+    path: '/orders/:id/tickets',
+    element: (
+      <RequireAuth>
+        <RequirePermission permission="cutting.view">
+          <TicketsPage />
+        </RequirePermission>
+      </RequireAuth>
+    ),
+  },
+  {
+    path: '/packing-lists/:id/print',
+    element: (
+      <RequireAuth>
+        <RequirePermission permission="cartons.view">
+          <PackingPrintPage />
+        </RequirePermission>
+      </RequireAuth>
+    ),
+  },
+  {
+    path: '/packing-lists/:id/delivery-note',
+    element: (
+      <RequireAuth>
+        <RequirePermission permission="cartons.view">
+          <PackingPrintPage note />
+        </RequirePermission>
+      </RequireAuth>
+    ),
+  },
+  {
+    path: '/quotations/:id/print',
+    element: (
+      <RequireAuth>
+        <RequirePermission permission="quotations.view">
+          <QuotationPrintPage />
+        </RequirePermission>
+      </RequireAuth>
+    ),
+  },
+  {
+    path: '/wall',
+    element: (
+      <RequireAuth>
+        <RequirePermission permission="analytics.view">
+          <WallPage />
+        </RequirePermission>
+      </RequireAuth>
+    ),
+  },
 
   // Everything else needs a session; each page also needs its permission (403 otherwise).
   {

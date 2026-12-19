@@ -14,26 +14,31 @@ export const CURRENCIES = ['BDT', 'USD', 'EUR', 'CNY', 'INR'].map((value) => ({ 
 
 export const labelOf = (list: { value: string; label: string }[], value: unknown) => list.find((o) => o.value === value)?.label ?? String(value ?? '')
 
-/** "1250.5" taka -> 125050 paisa, without floating point. Anything else is returned as typed, so the API refuses it. */
-export function toPaisa(taka: unknown): number | string {
-  const text = String(taka ?? '').trim().replaceAll(',', '')
-  const match = /^(\d+)(?:\.(\d{1,2}))?$/.exec(text)
+/** The API's money unit: whole 1/10000 of the currency, as in App\Support\Money. */
+const MONEY_UNITS = 10_000
 
-  return match ? Number(match[1]) * 100 + Number((match[2] ?? '').padEnd(2, '0')) : text
+/** "1250.5" -> 12505000, without floating point. Anything else is returned as typed, so the API refuses it. */
+export function toMoney(amount: unknown): number | string {
+  const text = String(amount ?? '').trim().replaceAll(',', '')
+  const match = /^(\d+)(?:\.(\d{1,4}))?$/.exec(text)
+
+  return match ? Number(match[1]) * MONEY_UNITS + Number((match[2] ?? '').padEnd(4, '0')) : text
 }
 
-/** 125050 paisa -> "1250.50". */
-export function fromPaisa(paisa: unknown): string {
-  const n = Number(paisa ?? 0)
+/** 12505000 -> "1250.50"; a third and fourth decimal show only when they are not zero. */
+export function fromMoney(stored: unknown): string {
+  const n = Number(stored ?? 0)
+  const size = Math.abs(n)
+  const decimals = String(size % MONEY_UNITS).padStart(4, '0').replace(/0{1,2}$/, '')
 
-  return `${n < 0 ? '-' : ''}${Math.trunc(Math.abs(n) / 100)}.${String(Math.abs(n % 100)).padStart(2, '0')}`
+  return `${n < 0 ? '-' : ''}${Math.trunc(size / MONEY_UNITS)}.${decimals}`
 }
 
 const SYMBOLS: Record<string, string> = { BDT: '৳', USD: '$', EUR: '€', CNY: 'CN¥', INR: '₹' }
 
 /** For reading: "৳1,250.50"; pass the document's currency for "$1,250.50". */
-export const money = (paisa: unknown, currency = 'BDT') => {
-  const taka = fromPaisa(paisa).replace(/\B(?=(\d{3})+(?=\.))/g, ',')
+export const money = (stored: unknown, currency = 'BDT') => {
+  const taka = fromMoney(stored).replace(/\B(?=(\d{3})+(?=\.))/g, ',')
   const symbol = SYMBOLS[currency] ?? `${currency} `
 
   // The minus goes first: after the symbol it is nearly invisible.

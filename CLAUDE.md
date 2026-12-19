@@ -1,4 +1,4 @@
-# orvyx-rmg-inventory
+# orvyx-ros
 
 Inventory and purchasing for a garment factory store: one factory per installation.
 
@@ -31,7 +31,7 @@ Inventory and purchasing for a garment factory store: one factory per installati
 1) Start from an up-to-date main (`git checkout main && git pull origin main`); create the branch `feature/phase-<no>-<task-name-in-kebab-case>` (listed in docs/PHASES.md).
 2) Work only on that branch. Commit with plain messages ("phase N: title" plus an optional short body); no Claude signature, trailer or attribution anywhere.
 3) When `sh scripts/check.sh` passes, tick docs/PHASES.md, commit and `git push -u origin <branch>`.
-4) Give the pull request link to main (https://github.com/sadrulhossain/orvyx-rmg-inventory/compare/main...<branch>?expand=1, or `gh pr create --base main` with a plain title and body) and ask: "Please merge this pull request manually and tell me when the merge is done."
+4) Give the pull request link to main (https://github.com/sadrulhossain/orvyx-ros/compare/main...<branch>?expand=1, or `gh pr create --base main` with a plain title and body) and ask: "Please merge this pull request manually and tell me when the merge is done."
 5) Stop. Never merge the pull request, never push to main, never start the next phase without the confirmation.
 6) After the confirmation: switch to main, pull, start the next phase from step 1.
 "Commit and STOP" in a phase prompt means steps 3 to 5.
@@ -48,4 +48,4 @@ Inventory and purchasing for a garment factory store: one factory per installati
 - Theme: reuse the existing tokens and components; do not restyle. The admin is English only.
 - Catalogs: fixed keys, status flows and calculation rules are in config/inventory.php. Records store the key, never the label.
 - Stock is an append-only ledger; balances are sums of entries, never a stored stock field.
-- Money is integer paisa (BDT). Quantities are exact decimals, never floats. Business dates are Asia/Dhaka.
+- Money is whole 1/10000 of its currency with an exchange rate (`App\Support\Money`); totals worked out from unit prices round to 0.01. Quantities are exact decimals, never floats. Business dates are Asia/Dhaka.

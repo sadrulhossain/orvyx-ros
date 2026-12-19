@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
 import type { CrudConfig, CrudField } from '../components/CrudPage'
-import { ORDER_STATUSES, PACKING_METHODS, statusLabel, today, type Option } from './data'
+import { compositionText, GARMENT_TYPES, ORDER_CURRENCIES, ORDER_STATUSES, parseComposition, statusLabel, today, type Option } from './data'
 
 const optionsFrom = (resource: string) => ({ endpoint: `/v1/${resource}/options`, map: (o: Option) => ({ value: o.id, label: o.label }) })
 const pick = (name: string, label: string, resource: string, required = true): CrudField => ({ name, label, type: 'select', required, optionsFrom: optionsFrom(resource) })
@@ -15,14 +15,12 @@ export const orderFields: CrudField[] = [
   { name: 'number', label: 'Order number', required: true },
   pick('buyer_id', 'Buyer', 'buyers'),
   { ...pick('style_id', 'Style', 'styles'), hint: "The style's bill of materials is copied into the order." },
-  { name: 'buyer_reference', label: "Buyer's reference" },
+  { name: 'buyer_po', label: "Buyer's purchase order" },
   { name: 'order_date', label: 'Order date', type: 'date', required: true, initial: today() },
-  { name: 'ship_date', label: 'Ship date', type: 'date' },
+  { name: 'delivery_date', label: 'Delivery date', type: 'date', required: true },
+  { name: 'currency', label: 'Currency', type: 'select', required: true, initial: 'BDT', options: ORDER_CURRENCIES },
+  { name: 'exchange_rate', label: 'BDT per unit of the currency', required: true, initial: '1' },
   { name: 'certification_ids', label: 'Certifications needed', type: 'checkgroup', optionsFrom: optionsFrom('certifications') },
-  { name: 'packing_method', label: 'Packing method', type: 'select', options: PACKING_METHODS },
-  // Text, not number: a cleared box must reach the API as empty.
-  { name: 'pieces_per_carton', label: 'Pieces per carton' },
-  { name: 'packing_notes', label: 'Packing notes', type: 'textarea' },
   { name: 'notes', label: 'Notes', type: 'textarea' },
 ]
 
@@ -47,7 +45,7 @@ export const merchandising: CrudConfig[] = [
       { key: 'style', header: 'Style' },
       { key: 'total_quantity', header: 'Pieces' },
       { key: 'order_date', header: 'Ordered', sortable: true },
-      { key: 'ship_date', header: 'Ships', sortable: true },
+      { key: 'delivery_date', header: 'Delivery', sortable: true },
       { key: 'status', header: 'Status', render: (r) => statusLabel(r.status) },
     ],
     fields: orderFields,
@@ -74,6 +72,20 @@ export const merchandising: CrudConfig[] = [
       pick('buyer_id', 'Buyer', 'buyers', false),
       { name: 'description', label: 'Description', type: 'textarea' },
       { name: 'active', label: 'Active', type: 'checkbox', initial: true },
+      { name: 'garment_type', label: 'Garment type', type: 'select', options: GARMENT_TYPES },
+      { name: 'composition_text', label: 'Fabric composition', hint: 'Fibre and percent, adding up to 100: cotton 80, polyester 20' },
+      { name: 'fabric_quality', label: 'Fabric quality' },
+      pick('fabric_certification_id', 'Fabric certification', 'certifications', false),
+      { name: 'supplier_preference', label: 'Preferred supplier' },
+      { name: 'label_main', label: 'Main label' },
+      { name: 'label_size', label: 'Size label' },
+      { name: 'label_care', label: 'Care label' },
+      { name: 'buttons_front', label: 'Front buttons', type: 'number', clearable: true },
+      { name: 'buttons_cuff', label: 'Cuff buttons', type: 'number', clearable: true },
+      { name: 'pocket_count', label: 'Pockets', type: 'number', clearable: true },
+      { name: 'wash_instruction', label: 'Wash instruction', type: 'textarea' },
     ],
+    toForm: (r) => ({ ...r, composition_text: compositionText(r.fabric_composition) }),
+    toPayload: ({ composition_text, ...body }) => ({ ...body, fabric_composition: parseComposition(composition_text) }),
   },
 ]

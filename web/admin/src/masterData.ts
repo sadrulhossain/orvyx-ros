@@ -1,5 +1,5 @@
 import type { CrudConfig, CrudField } from './components/CrudPage'
-import { CURRENCIES, fromPaisa, toPaisa } from './purchasing/data'
+import { CURRENCIES, fromMoney, toMoney } from './purchasing/data'
 
 type Option = { id: number; label: string }
 
@@ -108,6 +108,11 @@ export const masterData: CrudConfig[] = [
       { name: 'description', label: 'Description', type: 'textarea', hint: 'Composition, weight, width and similar.' },
       // Text, not number: quantities are exact decimals and must not pass through a float.
       { name: 'reorder_level', label: 'Reorder level', hint: 'In the stock unit, up to 4 decimals.' },
+      { name: 'composition', label: 'Composition' },
+      { name: 'specification', label: 'Specification', type: 'textarea' },
+      { name: 'wastage_percent', label: 'Usual wastage %', initial: '0' },
+      pick('purchase_unit_id', 'Bought in', 'units', false),
+      { name: 'purchase_factor', label: 'Stock units in one bought unit', hint: 'For example 144 pieces in a gross.' },
       activeField,
     ],
   },
@@ -124,12 +129,12 @@ export const masterData: CrudConfig[] = [
     ],
     toForm: (r) => ({
       ...r,
-      credit_limit: r.credit_limit == null ? '' : fromPaisa(r.credit_limit),
+      credit_limit: r.credit_limit == null ? '' : fromMoney(r.credit_limit),
       contacts_text: ((r.contacts ?? []) as Contact[]).map((c) => [c.name, c.role, c.phone, c.email].map((v) => v ?? '').join(' | ').replace(/( \| )+$/, '')).join('\n'),
     }),
     toPayload: ({ contacts_text, credit_limit, ...body }) => ({
       ...body,
-      credit_limit: credit_limit == null ? null : toPaisa(credit_limit),
+      credit_limit: credit_limit == null ? null : toMoney(credit_limit),
       contacts: parseContacts(contacts_text),
     }),
   }),
@@ -157,24 +162,24 @@ export const masterData: CrudConfig[] = [
     'Material categories',
     'Category',
     [nameColumn, { key: 'division', header: 'Store division', sortable: true, render: (r) => divisions.find((d) => d.value === r.division)?.label ?? String(r.division) }],
-    [name, { name: 'division', label: 'Store division', type: 'select', required: true, options: divisions }],
+    [name, { name: 'code', label: 'Code', hint: 'Left blank, the name is used.' }, { name: 'division', label: 'Store division', type: 'select', required: true, options: divisions }, activeField],
     { filters: [{ name: 'division', label: 'Division', options: divisions }] },
   ),
-  lookup('colours', 'Colours', 'Colour', [nameColumn, { key: 'code', header: 'Colour code', sortable: true }], [name, { name: 'code', label: 'Colour code', hint: 'For example a Pantone number.' }]),
-  lookup('sizes', 'Sizes', 'Size', [nameColumn, { key: 'sort', header: 'Order', sortable: true }], [name, { name: 'sort', label: 'Order', type: 'number', hint: 'Smaller numbers come first (S before M).' }]),
+  lookup('colours', 'Colours', 'Colour', [nameColumn, { key: 'code', header: 'Colour code', sortable: true }], [name, { name: 'code', label: 'Colour code', hint: 'For example a Pantone number. Left blank, the name is used.' }, { name: 'hex', label: 'Screen colour', hint: 'Such as #1f3a5f.' }, activeField]),
+  lookup('sizes', 'Sizes', 'Size', [nameColumn, { key: 'sort', header: 'Order', sortable: true }], [name, { name: 'code', label: 'Code', hint: 'Left blank, the name is used.' }, { name: 'sort', label: 'Order', type: 'number', hint: 'Smaller numbers come first (S before M).' }, activeField]),
   lookup(
     'units',
     'Units',
     'Unit',
     [{ key: 'code', header: 'Code', sortable: true }, nameColumn],
-    [{ name: 'code', label: 'Code', required: true, hint: 'Short form, such as pcs or m.' }, name],
+    [{ name: 'code', label: 'Code', required: true, hint: 'Short form, such as pcs or m.' }, name, activeField],
   ),
   lookup(
     'unit_conversions',
     'Unit conversions',
     'Conversion',
     [{ key: 'from', header: 'One' }, { key: 'factor', header: 'Equals', sortable: true }, { key: 'to', header: 'Of' }],
-    [pick('from_unit_id', 'One', 'units'), { name: 'factor', label: 'Equals', required: true, hint: 'Up to 6 decimals.' }, pick('to_unit_id', 'Of this unit', 'units')],
+    [pick('from_unit_id', 'One', 'units'), { name: 'factor', label: 'Equals', required: true, hint: 'Up to 8 decimals.' }, pick('to_unit_id', 'Of this unit', 'units')],
     { search: false, rowLabel: (r) => `${String(r.from)} to ${String(r.to)}` },
   ),
   lookup('certifications', 'Certifications', 'Certification', [nameColumn, activeColumn], [name, activeField], { filters: [activeFilter] }),

@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { api } from '../api'
+import { fetchOptions } from '../lib/options'
 import { IconButton } from './IconButton'
 
 export interface ListFilter {
@@ -10,6 +11,8 @@ export interface ListFilter {
   options?: { value: string; label: string }[]
   /** Choices from the API instead: a `<resource>/options` endpoint. */
   optionsEndpoint?: string
+  /** Or mapped from another list, as a form field does. */
+  optionsFrom?: { endpoint: string; pluck?: string; map: (item: never) => { value: string | number; label: string } }
 }
 
 /** Search box (sent after a short pause), one select per filter, and the CSV buttons. */
@@ -58,10 +61,14 @@ export function ListToolbar({
 
 function FilterSelect({ filter, value, onChange }: { filter: ListFilter; value: string; onChange: (value: string) => void }) {
   const remote = useQuery({
-    queryKey: ['options', filter.optionsEndpoint],
-    enabled: filter.optionsEndpoint !== undefined,
+    queryKey: ['options', filter.optionsEndpoint ?? filter.optionsFrom?.endpoint, filter.optionsFrom?.pluck, 'filter'],
+    enabled: filter.optionsEndpoint !== undefined || filter.optionsFrom !== undefined,
     staleTime: 60_000,
-    queryFn: async () => ((await api.request('GET', filter.optionsEndpoint!)) as { data: { id: number; label: string }[] }).data.map((o) => ({ value: String(o.id), label: o.label })),
+    queryFn: async () => {
+      if (filter.optionsFrom) return (await fetchOptions(filter.optionsFrom.endpoint, filter.optionsFrom.pluck)).map(filter.optionsFrom.map)
+
+      return ((await api.request('GET', filter.optionsEndpoint!)) as { data: { id: number; label: string }[] }).data.map((o) => ({ value: String(o.id), label: o.label }))
+    },
   })
   const options = filter.options ?? remote.data ?? []
 

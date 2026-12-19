@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Support\Licence;
 use App\Support\PermissionCatalog;
 use Illuminate\Http\JsonResponse;
 use Spatie\Permission\Models\Permission;
@@ -18,7 +19,7 @@ class PermissionController extends Controller
     public function __invoke(): JsonResponse
     {
         $labels = PermissionCatalog::all();
-        $names = Permission::query()->where('guard_name', PermissionCatalog::GUARD)->orderBy('name')->pluck('name');
+        $names = Permission::query()->where('guard_name', PermissionCatalog::GUARD)->orderBy('name')->pluck('name')->filter(Licence::allows(...))->values();
 
         return response()->json([
             'data' => $names,

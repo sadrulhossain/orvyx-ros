@@ -17,7 +17,7 @@ final class StockList
         $totals = DB::table('stock_entries as e')
             ->join('lots as l', 'l.id', '=', 'e.lot_id')
             ->groupBy('e.material_id')
-            ->selectRaw('e.material_id, sum(e.quantity) as balance, round(sum(e.quantity * l.unit_price))::bigint as value');
+            ->selectRaw('e.material_id, sum(e.quantity) as balance, round(sum(e.quantity * l.unit_price), -2)::bigint as value');
 
         $query = Material::query()
             ->with(['category', 'unit'])

@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /** One colour and one size; the shade lot is the fabric dye lot it is cut from. */
-#[Fillable(['number', 'colour_id', 'size_id', 'quantity', 'shade_lot'])]
+#[Fillable(['order_id', 'number', 'colour_id', 'size_id', 'quantity', 'shade_lot'])]
 class Batch extends Model
 {
     use Auditable;

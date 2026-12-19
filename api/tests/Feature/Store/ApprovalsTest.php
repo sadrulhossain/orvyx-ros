@@ -29,7 +29,7 @@ beforeEach(function (): void {
         return $user;
     };
 
-    /** 100 metres at 1.25 taka (125 paisa) in F-01. */
+    /** 100 metres at 1.25 taka in F-01. */
     $this->lot = function (): Lot {
         ($this->as)('store_manager');
         $this->post('/api/v1/stock/import', ['file' => UploadedFile::fake()->createWithContent(
@@ -68,16 +68,16 @@ it('does not let anyone approve or reject their own request', function (): void 
 
 it('routes an amount above the limit to the senior role', function (): void {
     $lot = ($this->lot)();
-    Settings::set(['approval_adjustment_limit' => 5000, 'approval_adjustment_role' => 'general_manager']); // 50 taka
+    Settings::set(['approval_adjustment_limit' => 500000, 'approval_adjustment_role' => 'general_manager']); // 50 taka
 
-    // 50 m x 125 paisa = 6,250 paisa: over the 5,000 limit.
+    // 50 m x 1.25 = 62.50 taka: over the 50 taka limit.
     $big = ($this->ask)($lot, '50');
     ($this->as)('admin');
     ($this->decide)($big, 'approved')->assertForbidden();
     ($this->as)('general_manager');
     ($this->decide)($big, 'approved')->assertOk();
 
-    // 10 m = 1,250 paisa: under it, so the ordinary approver will do.
+    // 10 m = 12.50 taka: under it, so the ordinary approver will do.
     $small = ($this->ask)($lot, '10');
     ($this->as)('admin');
     ($this->decide)($small, 'approved')->assertOk();
@@ -95,7 +95,7 @@ it('keeps every step with its reason and wants a reason to reject', function ():
 
     $steps = ApprovalStep::query()->where('subject_type', 'adjustment')->where('subject_id', $id)->orderBy('id')->get();
     expect($steps->pluck('step')->all())->toBe(['requested', 'rejected'])
-        ->and($steps[1]->reason)->toBe('Count was wrong')->and($steps[1]->amount)->toBe(625);
+        ->and($steps[1]->reason)->toBe('Count was wrong')->and($steps[1]->amount)->toBe(62500);
     expect(AuditLog::query()->whereIn('event', ['approval.requested', 'approval.rejected'])->count())->toBe(2);
 
     // The trail cannot be rewritten.
@@ -120,5 +120,5 @@ it('checks the approval settings', function (): void {
     ($this->as)('admin');
     $this->patchJson('/api/v1/settings', ['approval_adjustment_role' => 'no_such_role'])->assertUnprocessable();
     $this->patchJson('/api/v1/settings', ['approval_adjustment_limit' => -1])->assertUnprocessable();
-    $this->patchJson('/api/v1/settings', ['approval_adjustment_limit' => 5000, 'approval_adjustment_role' => 'general_manager'])->assertOk();
+    $this->patchJson('/api/v1/settings', ['approval_adjustment_limit' => 500000, 'approval_adjustment_role' => 'general_manager'])->assertOk();
 });

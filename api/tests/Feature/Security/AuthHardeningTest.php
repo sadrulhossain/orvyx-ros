@@ -7,7 +7,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
-const HARD_CLIENT = '336e14f6-734e-4b6c-9fde-2f0abf76b4c0';
+const HARD_CLIENT = '919e948f-6f3c-4214-b699-a96d9c985dd1';
 const HARD_REDIRECT = 'http://admin.example.test/auth/callback';
 
 function hardAuthorize(array $override = []): array

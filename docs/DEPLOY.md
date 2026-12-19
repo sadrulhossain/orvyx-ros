@@ -33,8 +33,8 @@ One certificate must cover all three names (a wildcard `*.example.com` plus `exa
 
 ```sh
 sudo certbot certonly --standalone -d example.com -d admin.example.com -d api.example.com
-sudo mkdir -p /etc/orvyx-rmg-inventory/certs
-sudo cp -L /etc/letsencrypt/live/example.com/{fullchain,privkey}.pem /etc/orvyx-rmg-inventory/certs/
+sudo mkdir -p /etc/orvyx-ros/certs
+sudo cp -L /etc/letsencrypt/live/example.com/{fullchain,privkey}.pem /etc/orvyx-ros/certs/
 ```
 
 Symlinks into `/etc/letsencrypt` do not resolve inside the container, so copy the real files (`cp -L`). Renewal (monthly cron, or a certbot deploy hook):

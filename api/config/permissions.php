@@ -114,6 +114,7 @@ return [
             'view' => 'View Orders',
             'create' => 'Create Orders',
             'update' => 'Edit Orders',
+            'close' => 'Approve order closing',
             'delete' => 'Delete Orders',
         ],
         'order_plans' => [
@@ -221,6 +222,142 @@ return [
         'backups' => [
             'manage' => 'Make, list and verify backups',
         ],
+        'quotations' => [
+            'view' => 'View Quotations',
+            'create' => 'Create Quotations',
+            'update' => 'Edit Quotations',
+            'delete' => 'Delete Quotations',
+        ],
+        'material_readiness' => [
+            'view' => 'View material received and the shortage list',
+            'create' => 'Record material received',
+            'delete' => 'Delete receipts',
+        ],
+        'sections' => [
+            'view' => 'View Sections',
+            'create' => 'Create Sections',
+            'update' => 'Edit Sections',
+            'delete' => 'Delete Sections',
+        ],
+        'buildings' => [
+            'view' => 'View Buildings',
+            'create' => 'Create Buildings',
+            'update' => 'Edit Buildings',
+            'delete' => 'Delete Buildings',
+        ],
+        'building_floors' => [
+            'view' => 'View Building Floors',
+            'create' => 'Create Building Floors',
+            'update' => 'Edit Building Floors',
+            'delete' => 'Delete Building Floors',
+        ],
+        'lines' => [
+            'view' => 'View Lines',
+            'create' => 'Create Lines',
+            'update' => 'Edit Lines',
+            'delete' => 'Delete Lines',
+        ],
+        'machines' => [
+            'view' => 'View Machines',
+            'create' => 'Create Machines',
+            'update' => 'Edit Machines',
+            'delete' => 'Delete Machines',
+        ],
+        'operations' => [
+            'view' => 'View Operations',
+            'create' => 'Create Operations',
+            'update' => 'Edit Operations',
+            'delete' => 'Delete Operations',
+        ],
+        'process_templates' => [
+            'view' => 'View process templates',
+            'update' => 'Change process templates',
+        ],
+        'line_loading' => [
+            'view' => 'View line loading and targets',
+            'create' => 'Load orders on lines',
+            'delete' => 'Take orders off lines',
+        ],
+        'line_plans' => [
+            'view' => 'View line setups',
+            'create' => 'Set orders up on lines and save setups',
+            'update' => 'Change line setups and assign machines and operators',
+            'delete' => 'Delete line setups',
+        ],
+        'cutting' => [
+            'view' => 'View lays and bundles',
+            'create' => 'Plan lays',
+            'update' => 'Cut lays and replace panels',
+            'delete' => 'Delete and reopen lays',
+        ],
+        'defect_codes' => [
+            'view' => 'View Defect Codes',
+            'create' => 'Create Defect Codes',
+            'update' => 'Edit Defect Codes',
+            'delete' => 'Delete Defect Codes',
+        ],
+        'floor_tracking' => [
+            'view' => 'View stage counts, hourly output and work in progress',
+            'create' => 'Record stage counts',
+            'delete' => 'Remove wrong stage counts',
+            'all_lines' => 'Work on every line, not only assigned ones',
+        ],
+        'outsourced_jobs' => [
+            'view' => 'View outsourced work',
+            'create' => 'Add outsourced jobs',
+            'update' => 'Send and receive outsourced work',
+            'delete' => 'Delete outsourced jobs',
+        ],
+        'quality' => [
+            'view' => 'View defects and rework',
+            'create' => 'Record defects and rework results',
+            'delete' => 'Remove wrong defect entries',
+        ],
+        'inspections' => [
+            'view' => 'View final inspections',
+            'create' => 'Open final inspections',
+            'update' => 'Record inspection results',
+            'delete' => 'Delete pending inspections',
+        ],
+        'line_staff' => [
+            'view' => 'View who works on each line',
+            'update' => 'Assign users to lines',
+        ],
+        'cartons' => [
+            'view' => 'View cartons and packing lists',
+            'create' => 'Pack cartons',
+            'update' => 'Make packing lists and close packing',
+            'delete' => 'Remove cartons and packing lists',
+        ],
+        'dispatches' => [
+            'view' => 'View deliveries and buyer returns',
+            'create' => 'Dispatch deliveries',
+            'update' => 'Record buyer returns',
+            'delete' => 'Remove wrong deliveries and returns',
+        ],
+        'analytics' => [
+            'view' => 'View live dashboards and the wall board',
+        ],
+        'planner_list' => [
+            'view' => 'View the planner list',
+        ],
+        'notifications' => [
+            'view' => 'Receive alerts',
+        ],
+        'floor_reports' => [
+            'view' => 'View and export production reports',
+        ],
+        'operators' => [
+            'view' => 'View operators and station computers',
+            'create' => 'Add operators',
+            'update' => 'Change operators, reset PINs and set station computers',
+            'delete' => 'Delete operators',
+        ],
+        'stations' => [
+            'view' => 'View the stations after sewing and their checks',
+            'record' => 'Record station counts and quality checks',
+            'assign' => 'Set who records each station',
+        ],
         // <make:module permissions> new modules are added above this line
     ],
 
@@ -232,6 +369,7 @@ return [
     'grants' => [
         // Administrator
         'admin' => [
+            'stations.view', 'stations.record', 'stations.assign', 'orders.close', 'quotations.view', 'quotations.create', 'quotations.update', 'quotations.delete', 'material_readiness.view', 'material_readiness.create', 'material_readiness.delete', 'sections.view', 'sections.create', 'sections.update', 'sections.delete', 'buildings.view', 'buildings.create', 'buildings.update', 'buildings.delete', 'building_floors.view', 'building_floors.create', 'building_floors.update', 'building_floors.delete', 'lines.view', 'lines.create', 'lines.update', 'lines.delete', 'machines.view', 'machines.create', 'machines.update', 'machines.delete', 'operations.view', 'operations.create', 'operations.update', 'operations.delete', 'process_templates.view', 'process_templates.update', 'line_loading.view', 'line_loading.create', 'line_loading.delete', 'line_plans.view', 'line_plans.create', 'line_plans.update', 'line_plans.delete', 'cutting.view', 'cutting.create', 'cutting.update', 'cutting.delete', 'defect_codes.view', 'defect_codes.create', 'defect_codes.update', 'defect_codes.delete', 'floor_tracking.view', 'floor_tracking.create', 'floor_tracking.delete', 'floor_tracking.all_lines', 'outsourced_jobs.view', 'outsourced_jobs.create', 'outsourced_jobs.update', 'outsourced_jobs.delete', 'quality.view', 'quality.create', 'quality.delete', 'inspections.view', 'inspections.create', 'inspections.update', 'inspections.delete', 'line_staff.view', 'line_staff.update', 'cartons.view', 'cartons.create', 'cartons.update', 'cartons.delete', 'dispatches.view', 'dispatches.create', 'dispatches.update', 'dispatches.delete', 'analytics.view', 'planner_list.view', 'notifications.view', 'floor_reports.view', 'operators.view', 'operators.create', 'operators.update', 'operators.delete',
             'dashboard.view', 'backups.manage',
             'users.view', 'users.create', 'users.update', 'users.delete',
             'roles.view', 'roles.create', 'roles.update', 'roles.delete',
@@ -259,6 +397,7 @@ return [
             'reports.view',
         ],
         'general_manager' => [
+            'stations.view', 'orders.close', 'material_readiness.view', 'quotations.view', 'sections.view', 'buildings.view', 'building_floors.view', 'lines.view', 'machines.view', 'operations.view', 'line_plans.view', 'process_templates.view', 'line_loading.view', 'cutting.view', 'defect_codes.view', 'floor_tracking.view', 'floor_tracking.all_lines', 'outsourced_jobs.view', 'quality.view', 'inspections.view', 'line_staff.view', 'cartons.view', 'dispatches.view', 'analytics.view', 'planner_list.view', 'notifications.view', 'floor_reports.view', 'operators.view',
             'dashboard.view',
             'units.view', 'unit_conversions.view', 'material_categories.view', 'colours.view', 'sizes.view', 'certifications.view', 'materials.view', 'buyers.view', 'suppliers.view', 'supplier_materials.view',
             'styles.view', 'orders.view', 'order_plans.view',
@@ -269,6 +408,7 @@ return [
             'reports.view',
         ],
         'merchandiser' => [
+            'stations.view', 'material_categories.create', 'material_categories.update', 'material_categories.delete', 'materials.create', 'materials.update', 'materials.delete', 'units.create', 'units.update', 'units.delete', 'unit_conversions.create', 'unit_conversions.update', 'unit_conversions.delete', 'sizes.delete', 'colours.delete', 'certifications.create', 'certifications.update', 'certifications.delete', 'material_readiness.view', 'quotations.view', 'quotations.create', 'quotations.update', 'quotations.delete', 'process_templates.view', 'line_loading.view', 'line_plans.view', 'floor_tracking.view', 'floor_tracking.all_lines', 'outsourced_jobs.view', 'quality.view', 'inspections.view', 'cartons.view', 'dispatches.view', 'dispatches.update', 'analytics.view', 'planner_list.view', 'floor_reports.view', 'orders.close',
             'dashboard.view',
             'buyers.view', 'buyers.create', 'buyers.update', 'buyers.delete', 'colours.view', 'colours.create', 'colours.update', 'sizes.view', 'sizes.create', 'sizes.update', 'materials.view', 'material_categories.view', 'units.view', 'unit_conversions.view', 'certifications.view', 'suppliers.view', 'supplier_materials.view',
             'styles.view', 'styles.create', 'styles.update', 'styles.delete',
@@ -312,7 +452,24 @@ return [
             'payments.view', 'payments.create', 'payments.reports', 'payments.alerts', 'buyer_invoices.view', 'buyer_invoices.create', 'buyer_invoices.update', 'buyer_invoices.delete', 'payment_methods.view', 'payment_methods.create', 'payment_methods.update',
             'reports.view',
         ],
-        'viewer' => ['dashboard.view'],
+        'planner' => [
+            'dashboard.view', 'stations.view', 'stations.assign', 'buyers.view', 'material_categories.view', 'materials.view', 'units.view', 'unit_conversions.view', 'sizes.view', 'colours.view', 'certifications.view', 'styles.view', 'orders.view', 'order_plans.view', 'order_plans.update', 'material_readiness.view', 'material_readiness.create', 'material_readiness.delete', 'sections.view', 'sections.create', 'sections.update', 'sections.delete', 'buildings.view', 'buildings.create', 'buildings.update', 'buildings.delete', 'building_floors.view', 'building_floors.create', 'building_floors.update', 'building_floors.delete', 'lines.view', 'lines.create', 'lines.update', 'lines.delete', 'machines.view', 'machines.create', 'machines.update', 'machines.delete', 'operations.view', 'operations.create', 'operations.update', 'operations.delete', 'process_templates.view', 'process_templates.update', 'line_loading.view', 'line_loading.create', 'line_loading.delete', 'line_plans.view', 'line_plans.create', 'line_plans.update', 'line_plans.delete', 'cutting.view', 'defect_codes.view', 'floor_tracking.view', 'floor_tracking.all_lines', 'outsourced_jobs.view', 'outsourced_jobs.create', 'outsourced_jobs.update', 'outsourced_jobs.delete', 'quality.view', 'inspections.view', 'line_staff.view', 'line_staff.update', 'cartons.view', 'dispatches.view', 'analytics.view', 'planner_list.view', 'notifications.view', 'floor_reports.view',
+        ],
+        'cutting_incharge' => [
+            'dashboard.view', 'styles.view', 'orders.view', 'materials.view', 'colours.view', 'sizes.view', 'line_loading.view', 'cutting.view', 'cutting.create', 'cutting.update', 'cutting.delete', 'analytics.view',
+        ],
+        'line_supervisor' => [
+            'dashboard.view', 'line_loading.view', 'floor_tracking.view', 'floor_tracking.create', 'floor_tracking.delete', 'quality.view', 'analytics.view', 'notifications.view',
+        ],
+        'quality_inspector' => [
+            'dashboard.view', 'stations.view', 'stations.record', 'floor_tracking.view', 'floor_tracking.create', 'floor_tracking.delete', 'quality.view', 'quality.create', 'quality.delete', 'inspections.view', 'inspections.create', 'inspections.update', 'defect_codes.view', 'analytics.view',
+        ],
+        'finishing_packing_incharge' => [
+            'dashboard.view', 'stations.view', 'stations.record', 'floor_tracking.view', 'floor_tracking.create', 'floor_tracking.delete', 'cartons.view', 'cartons.create', 'cartons.update', 'cartons.delete', 'dispatches.view', 'dispatches.create', 'dispatches.update', 'analytics.view', 'notifications.view',
+        ],
+        'viewer' => [
+            'analytics.view', 'floor_tracking.all_lines',
+            'dashboard.view'],
     ],
 
     /* Seeded roles that cannot be renamed or deleted (the superadmin role is always protected). */

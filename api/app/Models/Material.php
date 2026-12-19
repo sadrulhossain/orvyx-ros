@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['code', 'name', 'material_category_id', 'unit_id', 'colour_id', 'size_id', 'description', 'reorder_level', 'active'])]
+#[Fillable(['code', 'name', 'material_category_id', 'unit_id', 'colour_id', 'size_id', 'description', 'reorder_level', 'active', 'composition', 'specification', 'wastage_percent', 'purchase_unit_id', 'purchase_factor'])]
 class Material extends Model
 {
     use Auditable;
@@ -18,6 +18,8 @@ class Material extends Model
         return [
             'reorder_level' => 'decimal:4',
             'active' => 'boolean',
+            'wastage_percent' => 'decimal:2',
+            'purchase_factor' => 'decimal:4',
         ];
     }
 
@@ -31,6 +33,12 @@ class Material extends Model
     public function unit(): BelongsTo
     {
         return $this->belongsTo(Unit::class, 'unit_id');
+    }
+
+    /** @return BelongsTo<Unit, $this> */
+    public function purchaseUnit(): BelongsTo
+    {
+        return $this->belongsTo(Unit::class, 'purchase_unit_id');
     }
 
     /** @return BelongsTo<Colour, $this> */

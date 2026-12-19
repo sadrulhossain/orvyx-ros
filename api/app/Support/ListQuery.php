@@ -3,7 +3,9 @@
 namespace App\Support;
 
 use Closure;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -63,5 +65,30 @@ final class ListQuery
     public static function perPage(Request $request, int $default = 15): int
     {
         return $request->integer('per_page', $default);
+    }
+
+    /**
+     * A list of a plain table: `?search=`, `?sort=`, one equality filter per column, pages of 15 and `?all=1` for dropdowns.
+     *
+     * @template TModel of \Illuminate\Database\Eloquent\Model
+     *
+     * @param  Builder<TModel>  $query
+     * @param  list<string>  $search
+     * @param  list<string>  $sortable
+     * @param  array<string, 'boolean'|'integer'|'string'>  $filters  column => type
+     * @return LengthAwarePaginator<int, TModel>|Collection<int, TModel>
+     */
+    public static function get(Builder $query, Request $request, array $search = [], array $sortable = [], array $filters = [], string $default = 'id'): LengthAwarePaginator|Collection
+    {
+        $request->validate(array_map(fn (string $type) => ['sometimes', 'nullable', $type], $filters));
+        $where = [];
+
+        foreach (array_keys($filters) as $column) {
+            $where[$column] = fn (Builder $q, string $value) => $q->where($column, $value);
+        }
+
+        $query = self::apply($query, $request, $search, $sortable, $where, $default);
+
+        return $request->boolean('all') ? $query->limit(1000)->get() : $query->paginate(self::perPage($request));
     }
 }

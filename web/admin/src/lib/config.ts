@@ -8,6 +8,6 @@ export const config = {
   redirectUri: () => `${location.origin}/auth/callback`,
   apiBase: () => `${location.origin}/api`,
   tokenUrl: () => `${location.origin}/oauth/token`,
-  /** admin.example.test:41080 -> api.example.test:41080 */
+  /** admin.example.test:42080 -> api.example.test:42080 */
   apiOrigin: () => location.origin.replace('//admin.', '//api.'),
 }

@@ -26,7 +26,7 @@ final class Approvals
         return in_array($flow, self::FLOWS, true);
     }
 
-    /** Paisa above which the senior role must approve; null = no limit. */
+    /** Amount (stored money units) above which the senior role must approve; null = no limit. */
     public static function limit(string $flow): ?int
     {
         $limit = Settings::get("approval_{$flow}_limit");
@@ -84,17 +84,17 @@ final class Approvals
         self::step($document, $flow, $to, self::reason(), (int) Auth::id());
     }
 
-    /** What the document is worth, in paisa, at the prices on hand. */
+    /** What the document is worth, in stored money units, at the prices on hand. */
     public static function amount(Model $document, string $flow): int
     {
         $id = $document->getKey();
 
         $sql = match ($flow) {
-            'requisition' => 'select coalesce(round(sum(rl.quantity * coalesce((select l.unit_price from lots l where l.material_id = rl.material_id order by l.id desc limit 1), 0))), 0)::bigint
+            'requisition' => 'select coalesce(round(sum(rl.quantity * coalesce((select l.unit_price from lots l where l.material_id = rl.material_id order by l.id desc limit 1), 0)), -2), 0)::bigint
                 from requisition_lines rl where rl.requisition_id = ?',
-            'purchase_order' => 'select coalesce(round(sum(quantity * unit_price)), 0)::bigint from purchase_order_lines where purchase_order_id = ?',
-            'adjustment' => 'select coalesce(round(abs(a.quantity) * l.unit_price), 0)::bigint from adjustments a join lots l on l.id = a.lot_id where a.id = ?',
-            'stock_count' => 'select coalesce(round(sum(abs(s.counted_quantity - s.expected_quantity) * l.unit_price)), 0)::bigint
+            'purchase_order' => 'select coalesce(round(sum(quantity * unit_price), -2), 0)::bigint from purchase_order_lines where purchase_order_id = ?',
+            'adjustment' => 'select coalesce(round(abs(a.quantity) * l.unit_price, -2), 0)::bigint from adjustments a join lots l on l.id = a.lot_id where a.id = ?',
+            'stock_count' => 'select coalesce(round(sum(abs(s.counted_quantity - s.expected_quantity) * l.unit_price), -2), 0)::bigint
                 from stock_count_lines s join lots l on l.id = s.lot_id where s.stock_count_id = ? and s.counted_quantity is not null',
             default => null,
         };

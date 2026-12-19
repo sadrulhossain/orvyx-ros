@@ -1,4 +1,4 @@
-# RMG Inventory: scope and design
+# RMG Operations Suite: scope and design
 
 Covers what a garment factory's store and purchasing office does, from order requirement to payment of the supplier.
 

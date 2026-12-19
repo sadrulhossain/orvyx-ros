@@ -16,6 +16,8 @@ class MaterialCategoryResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'division' => $this->division,
+            'code' => $this->code,
+            'active' => $this->active,
         ];
     }
 }

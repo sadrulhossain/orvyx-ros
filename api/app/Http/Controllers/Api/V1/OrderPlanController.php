@@ -3,91 +3,74 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
-use App\Http\Resources\Api\V1\BomLineResource;
+use App\Http\Requests\Api\V1\SavePlanRequest;
 use App\Models\Batch;
 use App\Models\Order;
-use App\Models\OrderPlan;
 use App\Models\PlanMaterial;
-use App\Support\Bom;
+use App\Models\Unit;
+use App\Support\OrderPlanner;
 use App\Support\Orders;
-use App\Support\Requirements;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Validator;
 
 class OrderPlanController extends Controller
 {
-    /** Show an order's plan: key dates, materials with required quantities, totals and batches */
+    /** Show an order's plan: key dates, what each material requires and how many batches there are */
     public function show(Order $order): JsonResponse
     {
         return $this->respond($order);
     }
 
-    /** Update the key dates */
-    public function update(Request $request, Order $order): JsonResponse
+    /**
+     * Plan the order
+     *
+     * Works out what each material requires from the order's bill of materials, cuts the quantities into batches of
+     * one colour and marks the order planned. Saving again recalculates both.
+     */
+    public function save(SavePlanRequest $request, Order $order, OrderPlanner $planner): JsonResponse
     {
-        Orders::assertOpen($order);
-        $this->plan($order)->update($request->validate([
-            'materials_due' => ['sometimes', 'nullable', 'date_format:Y-m-d'],
-            'production_start' => ['sometimes', 'nullable', 'date_format:Y-m-d'],
-            'production_end' => ['sometimes', 'nullable', 'date_format:Y-m-d'],
-        ]));
+        $planner->plan($order, $request->validated());
 
-        return $this->respond($order);
+        return $this->respond($order->refresh());
     }
 
-    /** Save the order's own materials list */
-    public function materials(Request $request, Order $order): JsonResponse
+    /** Remove the plan so quantities and materials can change again */
+    public function destroy(Order $order, OrderPlanner $planner): JsonResponse
     {
-        Orders::assertOpen($order);
-        $validator = Validator::make($request->all(), Bom::rules());
-        $validator->after(Bom::noRepeats(...));
+        $planner->unplan($order);
 
-        /** @var list<array<string, mixed>> $lines */
-        $lines = array_values((array) $validator->validate()['lines']);
-        Bom::sync($this->plan($order)->materials(), $lines);
-
-        return $this->respond($order);
+        return $this->respond($order->refresh());
     }
 
-    /** Replace the order's materials with the style's current bill of materials */
-    public function copy(Order $order): JsonResponse
+    /** The batches of a planned order */
+    public function batches(Order $order): JsonResponse
     {
-        Orders::assertOpen($order);
-        Orders::copyBom($order);
-
-        return $this->respond($order);
-    }
-
-    /** Split the breakdown into batches, replacing the current ones */
-    public function batches(Request $request, Order $order): JsonResponse
-    {
-        Orders::assertOpen($order);
-        $input = $request->validate(['count' => ['sometimes', 'integer', 'between:1,500']]);
-        Orders::makeBatches($order, (int) ($input['count'] ?? config('inventory.default_batches')));
-
-        return $this->respond($order);
+        return response()->json(['data' => $order->batches()->with(['colour', 'size'])->get()->map(fn (Batch $b) => [
+            'id' => $b->id,
+            'number' => $b->number,
+            'colour' => $b->colour?->name,
+            'size' => $b->size?->name,
+            'quantity' => $b->quantity,
+            'shade_lot' => $b->shade_lot,
+        ])->values()]);
     }
 
     /** Record a batch's shade lot */
     public function batch(Request $request, Order $order, Batch $batch): JsonResponse
     {
         Orders::assertOpen($order);
-        abort_unless($batch->order_plan_id === $this->plan($order)->id, 404);
+        abort_unless($batch->order_id === $order->id, 404);
         $batch->update($request->validate(['shade_lot' => ['present', 'nullable', 'string', 'max:40']]));
 
-        return $this->respond($order);
-    }
-
-    private function plan(Order $order): OrderPlan
-    {
-        return $order->plan()->firstOrCreate();
+        return $this->batches($order);
     }
 
     private function respond(Order $order): JsonResponse
     {
-        $plan = $this->plan($order)->load(['materials.material.unit', 'materials.colour', 'materials.size', 'batches.colour', 'batches.size']);
-        $figures = Requirements::lines($plan);
+        $plan = $order->plan()->with(['materials.material.unit'])->first();
+        $units = $plan?->materials->pluck('purchase_unit_id')->filter()->isNotEmpty()
+            ? Unit::query()->whereIn('id', $plan->materials->pluck('purchase_unit_id')->filter())->pluck('code', 'id')
+            : collect();
 
         return response()->json(['data' => [
             'order' => [
@@ -96,25 +79,29 @@ class OrderPlanController extends Controller
                 'status' => $order->status,
                 'buyer' => $order->buyer?->name,
                 'style' => $order->style?->code,
-                'ship_date' => $order->ship_date?->toDateString(),
+                'delivery_date' => $order->delivery_date?->toDateString(),
                 'total_quantity' => (int) $order->lines()->sum('quantity'),
             ],
-            'materials_due' => $plan->materials_due?->toDateString(),
-            'production_start' => $plan->production_start?->toDateString(),
-            'production_end' => $plan->production_end?->toDateString(),
-            'materials' => $plan->materials->map(fn (PlanMaterial $line) => [
-                ...(new BomLineResource($line))->resolve(),
-                ...($figures[$line->id] ?? ['pieces' => 0, 'required' => '0.0000']),
+            'plan' => $plan === null ? null : [
+                'batch_size' => $plan->batch_size,
+                'material_need_by' => $plan->material_need_by?->toDateString(),
+                'cutting_start' => $plan->cutting_start?->toDateString(),
+                'sewing_start' => $plan->sewing_start?->toDateString(),
+                'finishing_start' => $plan->finishing_start?->toDateString(),
+            ],
+            'materials' => $plan === null ? [] : $plan->materials->map(fn (PlanMaterial $line) => [
+                'material_id' => $line->material_id,
+                'code' => $line->material?->code,
+                'name' => $line->material?->name,
+                'unit' => $line->material?->unit?->getAttribute('code'),
+                'required' => $line->required_quantity,
+                'raw' => $line->raw_quantity,
+                'rounding_loss' => $line->rounding_loss,
+                'purchase_quantity' => $line->purchase_quantity,
+                'purchase_unit' => $units->get($line->purchase_unit_id),
+                'inputs' => $line->inputs ?? [],
             ])->all(),
-            'totals' => Requirements::totals($plan),
-            'batches' => $plan->batches->map(fn (Batch $b) => [
-                'id' => $b->id,
-                'number' => $b->number,
-                'colour' => $b->colour?->name,
-                'size' => $b->size?->name,
-                'quantity' => $b->quantity,
-                'shade_lot' => $b->shade_lot,
-            ])->all(),
+            'batch_count' => $order->batches()->count(),
         ]]);
     }
 }

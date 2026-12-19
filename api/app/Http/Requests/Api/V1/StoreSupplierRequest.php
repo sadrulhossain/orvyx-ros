@@ -37,7 +37,7 @@ class StoreSupplierRequest extends FormRequest
             'lead_time_days' => ['nullable', 'integer', 'between:0,365'],
             'tax_number' => ['nullable', 'string', 'max:40'],
             'bank_details' => ['nullable', 'string', 'max:500'],
-            'credit_limit' => ['nullable', 'integer', 'between:0,100000000000000'],
+            'credit_limit' => ['nullable', 'integer', 'between:0,1000000000000000'],
             'contacts' => ['sometimes', 'array', 'max:20'],
             'contacts.*.name' => ['required', 'string', 'max:120'],
             'contacts.*.role' => ['nullable', 'string', 'max:80'],

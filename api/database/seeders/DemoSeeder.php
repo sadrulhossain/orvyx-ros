@@ -3,15 +3,20 @@
 namespace Database\Seeders;
 
 use App\Models\Buyer;
+use App\Models\Colour;
 use App\Models\Location;
 use App\Models\Material;
 use App\Models\MaterialCategory;
 use App\Models\Order;
 use App\Models\PaymentMethod;
+use App\Models\Size;
 use App\Models\Style;
 use App\Models\Supplier;
 use App\Models\Unit;
 use App\Models\User;
+use App\Support\Licence;
+use App\Support\OrderPlanner;
+use App\Support\Orders;
 use App\Support\Payments;
 use App\Support\Purchasing;
 use App\Support\Receiving;
@@ -46,6 +51,10 @@ class DemoSeeder extends Seeder
         Auth::guard(ModuleSeeder::GUARD)->setUser($admin);
 
         DB::transaction(fn () => $this->fill());
+
+        if (Licence::has('production')) {
+            $this->call(ProductionDemoSeeder::class);
+        }
     }
 
     private function fill(): void
@@ -71,13 +80,20 @@ class DemoSeeder extends Seeder
         $buyer = Buyer::query()->create(['code' => 'DEMO-B1', 'name' => 'Demo Buyer Ltd']);
         $mill = Supplier::query()->create(['code' => 'DEMO-S1', 'name' => 'Demo Knit Mill']);
         $style = Style::query()->create(['code' => 'DEMO-ST1', 'name' => 'Polo shirt', 'buyer_id' => $buyer->id]);
-        $order = Order::query()->create(['number' => 'DEMO-1001', 'buyer_id' => $buyer->id, 'style_id' => $style->id, 'order_date' => $day(40), 'ship_date' => $day(-30)]);
-        $order->forceFill(['status' => 'confirmed'])->save();
+        $order = Order::query()->create(['number' => 'DEMO-1001', 'buyer_id' => $buyer->id, 'style_id' => $style->id, 'order_date' => $day(40), 'delivery_date' => $day(-30)]);
+        $colour = Colour::query()->firstOrCreate(['name' => 'Navy']);
+        $size = Size::query()->firstOrCreate(['name' => 'M']);
+        $style->bomLines()->create(['material_id' => $jersey->id, 'consumption' => '0.32', 'wastage_percent' => '3']);
+        $style->bomLines()->create(['material_id' => $button->id, 'consumption' => '3', 'wastage_percent' => '2']);
+        Orders::copyBom($order);
+        Orders::syncLines($order, [['colour_id' => $colour->id, 'size_id' => $size->id, 'quantity' => 3000]]);
+        Orders::setStatus($order, 'confirmed');
+        app(OrderPlanner::class)->plan($order, ['material_need_by' => $day(20), 'cutting_start' => $day(15)]);
 
         $purchase = Purchasing::createOrder(['supplier_id' => $mill->id, 'order_id' => $order->id, 'order_date' => $day(35), 'ownership' => 'own']);
         Purchasing::setLines($purchase, [
-            ['material_id' => $jersey->id, 'quantity' => '2000', 'unit_price' => 32000],
-            ['material_id' => $button->id, 'quantity' => '10000', 'unit_price' => 150],
+            ['material_id' => $jersey->id, 'quantity' => '2000', 'unit_price' => 3200000],
+            ['material_id' => $button->id, 'quantity' => '10000', 'unit_price' => 15000],
         ]);
         // Sample data has no one who asked, so the order is put straight into the state waiting for approval.
         $purchase->forceFill(['status' => 'submitted'])->save();
@@ -86,7 +102,7 @@ class DemoSeeder extends Seeder
         [$fabricLine, $buttonLine] = $purchase->lines()->get()->all();
         $delivery = Receiving::checkIn([
             'purchase_order_id' => $purchase->id, 'received_date' => $day(28), 'challan_number' => 'CH-778',
-            'invoice_number' => 'DM-5521', 'invoice_date' => $day(28), 'invoice_amount' => 65500000,
+            'invoice_number' => 'DM-5521', 'invoice_date' => $day(28), 'invoice_amount' => 6550000000,
             'lines' => [
                 ['purchase_order_line_id' => $fabricLine->id, 'location_id' => $rack->id, 'quantity' => '2000', 'shade_lot' => 'A1'],
                 ['purchase_order_line_id' => $buttonLine->id, 'location_id' => $bin->id, 'quantity' => '10000'],
@@ -107,8 +123,8 @@ class DemoSeeder extends Seeder
         $payment = Payments::record([
             'direction' => 'supplier_payment', 'supplier_id' => $mill->id,
             'payment_method_id' => (int) PaymentMethod::query()->where('key', 'bank')->value('id'),
-            'payment_date' => $day(10), 'transaction_number' => 'DEMO-TXN-1', 'amount' => 40000000,
-            'allocations' => [['invoice_id' => (int) $delivery->getAttribute('invoice_id'), 'amount' => 40000000]],
+            'payment_date' => $day(10), 'transaction_number' => 'DEMO-TXN-1', 'amount' => 4000000000,
+            'allocations' => [['invoice_id' => (int) $delivery->getAttribute('invoice_id'), 'amount' => 4000000000]],
         ]);
         Payments::decide($payment, 'approved');
     }

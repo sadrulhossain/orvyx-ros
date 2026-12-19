@@ -5,6 +5,8 @@ import { merchandising } from './merch/configs'
 import { purchasing } from './purchasing/configs'
 import { store } from './store/configs'
 import { accounts } from './accounts/configs'
+import { floor } from './floor/configs'
+import { quotationConfig } from './floor/quotations'
 
 /** "faqs.view" -> row "faqs", column "view". */
 export function permissionOption(name: string) {
@@ -22,6 +24,8 @@ export const modules: CrudConfig[] = [
   ...purchasing,
   ...store,
   ...accounts,
+  quotationConfig,
+  ...floor,
   ...masterData,
   {
     key: 'users',

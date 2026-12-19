@@ -61,7 +61,7 @@ class PurchaseOrderController extends Controller
         return new PurchaseOrderResource($purchaseOrder->load(self::DETAIL));
     }
 
-    /** Save the lines of a draft purchase order. Prices are integer paisa per stock unit. */
+    /** Save the lines of a draft purchase order. Prices are whole 1/10000 units per stock unit. */
     public function lines(Request $request, PurchaseOrder $purchaseOrder): PurchaseOrderResource
     {
         Gate::authorize('update', $purchaseOrder);
@@ -70,7 +70,7 @@ class PurchaseOrderController extends Controller
             'lines.*.material_id' => ['required', 'integer', 'exists:materials,id'],
             'lines.*.certification_id' => ['nullable', 'integer', 'exists:certifications,id'],
             'lines.*.quantity' => ['required', 'numeric', 'decimal:0,4', 'gt:0', 'lt:100000000'],
-            'lines.*.unit_price' => ['required', 'integer', 'between:0,1000000000'],
+            'lines.*.unit_price' => ['required', 'integer', 'between:0,100000000000'],
         ])['lines'];
         Purchasing::setLines($purchaseOrder, array_values($lines));
 

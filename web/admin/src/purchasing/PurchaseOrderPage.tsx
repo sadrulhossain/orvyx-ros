@@ -6,7 +6,7 @@ import { AttachmentPanel } from '../components/AttachmentPanel'
 import { IconButton } from '../components/IconButton'
 import { PrintDialog, PrintDocument } from '../components/Print'
 import { useOptions } from '../merch/data'
-import { DELIVERY_STATUSES, fromPaisa, labelOf, money, OWNERSHIP, PO_STATUSES, qty, toPaisa } from './data'
+import { DELIVERY_STATUSES, fromMoney, labelOf, money, OWNERSHIP, PO_STATUSES, qty, toMoney } from './data'
 import { LineGrid } from './LineGrid'
 import { PageHeader, Table, useRecord } from './ui'
 
@@ -99,10 +99,10 @@ export function PurchaseOrderPage() {
             { name: 'quantity', label: 'Quantity (stock unit)' },
             { name: 'unit_price', label: `Price per unit (${po.currency})` },
           ]}
-          initial={po.lines.map((l) => ({ material_id: String(l.material_id), certification_id: String(l.certification_id ?? ''), quantity: qty(l.quantity), unit_price: fromPaisa(l.unit_price) }))}
+          initial={po.lines.map((l) => ({ material_id: String(l.material_id), certification_id: String(l.certification_id ?? ''), quantity: qty(l.quantity), unit_price: fromMoney(l.unit_price) }))}
           onSave={(lines) =>
             run(
-              () => api.request('PUT', `/v1/purchase-orders/${po.id}/lines`, { body: { lines: lines.map((l) => ({ ...l, certification_id: l.certification_id || null, unit_price: toPaisa(l.unit_price) })) } }),
+              () => api.request('PUT', `/v1/purchase-orders/${po.id}/lines`, { body: { lines: lines.map((l) => ({ ...l, certification_id: l.certification_id || null, unit_price: toMoney(l.unit_price) })) } }),
               'Lines saved',
             )
           }

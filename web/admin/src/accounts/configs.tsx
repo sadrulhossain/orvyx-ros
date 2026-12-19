@@ -3,7 +3,7 @@ import { useAuth } from '../auth/store'
 import { CrudPage, type CrudConfig, type CrudField } from '../components/CrudPage'
 import { Icon } from '../components/Icon'
 import { today, type Option } from '../merch/data'
-import { CURRENCIES, fromPaisa, labelOf, money, toPaisa } from '../purchasing/data'
+import { CURRENCIES, fromMoney, labelOf, money, toMoney } from '../purchasing/data'
 import { DIRECTIONS, INVOICE_STATUSES, PAYMENT_STATUSES } from './data'
 
 const pick = (name: string, label: string, resource: string, required = true): CrudField => ({
@@ -81,8 +81,8 @@ export const accounts: CrudConfig[] = [
       { name: 'currency', label: 'Currency', type: 'select', required: true, initial: 'BDT', options: CURRENCIES },
       { name: 'amount', label: 'Amount', required: true },
     ],
-    toForm: (r) => ({ ...r, amount: fromPaisa(r.amount) }),
-    toPayload: (body) => ({ ...body, amount: toPaisa(body.amount) }),
+    toForm: (r) => ({ ...r, amount: fromMoney(r.amount) }),
+    toPayload: (body) => ({ ...body, amount: toMoney(body.amount) }),
   },
   {
     key: 'payment_methods',

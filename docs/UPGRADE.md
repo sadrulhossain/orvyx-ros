@@ -11,7 +11,7 @@ Two kinds of upgrade: **the application to a newer release**, and **the pinned s
 ## Upgrade to a new release
 
 ```sh
-cd /opt/orvyx-rmg-inventory
+cd /opt/orvyx-ros
 git fetch --tags
 git checkout <new-tag>  # the new tag
 docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build --wait

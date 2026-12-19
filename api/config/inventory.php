@@ -13,15 +13,13 @@
 
 return [
 
-    // Money is stored as integer paisa. Business dates are read in this timezone.
+    // Money is stored as whole 1/10000 of its currency (App\Support\Money). Business dates are read in this timezone.
     'currency' => ['code' => 'BDT', 'symbol' => '৳', 'minor_units' => 100],
     'currencies' => ['BDT', 'USD', 'EUR', 'CNY', 'INR'],
     'timezone' => 'Asia/Dhaka',
 
     // Quantities are exact decimals with this many places.
     'quantity_scale' => 4,
-
-    'default_batches' => 12,
 
     // How much more than a purchase order line may be received, in percent of the line quantity.
     'over_receipt_percent' => 5,
@@ -61,12 +59,6 @@ return [
         'passed' => 'Passed',
         'failed' => 'Failed',
         'hold' => 'On hold',
-    ],
-
-    'packing_methods' => [
-        'solid_solid' => 'Solid colour, solid size',
-        'solid_assorted' => 'Solid colour, assorted sizes',
-        'assorted' => 'Assorted colours and sizes',
     ],
 
     // Who owns the goods in a stock entry.
@@ -130,6 +122,12 @@ return [
         'order' => [
             'draft' => ['confirmed', 'cancelled'],
             'confirmed' => ['closed', 'cancelled'],
+            // Set by saving the order plan, and left by removing it.
+            'planned' => ['closed', 'cancelled'],
+            // Set by cutting, packing and dispatch.
+            'in_production' => ['closed', 'cancelled'],
+            'packed' => ['closed'],
+            'delivered' => ['closed'],
             'closed' => [],
             'cancelled' => [],
         ],
