@@ -21,7 +21,9 @@ use Illuminate\Support\Facades\DB;
 /** The master data the floor tests expect: the seeded units and sizes, and a fabric category. */
 function floorMasterData(): void
 {
-    test()->seed();
+    if (! test()->databaseIsSeeded()) {
+        test()->seed();
+    }
 
     MaterialCategory::query()->firstOrCreate(['name' => 'Fabric'], ['code' => 'FABRIC', 'division' => 'fabric']);
     MaterialCategory::query()->where('name', 'Fabric')->update(['code' => 'FABRIC']);
