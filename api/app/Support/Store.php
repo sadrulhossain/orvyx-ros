@@ -24,7 +24,7 @@ final class Store
     /** @param  array<string, mixed>  $attributes */
     public static function createRequest(array $attributes): IssueRequest
     {
-        self::assertDestination($attributes['destination_type'], $attributes['order_id'] ?? null);
+        self::assertDestination($attributes['destination_type'], $attributes['order_id'] ?? null, $attributes['batch_id'] ?? null);
 
         $request = new IssueRequest($attributes);
         $request->forceFill(['number' => Documents::number('ISR', 'issue_request_numbers'), 'requested_by' => Station::actorId(), 'status' => 'draft'])->save();
@@ -37,7 +37,7 @@ final class Store
     {
         self::assertDraft($request);
         $request->fill($attributes);
-        self::assertDestination((string) $request->getAttribute('destination_type'), $request->getAttribute('order_id'));
+        self::assertDestination((string) $request->getAttribute('destination_type'), $request->getAttribute('order_id'), $request->getAttribute('batch_id'));
         $request->save();
     }
 
@@ -171,6 +171,7 @@ final class Store
             $issue = Issue::query()->create([
                 'number' => Documents::number('ISS', 'issue_numbers'),
                 'issue_request_id' => $request->id,
+                'batch_id' => $request->getAttribute('batch_id'),
                 'order_id' => $order?->id,
                 'destination_type' => $type,
                 'destination' => $request->getAttribute('destination'),
@@ -211,6 +212,17 @@ final class Store
                 }
 
                 Stock::warnIfLow($materialId, $total);
+            }
+
+            // An issue to a batch draws on that batch's need: it may not take other materials or more than is left.
+            if ($issue->batch_id !== null && $order !== null) {
+                $left = BatchCoverage::remainingDraw($order, (int) $issue->batch_id);
+
+                foreach ($totals as $materialId => $quantities) {
+                    if (! isset($left[$materialId]) || self::exceeds(self::sum($quantities), $left[$materialId])) {
+                        throw ValidationException::withMessages(['lines' => 'More is being issued than the batch still needs.']);
+                    }
+                }
             }
 
             $request->forceFill(['status' => 'issued'])->save();
@@ -303,7 +315,7 @@ final class Store
     /**
      * Finished goods or scrap handed in by a section: a new lot, owned by the factory.
      *
-     * @param  array{material_id: int, location_id: int, order_id?: int|null, quantity: string, received_date: string, source: string, note?: string|null}  $data
+     * @param  array{material_id: int, location_id: int, order_id?: int|null, carton_id?: int|null, delivery_out_id?: int|null, quantity: string, received_date: string, source: string, note?: string|null}  $data
      */
     public static function receive(array $data): StoreReceipt
     {
@@ -314,6 +326,8 @@ final class Store
                 throw ValidationException::withMessages(['material_id' => 'Only finished goods and scrap are received here. Use a check-in for bought materials.']);
             }
 
+            self::assertFinishedGoodsLinks($data);
+
             $lot = self::newLot([
                 'material_id' => $material->id,
                 'order_id' => $data['order_id'] ?? null,
@@ -323,6 +337,8 @@ final class Store
                 'number' => Documents::number('SR', 'store_receipt_numbers'),
                 'lot_id' => $lot->id,
                 'location_id' => $data['location_id'],
+                'carton_id' => $data['carton_id'] ?? null,
+                'delivery_out_id' => $data['delivery_out_id'] ?? null,
                 'quantity' => $data['quantity'],
                 'received_date' => $data['received_date'],
                 'source' => $data['source'],
@@ -354,10 +370,44 @@ final class Store
         return Lot::query()->create(['ownership' => 'own', 'unit_price' => 0, ...$attributes, 'number' => Documents::number('LOT', 'lot_numbers')]);
     }
 
-    private static function assertDestination(string $type, mixed $orderId): void
+    private static function assertDestination(string $type, mixed $orderId, mixed $batchId = null): void
     {
         if ($type === 'section' && empty($orderId)) {
             throw ValidationException::withMessages(['order_id' => 'An issue to a section needs the order it is for.']);
+        }
+
+        if (! empty($batchId)) {
+            $belongs = ! empty($orderId) && DB::table('batches')
+                ->where('id', $batchId)->where('order_id', $orderId)->exists();
+
+            if (! $belongs) {
+                throw ValidationException::withMessages(['batch_id' => 'The batch is not part of the order.']);
+            }
+        }
+    }
+
+    /**
+     * A carton and a dispatch named on a finished-goods receipt must belong to the order, and the carton to that dispatch.
+     *
+     * @param  array{order_id?: int|null, carton_id?: int|null, delivery_out_id?: int|null}  $data
+     */
+    private static function assertFinishedGoodsLinks(array $data): void
+    {
+        $orderId = $data['order_id'] ?? null;
+        $carton = empty($data['carton_id']) ? null : DB::table('cartons')->where('id', $data['carton_id'])->first();
+        $dispatch = empty($data['delivery_out_id']) ? null : DB::table('deliveries_out as d')->join('packing_lists as pl', 'pl.id', '=', 'd.packing_list_id')
+            ->where('d.id', $data['delivery_out_id'])->first(['d.id', 'pl.order_id', 'pl.id as packing_list_id']);
+
+        if ($carton !== null && (empty($orderId) || (int) $carton->order_id !== (int) $orderId)) {
+            throw ValidationException::withMessages(['carton_id' => 'The carton is not part of the order.']);
+        }
+
+        if ($dispatch !== null && (empty($orderId) || (int) $dispatch->order_id !== (int) $orderId)) {
+            throw ValidationException::withMessages(['delivery_out_id' => 'The dispatch is not for the order.']);
+        }
+
+        if ($carton !== null && $dispatch !== null && (int) $carton->packing_list_id !== (int) $dispatch->packing_list_id) {
+            throw ValidationException::withMessages(['carton_id' => 'The carton is not on the packing list of that dispatch.']);
         }
     }
 

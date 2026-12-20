@@ -18,7 +18,9 @@ class PlannerList
     {
         $until = now()->parse($today)->addDays((int) config('production.shortage_warning_days'))->format('Y-m-d');
 
-        return DB::select(<<<'SQL'
+        $issued = OrderIssues::sql();
+
+        return DB::select(<<<SQL
             select o.id as order_id, o.number as order_number, m.id as material_id, m.code as material, u.code as unit,
                    (p.required_quantity - coalesce(r.total, 0))::numeric(18,4) as short, op.material_need_by as need_by
             from plan_materials p
@@ -26,7 +28,7 @@ class PlannerList
             join orders o on o.id = op.order_id
             join materials m on m.id = p.material_id
             join units u on u.id = m.unit_id
-            left join (select order_id, material_id, sum(quantity) as total from material_readiness group by order_id, material_id) r
+            left join ({$issued}) r
                 on r.order_id = o.id and r.material_id = p.material_id
             where o.status in ('planned', 'in_production') and p.required_quantity > coalesce(r.total, 0) and op.material_need_by <= ?
             order by op.material_need_by, o.number, m.code

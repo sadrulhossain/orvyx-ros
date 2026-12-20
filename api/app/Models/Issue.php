@@ -12,7 +12,7 @@ use Illuminate\Support\Carbon;
 /**
  * @property Carbon $issued_date
  */
-#[Fillable(['number', 'issue_request_id', 'order_id', 'destination_type', 'destination', 'issued_date', 'note', 'issued_by'])]
+#[Fillable(['number', 'issue_request_id', 'order_id', 'batch_id', 'destination_type', 'destination', 'issued_date', 'note', 'issued_by'])]
 class Issue extends Model
 {
     use Auditable;

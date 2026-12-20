@@ -29,11 +29,13 @@ class StoreReceiptController extends Controller
     public function store(Request $request): StoreReceiptResource
     {
         Gate::authorize('create', StoreReceipt::class);
-        /** @var array{material_id: int, location_id: int, order_id?: int|null, quantity: string, received_date: string, source: string, note?: string|null} $data */
+        /** @var array{material_id: int, location_id: int, order_id?: int|null, carton_id?: int|null, delivery_out_id?: int|null, quantity: string, received_date: string, source: string, note?: string|null} $data */
         $data = $request->validate([
             'material_id' => ['required', 'integer', 'exists:materials,id'],
             'location_id' => ['required', 'integer', Rule::exists('locations', 'id')->where('active', true)],
             'order_id' => ['nullable', 'integer', 'exists:orders,id'],
+            'carton_id' => ['nullable', 'integer', 'exists:cartons,id'],
+            'delivery_out_id' => ['nullable', 'integer', 'exists:deliveries_out,id'],
             'quantity' => ['required', 'numeric', 'decimal:0,4', 'gt:0', 'lt:100000000'],
             'received_date' => ['required', 'date_format:Y-m-d'],
             'source' => ['required', 'string', 'max:80'],

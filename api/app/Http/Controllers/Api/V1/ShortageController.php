@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Support\OrderIssues;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -21,7 +22,7 @@ class ShortageController extends Controller
         Gate::authorize('material_readiness.view');
         $request->validate(['search' => ['nullable', 'string', 'max:100']]);
 
-        $received = DB::table('material_readiness')->groupBy('order_id', 'material_id')->selectRaw('order_id, material_id, sum(quantity) as total');
+        $received = OrderIssues::totals();
         $term = trim((string) $request->query('search'));
 
         $page = DB::table('plan_materials as p')

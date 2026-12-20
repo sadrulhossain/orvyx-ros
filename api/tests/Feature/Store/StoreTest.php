@@ -174,3 +174,29 @@ it('keeps the store screens from those without the permission and seeds their me
     $this->seed(DatabaseSeeder::class);
     expect(DB::table('menus')->count())->toBe($count);
 });
+
+it('links a finished goods receipt to a carton and a dispatch of the same order only', function (): void {
+    $category = MaterialCategory::query()->create(['name' => 'Test goods', 'division' => 'finished_goods']);
+    $goods = Material::query()->create(['code' => 'FG-1', 'name' => 'Shirts', 'material_category_id' => $category->id, 'unit_id' => $this->material->unit_id]);
+    $buyer = Buyer::query()->firstOrFail();
+    $style = Style::query()->firstOrFail();
+    $other = Order::query()->create(['number' => 'O-2', 'buyer_id' => $buyer->id, 'style_id' => $style->id, 'order_date' => '2026-12-01']);
+    $section = DB::table('sections')->insertGetId(['code' => 'PACK', 'name' => 'Packing', 'stage_type' => 'packing', 'created_at' => now(), 'updated_at' => now()]);
+    $line = DB::table('lines')->insertGetId(['code' => 'P1', 'name' => 'P1', 'section_id' => $section, 'operators' => 5, 'created_at' => now(), 'updated_at' => now()]);
+    $pack = fn (Order $order) => DB::table('packing_lists')->insertGetId(['order_id' => $order->id, 'number' => 1, 'created_at' => now(), 'updated_at' => now()]);
+    $carton = fn (Order $order, int $list) => DB::table('cartons')->insertGetId(['order_id' => $order->id, 'number' => 1, 'line_id' => $line, 'packing_list_id' => $list, 'pieces' => 12, 'follows_rule' => true, 'created_at' => now(), 'updated_at' => now()]);
+    $dispatch = fn (int $list) => DB::table('deliveries_out')->insertGetId(['packing_list_id' => $list, 'delivery_date' => '2026-12-09', 'destination' => 'Port', 'created_at' => now(), 'updated_at' => now()]);
+
+    $list = $pack($this->order);
+    $ours = $carton($this->order, $list);
+    $out = $dispatch($list);
+    $theirs = $carton($other, $pack($other));
+
+    ($this->as)('storekeeper');
+    $receipt = ['material_id' => $goods->id, 'location_id' => $this->location->id, 'quantity' => '12', 'received_date' => '2026-12-09', 'source' => 'Packing', 'order_id' => $this->order->id];
+
+    $this->postJson('/api/v1/store-receipts', [...$receipt, 'carton_id' => $theirs])->assertUnprocessable()->assertJsonStructure(['error' => ['details' => ['carton_id']]]);
+    $this->postJson('/api/v1/store-receipts', [...$receipt, 'order_id' => null, 'carton_id' => $ours])->assertUnprocessable();
+    $this->postJson('/api/v1/store-receipts', [...$receipt, 'carton_id' => $ours, 'delivery_out_id' => $out])->assertCreated()
+        ->assertJsonPath('data.carton_id', $ours)->assertJsonPath('data.delivery_out_id', $out);
+});

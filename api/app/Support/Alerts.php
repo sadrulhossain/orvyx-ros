@@ -43,7 +43,7 @@ class Alerts
                 ['line' => $line['code'], 'percent' => $line['attainment']], '/live');
         }
 
-        $buyers = $users->filter(fn (User $u) => $u->can('material_readiness.create'));
+        $buyers = $users->filter(fn (User $u) => $u->can('issue_requests.create'));
 
         foreach ($this->planner->shortages($today) as $short) {
             $tell($buyers, "shortage:{$short->order_id}:{$short->material_id}:{$short->need_by}", 'alert.shortage',
