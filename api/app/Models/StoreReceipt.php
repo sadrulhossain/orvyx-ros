@@ -11,7 +11,7 @@ use Illuminate\Support\Carbon;
 /**
  * @property Carbon $received_date
  */
-#[Fillable(['number', 'lot_id', 'location_id', 'quantity', 'received_date', 'source', 'note', 'received_by'])]
+#[Fillable(['number', 'lot_id', 'location_id', 'carton_id', 'delivery_out_id', 'quantity', 'received_date', 'source', 'note', 'received_by'])]
 class StoreReceipt extends Model
 {
     use Auditable;

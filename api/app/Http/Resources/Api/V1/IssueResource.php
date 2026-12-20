@@ -20,6 +20,7 @@ class IssueResource extends JsonResource
             'request' => $this->request?->getAttribute('number'),
             'issue_request_id' => $this->getAttribute('issue_request_id'),
             'order' => $this->order?->getAttribute('number'),
+            'batch_id' => $this->getAttribute('batch_id'),
             'destination_type' => $this->getAttribute('destination_type'),
             'destination' => $this->getAttribute('destination'),
             'issued_date' => $this->issued_date->toDateString(),

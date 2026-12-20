@@ -2407,29 +2407,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** What the planned order needs against what has been received */
+        /** What the planned order needs against what the store has issued */
         get: operations["materialReceipt.index"];
         put?: never;
-        /** Record material received */
-        post: operations["materialReceipt.store"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/receipts/{receipt}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
         post?: never;
-        /** Delete a receipt entered by mistake */
-        delete: operations["materialReceipt.destroy"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -3069,6 +3051,26 @@ export interface paths {
         };
         /** The batches of a planned order */
         get: operations["orderPlan.batches"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/orders/{order}/plan/batch-coverage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Whether the stock held covers each batch
+         * @description Per batch: the limiting material, the shortfall and, per material, what is still to draw, when to order and the days of cover.
+         */
+        get: operations["orderPlan.coverage"];
         put?: never;
         post?: never;
         delete?: never;
@@ -5212,6 +5214,7 @@ export interface components {
             number: unknown;
             order_id: unknown;
             order: unknown;
+            batch_id: unknown;
             destination_type: unknown;
             destination: unknown;
             needed_by: string | null;
@@ -5230,6 +5233,7 @@ export interface components {
             request: unknown;
             issue_request_id: unknown;
             order: unknown;
+            batch_id: unknown;
             destination_type: unknown;
             destination: unknown;
             issued_date: string;
@@ -5869,14 +5873,6 @@ export interface components {
             code?: string | null;
             active?: boolean;
         };
-        /** StoreMaterialReceiptRequest */
-        StoreMaterialReceiptRequest: {
-            material_id: number;
-            quantity: number;
-            /** Format: date */
-            received_on: string;
-            note?: string | null;
-        };
         /** StoreMaterialRequest */
         StoreMaterialRequest: {
             code: string;
@@ -5948,6 +5944,8 @@ export interface components {
             unit: unknown;
             order: unknown;
             location: unknown;
+            carton_id: unknown;
+            delivery_out_id: unknown;
             quantity: unknown;
             received_date: string;
             source: unknown;
@@ -10590,6 +10588,7 @@ export interface operations {
             content: {
                 "application/json": {
                     order_id?: number | null;
+                    batch_id?: number | null;
                     /** @enum {string} */
                     destination_type: "section" | "office" | "external";
                     destination: string;
@@ -10658,6 +10657,7 @@ export interface operations {
             content: {
                 "application/json": {
                     order_id?: number | null;
+                    batch_id?: number | null;
                     /** @enum {string} */
                     destination_type?: "section" | "office" | "external";
                     destination?: string;
@@ -13756,94 +13756,10 @@ export interface operations {
                             batches: number;
                             size_ratio: unknown[];
                             materials: unknown[];
-                            receipts: {
-                                id: number;
-                                material_id: number;
-                                material_code: string;
-                                quantity: string;
-                                received_on: string;
-                                note: string | null;
-                            }[];
+                            issues: unknown[];
                         };
                     };
                 };
-            };
-            401: components["responses"]["AuthenticationException"];
-            403: components["responses"]["AuthorizationException"];
-            404: components["responses"]["ModelNotFoundException"];
-        };
-    };
-    "materialReceipt.store": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description The order ID */
-                order: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["StoreMaterialReceiptRequest"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: {
-                            status: string;
-                            plan: {
-                                batch_size: number;
-                                material_need_by: string;
-                                cutting_start: string;
-                                sewing_start: string | null;
-                                finishing_start: string | null;
-                            } | null;
-                            default_batch_size: string;
-                            batches: number;
-                            size_ratio: unknown[];
-                            materials: unknown[];
-                            receipts: {
-                                id: number;
-                                material_id: number;
-                                material_code: string;
-                                quantity: string;
-                                received_on: string;
-                                note: string | null;
-                            }[];
-                        };
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            403: components["responses"]["AuthorizationException"];
-            404: components["responses"]["ModelNotFoundException"];
-            422: components["responses"]["ValidationException"];
-        };
-    };
-    "materialReceipt.destroy": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description The receipt ID */
-                receipt: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description No content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
@@ -15386,6 +15302,49 @@ export interface operations {
                             quantity: number;
                             shade_lot: string | null;
                         }[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "orderPlan.coverage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The order ID */
+                order: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            batches: string;
+                            materials: {
+                                material_id: number;
+                                code: string;
+                                unit: string;
+                                free_stock: string;
+                                remaining: string;
+                                lead_time_days: number | null;
+                                order_by: string;
+                                /** @description How many days of the planned production the free stock lasts at the pace the order needs it. */
+                                days_of_cover: string | null;
+                            }[];
+                        } | {
+                            batches: string[];
+                            materials: string[];
+                        };
                     };
                 };
             };
@@ -19225,6 +19184,8 @@ export interface operations {
                     material_id: number;
                     location_id: number;
                     order_id?: number | null;
+                    carton_id?: number | null;
+                    delivery_out_id?: number | null;
                     quantity: number;
                     /** Format: date */
                     received_date: string;

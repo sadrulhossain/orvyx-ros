@@ -127,6 +127,7 @@ class IssueRequestController extends Controller
     {
         return [
             'order_id' => ['sometimes', 'nullable', 'integer', 'exists:orders,id'],
+            'batch_id' => ['sometimes', 'nullable', 'integer', 'exists:batches,id'],
             'destination_type' => [$presence, Rule::in(array_keys((array) config('inventory.issue_destinations')))],
             'destination' => [$presence, 'string', 'max:80'],
             'needed_by' => ['sometimes', 'nullable', 'date_format:Y-m-d'],

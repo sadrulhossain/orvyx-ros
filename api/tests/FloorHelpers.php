@@ -73,7 +73,7 @@ function orderPermissions(): array
         'styles.view', 'styles.create', 'styles.update', 'styles.delete',
         'orders.view', 'orders.create', 'orders.update', 'orders.delete',
         'order_plans.view', 'order_plans.create', 'order_plans.update', 'order_plans.delete',
-        'material_readiness.view', 'material_readiness.create', 'material_readiness.delete',
+        'material_readiness.view',
     ];
 }
 

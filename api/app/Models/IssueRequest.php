@@ -13,7 +13,7 @@ use Illuminate\Support\Carbon;
 /**
  * @property Carbon|null $needed_by
  */
-#[Fillable(['order_id', 'destination_type', 'destination', 'needed_by', 'note'])]
+#[Fillable(['order_id', 'batch_id', 'destination_type', 'destination', 'needed_by', 'note'])]
 class IssueRequest extends Model
 {
     use Auditable;

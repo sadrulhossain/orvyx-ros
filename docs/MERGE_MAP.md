@@ -20,9 +20,9 @@ The lists were dumped from the two running applications; the decisions below are
 | Certifications | referenced by id, has `key` | referenced by `code` | one table, `key` kept, referenced by id |
 | Buyers | same fields, `active` | same fields, `is_active` | one table |
 | Suppliers | suppliers, supplier_materials, contacts and terms | none (supplier_preference text on the style) | Inventory's |
-| Material received | the stock ledger | `material_readiness`, typed per order | kept in RS1; RS2 replaces it with issues against batches |
+| Material received | the stock ledger | `material_readiness`, typed per order | RS2: dropped; the floor holds what the store issued to the order (issue lines net of returns), and an issue or its request can name a batch of the order |
 | Inspections | fabric inspection of a lot | final inspection of an order | different things that share a name: Production's becomes `final_inspections` |
-| Finished goods | store_receipts | cartons and deliveries_out | both kept in RS1; RS2 links them |
+| Finished goods | store_receipts | cartons and deliveries_out | both kept; RS2: a store receipt can name the carton and the dispatch (`deliveries_out`) it belongs to |
 | Deliveries | `deliveries` is supplier check-in | `deliveries_out` is dispatch to the buyer | both kept, names do not clash |
 | Attachments and documents | polymorphic `attachments` | `documents` for styles and orders | `attachments` only |
 | Alerts | notification templates and in-app or email notices | `alerts` table | Inventory's notifications; Production's alert rules send through them |

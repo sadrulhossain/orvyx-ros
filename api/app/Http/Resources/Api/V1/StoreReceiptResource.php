@@ -22,6 +22,8 @@ class StoreReceiptResource extends JsonResource
             'unit' => $this->lot?->material?->unit?->getAttribute('code'),
             'order' => $this->lot?->order?->getAttribute('number'),
             'location' => $this->location?->getAttribute('code'),
+            'carton_id' => $this->getAttribute('carton_id'),
+            'delivery_out_id' => $this->getAttribute('delivery_out_id'),
             'quantity' => $this->getAttribute('quantity'),
             'received_date' => $this->received_date->toDateString(),
             'source' => $this->getAttribute('source'),

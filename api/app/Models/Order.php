@@ -79,12 +79,6 @@ class Order extends Model implements Attachable
         return $this->hasMany(OrderBomLine::class)->orderBy('id');
     }
 
-    /** @return HasMany<MaterialReceipt, $this> */
-    public function receipts(): HasMany
-    {
-        return $this->hasMany(MaterialReceipt::class);
-    }
-
     /** @return HasMany<OrderStage, $this> */
     public function stages(): HasMany
     {

@@ -8,6 +8,7 @@ use App\Models\Batch;
 use App\Models\Order;
 use App\Models\PlanMaterial;
 use App\Models\Unit;
+use App\Support\BatchCoverage;
 use App\Support\OrderPlanner;
 use App\Support\Orders;
 use Illuminate\Http\JsonResponse;
@@ -53,6 +54,16 @@ class OrderPlanController extends Controller
             'quantity' => $b->quantity,
             'shade_lot' => $b->shade_lot,
         ])->values()]);
+    }
+
+    /**
+     * Whether the stock held covers each batch
+     *
+     * Per batch: the limiting material, the shortfall and, per material, what is still to draw, when to order and the days of cover.
+     */
+    public function coverage(Order $order): JsonResponse
+    {
+        return response()->json(['data' => BatchCoverage::forOrder($order)]);
     }
 
     /** Record a batch's shade lot */

@@ -18,7 +18,7 @@ beforeEach(function () {
     $this->user = actingAsRole('planner_t', [
         ...productionPermissions(),
         'floor_tracking.view', 'floor_tracking.create', 'floor_tracking.all_lines', 'quality.create',
-        'analytics.view', 'planner_list.view', 'notifications.view', 'material_readiness.create',
+        'analytics.view', 'planner_list.view', 'notifications.view', 'issue_requests.create',
     ]);
     $this->order = plannedOrder($this);
     $this->line = makeLine('L1', 'sewing', 10);

@@ -9959,6 +9959,12 @@
                                             "null"
                                         ]
                                     },
+                                    "batch_id": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ]
+                                    },
                                     "destination_type": {
                                         "type": "string",
                                         "enum": [
@@ -10121,6 +10127,12 @@
                                 "type": "object",
                                 "properties": {
                                     "order_id": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ]
+                                    },
+                                    "batch_id": {
                                         "type": [
                                             "integer",
                                             "null"
@@ -18281,7 +18293,7 @@
         "/v1/orders/{order}/receipts": {
             "get": {
                 "operationId": "materialReceipt.index",
-                "summary": "What the planned order needs against what has been received",
+                "summary": "What the planned order needs against what the store has issued",
                 "tags": [
                     "MaterialReceipt"
                 ],
@@ -18361,42 +18373,9 @@
                                                     "type": "array",
                                                     "items": {}
                                                 },
-                                                "receipts": {
+                                                "issues": {
                                                     "type": "array",
-                                                    "items": {
-                                                        "type": "object",
-                                                        "properties": {
-                                                            "id": {
-                                                                "type": "integer"
-                                                            },
-                                                            "material_id": {
-                                                                "type": "integer"
-                                                            },
-                                                            "material_code": {
-                                                                "type": "string"
-                                                            },
-                                                            "quantity": {
-                                                                "type": "string"
-                                                            },
-                                                            "received_on": {
-                                                                "type": "string"
-                                                            },
-                                                            "note": {
-                                                                "type": [
-                                                                    "string",
-                                                                    "null"
-                                                                ]
-                                                            }
-                                                        },
-                                                        "required": [
-                                                            "id",
-                                                            "material_id",
-                                                            "material_code",
-                                                            "quantity",
-                                                            "received_on",
-                                                            "note"
-                                                        ]
-                                                    }
+                                                    "items": {}
                                                 }
                                             },
                                             "required": [
@@ -18406,7 +18385,7 @@
                                                 "batches",
                                                 "size_ratio",
                                                 "materials",
-                                                "receipts"
+                                                "issues"
                                             ]
                                         }
                                     },
@@ -18416,202 +18395,6 @@
                                 }
                             }
                         }
-                    },
-                    "403": {
-                        "$ref": "#/components/responses/AuthorizationException"
-                    },
-                    "404": {
-                        "$ref": "#/components/responses/ModelNotFoundException"
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/AuthenticationException"
-                    }
-                }
-            },
-            "post": {
-                "operationId": "materialReceipt.store",
-                "summary": "Record material received",
-                "tags": [
-                    "MaterialReceipt"
-                ],
-                "parameters": [
-                    {
-                        "name": "order",
-                        "in": "path",
-                        "required": true,
-                        "description": "The order ID",
-                        "schema": {
-                            "type": "integer"
-                        }
-                    }
-                ],
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/StoreMaterialReceiptRequest"
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "201": {
-                        "description": "",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "data": {
-                                            "type": "object",
-                                            "properties": {
-                                                "status": {
-                                                    "type": "string"
-                                                },
-                                                "plan": {
-                                                    "type": [
-                                                        "object",
-                                                        "null"
-                                                    ],
-                                                    "properties": {
-                                                        "batch_size": {
-                                                            "type": "integer"
-                                                        },
-                                                        "material_need_by": {
-                                                            "type": "string"
-                                                        },
-                                                        "cutting_start": {
-                                                            "type": "string"
-                                                        },
-                                                        "sewing_start": {
-                                                            "type": [
-                                                                "string",
-                                                                "null"
-                                                            ]
-                                                        },
-                                                        "finishing_start": {
-                                                            "type": [
-                                                                "string",
-                                                                "null"
-                                                            ]
-                                                        }
-                                                    },
-                                                    "required": [
-                                                        "batch_size",
-                                                        "material_need_by",
-                                                        "cutting_start",
-                                                        "sewing_start",
-                                                        "finishing_start"
-                                                    ]
-                                                },
-                                                "default_batch_size": {
-                                                    "type": "string"
-                                                },
-                                                "batches": {
-                                                    "type": "integer",
-                                                    "minimum": 0
-                                                },
-                                                "size_ratio": {
-                                                    "type": "array",
-                                                    "items": {}
-                                                },
-                                                "materials": {
-                                                    "type": "array",
-                                                    "items": {}
-                                                },
-                                                "receipts": {
-                                                    "type": "array",
-                                                    "items": {
-                                                        "type": "object",
-                                                        "properties": {
-                                                            "id": {
-                                                                "type": "integer"
-                                                            },
-                                                            "material_id": {
-                                                                "type": "integer"
-                                                            },
-                                                            "material_code": {
-                                                                "type": "string"
-                                                            },
-                                                            "quantity": {
-                                                                "type": "string"
-                                                            },
-                                                            "received_on": {
-                                                                "type": "string"
-                                                            },
-                                                            "note": {
-                                                                "type": [
-                                                                    "string",
-                                                                    "null"
-                                                                ]
-                                                            }
-                                                        },
-                                                        "required": [
-                                                            "id",
-                                                            "material_id",
-                                                            "material_code",
-                                                            "quantity",
-                                                            "received_on",
-                                                            "note"
-                                                        ]
-                                                    }
-                                                }
-                                            },
-                                            "required": [
-                                                "status",
-                                                "plan",
-                                                "default_batch_size",
-                                                "batches",
-                                                "size_ratio",
-                                                "materials",
-                                                "receipts"
-                                            ]
-                                        }
-                                    },
-                                    "required": [
-                                        "data"
-                                    ]
-                                }
-                            }
-                        }
-                    },
-                    "404": {
-                        "$ref": "#/components/responses/ModelNotFoundException"
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/AuthenticationException"
-                    },
-                    "422": {
-                        "$ref": "#/components/responses/ValidationException"
-                    },
-                    "403": {
-                        "$ref": "#/components/responses/AuthorizationException"
-                    }
-                }
-            }
-        },
-        "/v1/receipts/{receipt}": {
-            "delete": {
-                "operationId": "materialReceipt.destroy",
-                "summary": "Delete a receipt entered by mistake",
-                "tags": [
-                    "MaterialReceipt"
-                ],
-                "parameters": [
-                    {
-                        "name": "receipt",
-                        "in": "path",
-                        "required": true,
-                        "description": "The receipt ID",
-                        "schema": {
-                            "type": "integer"
-                        }
-                    }
-                ],
-                "responses": {
-                    "204": {
-                        "description": "No content"
                     },
                     "403": {
                         "$ref": "#/components/responses/AuthorizationException"
@@ -22123,6 +21906,143 @@
                                                     "shade_lot"
                                                 ]
                                             }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/orders/{order}/plan/batch-coverage": {
+            "get": {
+                "operationId": "orderPlan.coverage",
+                "description": "Per batch: the limiting material, the shortfall and, per material, what is still to draw, when to order and the days of cover.",
+                "summary": "Whether the stock held covers each batch",
+                "tags": [
+                    "OrderPlan"
+                ],
+                "parameters": [
+                    {
+                        "name": "order",
+                        "in": "path",
+                        "required": true,
+                        "description": "The order ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "anyOf": [
+                                                {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "batches": {
+                                                            "type": "string"
+                                                        },
+                                                        "materials": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "material_id": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "code": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "unit": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "free_stock": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "remaining": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "lead_time_days": {
+                                                                        "type": [
+                                                                            "integer",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "order_by": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "days_of_cover": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ],
+                                                                        "description": "How many days of the planned production the free stock lasts at the pace the order needs it."
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "material_id",
+                                                                    "code",
+                                                                    "unit",
+                                                                    "free_stock",
+                                                                    "remaining",
+                                                                    "lead_time_days",
+                                                                    "order_by",
+                                                                    "days_of_cover"
+                                                                ]
+                                                            }
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "batches",
+                                                        "materials"
+                                                    ]
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "batches": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "string"
+                                                            },
+                                                            "minItems": 0,
+                                                            "maxItems": 0
+                                                        },
+                                                        "materials": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "string"
+                                                            },
+                                                            "minItems": 0,
+                                                            "maxItems": 0
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "batches",
+                                                        "materials"
+                                                    ]
+                                                }
+                                            ]
                                         }
                                     },
                                     "required": [
@@ -31466,6 +31386,18 @@
                                             "null"
                                         ]
                                     },
+                                    "carton_id": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ]
+                                    },
+                                    "delivery_out_id": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ]
+                                    },
                                     "quantity": {
                                         "type": "number"
                                     },
@@ -35876,6 +35808,7 @@
                     "number": {},
                     "order_id": {},
                     "order": {},
+                    "batch_id": {},
                     "destination_type": {},
                     "destination": {},
                     "needed_by": {
@@ -35920,6 +35853,7 @@
                     "number",
                     "order_id",
                     "order",
+                    "batch_id",
                     "destination_type",
                     "destination",
                     "needed_by",
@@ -35940,6 +35874,7 @@
                     "request": {},
                     "issue_request_id": {},
                     "order": {},
+                    "batch_id": {},
                     "destination_type": {},
                     "destination": {},
                     "issued_date": {
@@ -35965,6 +35900,7 @@
                     "request",
                     "issue_request_id",
                     "order",
+                    "batch_id",
                     "destination_type",
                     "destination",
                     "issued_date",
@@ -38752,34 +38688,6 @@
                 ],
                 "title": "StoreMaterialCategoryRequest"
             },
-            "StoreMaterialReceiptRequest": {
-                "type": "object",
-                "properties": {
-                    "material_id": {
-                        "type": "integer"
-                    },
-                    "quantity": {
-                        "type": "number"
-                    },
-                    "received_on": {
-                        "type": "string",
-                        "format": "date"
-                    },
-                    "note": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "maxLength": 255
-                    }
-                },
-                "required": [
-                    "material_id",
-                    "quantity",
-                    "received_on"
-                ],
-                "title": "StoreMaterialReceiptRequest"
-            },
             "StoreMaterialRequest": {
                 "type": "object",
                 "properties": {
@@ -39075,6 +38983,8 @@
                     "unit": {},
                     "order": {},
                     "location": {},
+                    "carton_id": {},
+                    "delivery_out_id": {},
                     "quantity": {},
                     "received_date": {
                         "type": "string"
@@ -39098,6 +39008,8 @@
                     "unit",
                     "order",
                     "location",
+                    "carton_id",
+                    "delivery_out_id",
                     "quantity",
                     "received_date",
                     "source",

@@ -188,6 +188,7 @@ Route::prefix('v1')->group(function (): void {
         Route::delete('orders/{order}/approval', [OrderBreakdownController::class, 'unapprove']);
         Route::get('orders/{order}/plan', [OrderPlanController::class, 'show'])->middleware('can:order_plans.view');
         Route::get('orders/{order}/plan/batches', [OrderPlanController::class, 'batches'])->middleware('can:order_plans.view');
+        Route::get('orders/{order}/plan/batch-coverage', [OrderPlanController::class, 'coverage'])->middleware('can:order_plans.view');
         Route::middleware('can:order_plans.update')->group(function (): void {
             Route::put('orders/{order}/plan', [OrderPlanController::class, 'save']);
             Route::delete('orders/{order}/plan', [OrderPlanController::class, 'destroy']);
@@ -273,8 +274,6 @@ Route::prefix('v1')->group(function (): void {
     Route::middleware(['licence:production', 'auth:api', EnsureUserIsActive::class, 'throttle:api', RequireOperatorPin::class])->group(function (): void {
         Route::get('catalogs/orders', OrderCatalogController::class);
         Route::get('orders/{order}/receipts', [MaterialReceiptController::class, 'index']);
-        Route::post('orders/{order}/receipts', [MaterialReceiptController::class, 'store']);
-        Route::delete('receipts/{receipt}', [MaterialReceiptController::class, 'destroy']);
         Route::get('shortages', [ShortageController::class, 'index']);
         Route::apiResource('sections', SectionController::class);
         Route::apiResource('lines', LineController::class);
