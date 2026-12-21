@@ -20,5 +20,6 @@ Tick a phase only when it is finished and committed. Each phase has its own bran
 | [x] | RI12 | Payments in foreign currency: currency and exchange rate on payments, allocation to foreign invoices | 1 | `feature/phase-ri12-foreign-currency-payments` |
 | [x] | RI13 | Foreign-currency buyer invoices and receipts: currency on buyer invoices, receipts allocated in the same currency | 1 | `feature/phase-ri13-foreign-currency-receipts` |
 | [x] | RS2 | Batch coverage and integration (parts 1 and 2: batch coverage, issue against batches; parts 3 and 4, finished goods from packing and order reconciliation, follow) | 1.5 | `feature/phase-rs2-batch-coverage` |
+| [x] | RS3 | Finished goods from packing and order reconciliation (RS2 parts 3 and 4) | 1 | `feature/phase-rs3-packing-finished-goods-reconciliation` |
 
 Before RI2: collect blank factory forms (requisition slip, challan, GRN, invoice).

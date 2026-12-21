@@ -10,6 +10,7 @@ use App\Models\Line;
 use App\Models\Order;
 use App\Models\PackingList;
 use App\Support\LineScope;
+use App\Support\OrderReconciliation;
 use App\Support\Packing;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -37,6 +38,18 @@ class PackingController extends Controller
             where o.status in ('in_production', 'packed', 'delivered')
             order by o.status = 'delivered', o.delivery_date, o.number
             SQL)]);
+    }
+
+    /**
+     * Reconcile an order's pieces
+     *
+     * Ordered against cut, packed and dispatched, per colour and size, with the pieces still short at each step and the total returned by the buyer.
+     */
+    public function reconciliation(Order $order): JsonResponse
+    {
+        Gate::authorize('cartons.view');
+
+        return response()->json(['data' => OrderReconciliation::forOrder($order)]);
     }
 
     /** An order's packing: its rule, packed against ordered, cartons, packing lists, deliveries and returns */

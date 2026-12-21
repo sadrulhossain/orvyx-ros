@@ -389,7 +389,7 @@ final class Store
     /**
      * A carton and a dispatch named on a finished-goods receipt must belong to the order, and the carton to that dispatch.
      *
-     * @param  array{order_id?: int|null, carton_id?: int|null, delivery_out_id?: int|null}  $data
+     * @param  array{order_id?: int|null, carton_id?: int|null, delivery_out_id?: int|null, quantity: string}  $data
      */
     private static function assertFinishedGoodsLinks(array $data): void
     {
@@ -408,6 +408,15 @@ final class Store
 
         if ($carton !== null && $dispatch !== null && (int) $carton->packing_list_id !== (int) $dispatch->packing_list_id) {
             throw ValidationException::withMessages(['carton_id' => 'The carton is not on the packing list of that dispatch.']);
+        }
+
+        // A carton cannot be received for more pieces than it holds.
+        if ($carton !== null) {
+            $received = (string) (DB::table('store_receipts')->where('carton_id', $carton->id)->sum('quantity') ?: '0');
+
+            if (self::exceeds(self::sum([$received, (string) $data['quantity']]), (string) $carton->pieces)) {
+                throw ValidationException::withMessages(['quantity' => 'The carton holds '.$carton->pieces.' pieces and some are already received.']);
+            }
         }
     }
 
