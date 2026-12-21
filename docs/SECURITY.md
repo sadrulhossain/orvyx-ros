@@ -39,6 +39,7 @@ The first run on `main` at the RI8 merge failed `composer audit` with 10 advisor
 | laravel/framework | 13.45.0 | 13.46.0 | 6 medium: operator injection in two-argument `whereRelation()` / `wherePivot()`; `X-Forwarded-Prefix` accepted from trusted proxies (URL and Vite tag injection); memory exhaustion in validation messages with wildcard placeholders; open-redirect bypass in `enforceSameOrigin()` |
 | lcobucci/jwt | 5.6.1 | 5.7.0 | 1 medium: ECDSA `verify()` throws on some correctly sized signatures |
 | phpseclib/phpseclib | 4.0.3 | 4.0.4 | 2 high: ChaCha20-Poly1305 tag check skipped on the libsodium engine; unbounded PBES2/PBKDF2 key length (DoS). 1 medium: SSH2 `ping()` replays credentials |
+| phpseclib/phpseclib | 4.0.4 | 4.0.5 | 5 advisories, at least two low: ReDoS (CWE-1333) and Ed25519/Ed448 `addPoint()` returning the point at infinity, among others (published 2026-12-21) |
 
 ## Open
 
