@@ -200,3 +200,19 @@ it('links a finished goods receipt to a carton and a dispatch of the same order 
     $this->postJson('/api/v1/store-receipts', [...$receipt, 'carton_id' => $ours, 'delivery_out_id' => $out])->assertCreated()
         ->assertJsonPath('data.carton_id', $ours)->assertJsonPath('data.delivery_out_id', $out);
 });
+
+it('refuses to receive more than a carton holds', function (): void {
+    $category = MaterialCategory::query()->create(['name' => 'Test goods', 'division' => 'finished_goods']);
+    $goods = Material::query()->create(['code' => 'FG-2', 'name' => 'Shirts', 'material_category_id' => $category->id, 'unit_id' => $this->material->unit_id]);
+    $section = DB::table('sections')->insertGetId(['code' => 'PACK', 'name' => 'Packing', 'stage_type' => 'packing', 'created_at' => now(), 'updated_at' => now()]);
+    $line = DB::table('lines')->insertGetId(['code' => 'P1', 'name' => 'P1', 'section_id' => $section, 'operators' => 5, 'created_at' => now(), 'updated_at' => now()]);
+    $carton = DB::table('cartons')->insertGetId(['order_id' => $this->order->id, 'number' => 1, 'line_id' => $line, 'pieces' => 12, 'follows_rule' => true, 'created_at' => now(), 'updated_at' => now()]);
+
+    ($this->as)('storekeeper');
+    $receipt = ['material_id' => $goods->id, 'location_id' => $this->location->id, 'received_date' => '2026-12-09', 'source' => 'Packing', 'order_id' => $this->order->id, 'carton_id' => $carton];
+
+    $this->postJson('/api/v1/store-receipts', [...$receipt, 'quantity' => '13'])->assertUnprocessable()->assertJsonStructure(['error' => ['details' => ['quantity']]]);
+    $this->postJson('/api/v1/store-receipts', [...$receipt, 'quantity' => '8'])->assertCreated();
+    $this->postJson('/api/v1/store-receipts', [...$receipt, 'quantity' => '5'])->assertUnprocessable();
+    $this->postJson('/api/v1/store-receipts', [...$receipt, 'quantity' => '4'])->assertCreated();
+});

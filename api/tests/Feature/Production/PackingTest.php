@@ -121,3 +121,29 @@ it('gives the packing in-charge cartons and dispatch but no removal of deliverie
         ->and($can('merchandiser', 'cartons.create'))->toBeFalse()
         ->and($can('viewer', 'cartons.view'))->toBeFalse();
 });
+
+it('reconciles ordered against cut, packed and dispatched pieces', function () {
+    $this->getJson("/api/v1/orders/{$this->order}/reconciliation")->assertOk()
+        ->assertJsonPath('data.totals.packed', 0)->assertJsonPath('data.totals.dispatched', 0);
+
+    packCartons($this, 2)->assertCreated();
+    $first = $this->postJson("/api/v1/orders/{$this->order}/packing-lists", ['from' => 1, 'to' => 1])->assertCreated()->json('data.id');
+    FinalInspection::create(['order_id' => $this->order, 'inspection_date' => $this->day, 'lot_quantity' => 20, 'sample_size' => 5, 'accept_limit' => 0, 'status' => 'passed']);
+    $delivery = $this->postJson("/api/v1/packing-lists/{$first}/delivery", ['delivery_date' => $this->day, 'destination' => 'Port'])->assertCreated()->json('data.id');
+    $this->postJson("/api/v1/dispatches/{$delivery}/returns", ['return_date' => $this->day, 'quantity' => 3, 'reason' => 'Stains'])->assertCreated();
+
+    $data = $this->getJson("/api/v1/orders/{$this->order}/reconciliation")->assertOk()->json('data');
+    $totals = $data['totals'];
+    $ordered = (int) Order::find($this->order)->lines()->sum('quantity');
+
+    expect($totals['ordered'])->toBe($ordered)
+        ->and($totals['packed'])->toBe(20)
+        ->and($totals['dispatched'])->toBe(10)
+        ->and($totals['returned'])->toBe(3)
+        ->and($totals['short_packed'])->toBe($ordered - 20)
+        ->and($totals['short_dispatched'])->toBe($ordered - 10)
+        ->and(array_sum(array_column($data['lines'], 'dispatched')))->toBe(10);
+
+    actingAsRole('nobody');
+    $this->getJson("/api/v1/orders/{$this->order}/reconciliation")->assertForbidden();
+});
