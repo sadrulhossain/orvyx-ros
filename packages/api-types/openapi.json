@@ -23598,6 +23598,162 @@
                 }
             }
         },
+        "/v1/orders/{order}/reconciliation": {
+            "get": {
+                "operationId": "packing.reconciliation",
+                "description": "Ordered against cut, packed and dispatched, per colour and size, with the pieces still short at each step and the total returned by the buyer.",
+                "summary": "Reconcile an order's pieces",
+                "tags": [
+                    "Packing"
+                ],
+                "parameters": [
+                    {
+                        "name": "order",
+                        "in": "path",
+                        "required": true,
+                        "description": "The order ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "lines": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "colour_id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "size_id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "colour": {
+                                                                "type": "string"
+                                                            },
+                                                            "size": {
+                                                                "type": "string"
+                                                            },
+                                                            "ordered": {
+                                                                "type": "integer"
+                                                            },
+                                                            "cut": {
+                                                                "type": "integer"
+                                                            },
+                                                            "packed": {
+                                                                "type": "integer"
+                                                            },
+                                                            "dispatched": {
+                                                                "type": "integer"
+                                                            },
+                                                            "short_cut": {
+                                                                "type": "integer"
+                                                            },
+                                                            "short_packed": {
+                                                                "type": "integer"
+                                                            },
+                                                            "short_dispatched": {
+                                                                "type": "integer"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "colour_id",
+                                                            "size_id",
+                                                            "colour",
+                                                            "size",
+                                                            "ordered",
+                                                            "cut",
+                                                            "packed",
+                                                            "dispatched",
+                                                            "short_cut",
+                                                            "short_packed",
+                                                            "short_dispatched"
+                                                        ]
+                                                    }
+                                                },
+                                                "totals": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "ordered": {
+                                                            "type": "integer",
+                                                            "const": 0
+                                                        },
+                                                        "cut": {
+                                                            "type": "integer",
+                                                            "const": 0
+                                                        },
+                                                        "packed": {
+                                                            "type": "integer",
+                                                            "const": 0
+                                                        },
+                                                        "dispatched": {
+                                                            "type": "integer",
+                                                            "const": 0
+                                                        },
+                                                        "short_cut": {
+                                                            "type": "integer",
+                                                            "const": 0
+                                                        },
+                                                        "short_packed": {
+                                                            "type": "integer",
+                                                            "const": 0
+                                                        },
+                                                        "short_dispatched": {
+                                                            "type": "integer",
+                                                            "const": 0
+                                                        },
+                                                        "returned": {
+                                                            "type": "integer"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "ordered",
+                                                        "cut",
+                                                        "packed",
+                                                        "dispatched",
+                                                        "short_cut",
+                                                        "short_packed",
+                                                        "short_dispatched",
+                                                        "returned"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "lines",
+                                                "totals"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/v1/cartons/{carton}": {
             "delete": {
                 "operationId": "packing.destroy",

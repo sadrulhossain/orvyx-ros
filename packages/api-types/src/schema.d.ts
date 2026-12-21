@@ -3237,6 +3237,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/orders/{order}/reconciliation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Reconcile an order's pieces
+         * @description Ordered against cut, packed and dispatched, per colour and size, with the pieces still short at each step and the total returned by the buyer.
+         */
+        get: operations["packing.reconciliation"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/cartons/{carton}": {
         parameters: {
             query?: never;
@@ -15878,6 +15898,64 @@ export interface operations {
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
+        };
+    };
+    "packing.reconciliation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The order ID */
+                order: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            lines: {
+                                colour_id: number;
+                                size_id: number;
+                                colour: string;
+                                size: string;
+                                ordered: number;
+                                cut: number;
+                                packed: number;
+                                dispatched: number;
+                                short_cut: number;
+                                short_packed: number;
+                                short_dispatched: number;
+                            }[];
+                            totals: {
+                                /** @constant */
+                                ordered: 0;
+                                /** @constant */
+                                cut: 0;
+                                /** @constant */
+                                packed: 0;
+                                /** @constant */
+                                dispatched: 0;
+                                /** @constant */
+                                short_cut: 0;
+                                /** @constant */
+                                short_packed: 0;
+                                /** @constant */
+                                short_dispatched: 0;
+                                returned: number;
+                            };
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
         };
     };
     "packing.destroy": {

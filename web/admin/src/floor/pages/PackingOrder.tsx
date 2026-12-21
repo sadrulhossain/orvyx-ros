@@ -9,6 +9,7 @@ import { IconButton } from '../../components/IconButton'
 import { Section, td, th, useSave } from '../components/shared'
 import { fromMatrix, today, total, type PackingRule } from '../lib/orders'
 import { ruleContents } from '../lib/packing'
+import { Reconciliation } from '../components/Reconciliation'
 
 interface Delivery {
   id: number
@@ -107,6 +108,8 @@ export function PackingOrderPage() {
           </table>
         </div>
       </Section>
+
+      <Reconciliation orderId={order.id} />
 
       {packing && can('cartons.create') && <PackForm view={view} />}
 
