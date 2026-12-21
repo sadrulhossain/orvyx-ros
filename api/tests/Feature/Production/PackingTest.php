@@ -96,6 +96,8 @@ it('ships packing lists and moves the order to delivered and back', function () 
     $this->getJson("/api/v1/packing-lists/{$first}")->assertOk()
         ->assertJsonPath('data.number', 'PO-1/PL1')->assertJsonPath('data.delivery.number', 'PO-1/DN1')->assertJsonPath('data.pieces', 10);
     $this->getJson('/api/v1/packing/orders')->assertJsonPath('data.0.shipped', 20);
+    $ordered = (int) Order::find($this->order)->lines()->sum('quantity');
+    $this->getJson('/api/v1/packing/orders')->assertJsonPath('data.0.to_dispatch', $ordered - 20)->assertJsonPath('data.0.reconciled', false);
 
     $return = ['return_date' => $this->day, 'quantity' => 11, 'reason' => 'Stains'];
     $this->postJson("/api/v1/dispatches/{$delivery}/returns", $return)->assertUnprocessable();

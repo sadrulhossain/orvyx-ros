@@ -25,20 +25,24 @@ class PackingController extends Controller
 {
     public function __construct(private readonly Packing $packing) {}
 
-    /** Orders being packed or shipped, the earliest delivery first */
+    /** Orders being packed or shipped, the earliest delivery first, with pieces cut, packed and shipped and whether they all match the order */
     public function orders(): JsonResponse
     {
         Gate::authorize('cartons.view');
 
         return response()->json(['data' => DB::select(<<<'SQL'
-            select o.id, o.number, o.status, s.code as style_code, o.delivery_date,
-                   coalesce((select sum(quantity) from order_lines where order_id = o.id), 0)::int as ordered,
-                   coalesce((select sum(pieces) from cartons where order_id = o.id), 0)::int as packed,
-                   coalesce((select sum(c.pieces) from cartons c join deliveries_out d on d.packing_list_id = c.packing_list_id where c.order_id = o.id), 0)::int as shipped
-            from orders o
-            join styles s on s.id = o.style_id
-            where o.status in ('in_production', 'packed', 'delivered')
-            order by o.status = 'delivered', o.delivery_date, o.number
+            select t.*, t.ordered - t.shipped as to_dispatch, (t.ordered > 0 and t.cut = t.ordered and t.packed = t.ordered and t.shipped = t.ordered) as reconciled
+            from (
+                select o.id, o.number, o.status, s.code as style_code, o.delivery_date,
+                       coalesce((select sum(quantity) from order_lines where order_id = o.id), 0)::int as ordered,
+                       coalesce((select sum(quantity) from bundles where order_id = o.id), 0)::int as cut,
+                       coalesce((select sum(pieces) from cartons where order_id = o.id), 0)::int as packed,
+                       coalesce((select sum(c.pieces) from cartons c join deliveries_out d on d.packing_list_id = c.packing_list_id where c.order_id = o.id), 0)::int as shipped
+                from orders o
+                join styles s on s.id = o.style_id
+                where o.status in ('in_production', 'packed', 'delivered')
+            ) t
+            order by t.status = 'delivered', t.delivery_date, t.number
             SQL)]);
     }
 
