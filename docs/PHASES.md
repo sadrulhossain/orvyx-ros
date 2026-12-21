@@ -22,5 +22,6 @@ Tick a phase only when it is finished and committed. Each phase has its own bran
 | [x] | RS2 | Batch coverage and integration (parts 1 and 2: batch coverage, issue against batches; parts 3 and 4, finished goods from packing and order reconciliation, follow) | 1.5 | `feature/phase-rs2-batch-coverage` |
 | [x] | RS3 | Finished goods from packing and order reconciliation (RS2 parts 3 and 4) | 1 | `feature/phase-rs3-packing-finished-goods-reconciliation` |
 | [x] | RS4 | Security fix: bump phpseclib to a release outside the advisories so `composer audit` passes | 0.25 | `feature/phase-rs4-phpseclib-security-bump` |
+| [x] | RS5 | Reconciliation screen: ordered against cut, packed and dispatched pieces on the order packing page, API types regenerated | 0.5 | `feature/phase-rs5-reconciliation-screen` |
 
 Before RI2: collect blank factory forms (requisition slip, challan, GRN, invoice).
