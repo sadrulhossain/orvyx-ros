@@ -341,6 +341,7 @@ Route::prefix('v1')->group(function (): void {
         Route::get('packing/orders', [PackingController::class, 'orders']);
         Route::get('orders/{order}/cartons', [PackingController::class, 'show']);
         Route::get('orders/{order}/reconciliation', [PackingController::class, 'reconciliation']);
+        Route::get('orders/{order}/reconciliation/export', [PackingController::class, 'exportReconciliation']);
         Route::post('orders/{order}/cartons', [PackingController::class, 'store']);
         Route::delete('cartons/{carton}', [PackingController::class, 'destroy']);
         Route::post('orders/{order}/packed', [PackingController::class, 'close']);

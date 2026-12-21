@@ -147,3 +147,16 @@ it('reconciles ordered against cut, packed and dispatched pieces', function () {
     actingAsRole('nobody');
     $this->getJson("/api/v1/orders/{$this->order}/reconciliation")->assertForbidden();
 });
+
+it('exports the reconciliation as CSV', function () {
+    packCartons($this, 1)->assertCreated();
+
+    $csv = $this->get("/api/v1/orders/{$this->order}/reconciliation/export")->assertOk()->assertHeader('content-type', 'text/csv; charset=UTF-8')->streamedContent();
+    $rows = array_map('str_getcsv', array_filter(explode("\n", str_replace("\xEF\xBB\xBF", '', $csv))));
+
+    expect($rows[0])->toBe(['colour', 'size', 'ordered', 'cut', 'packed', 'dispatched', 'short_cut', 'short_packed', 'short_dispatched'])
+        ->and(array_sum(array_column(array_slice($rows, 1), 4)))->toBe(10);
+
+    actingAsRole('nobody');
+    $this->getJson("/api/v1/orders/{$this->order}/reconciliation/export")->assertForbidden();
+});
