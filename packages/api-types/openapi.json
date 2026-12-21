@@ -23754,6 +23754,60 @@
                 }
             }
         },
+        "/v1/orders/{order}/reconciliation/export": {
+            "get": {
+                "operationId": "packing.exportReconciliation",
+                "description": "One row per colour and size, with the pieces ordered, cut, packed and dispatched and what is still short.",
+                "summary": "Download an order's reconciliation as CSV",
+                "tags": [
+                    "Packing"
+                ],
+                "parameters": [
+                    {
+                        "name": "order",
+                        "in": "path",
+                        "required": true,
+                        "description": "The order ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "text/csv; charset=UTF-8": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "Transfer-Encoding": {
+                                "required": true,
+                                "schema": {
+                                    "type": "string",
+                                    "enum": [
+                                        "chunked"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/v1/cartons/{carton}": {
             "delete": {
                 "operationId": "packing.destroy",

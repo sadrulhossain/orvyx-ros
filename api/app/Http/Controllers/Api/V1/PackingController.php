@@ -9,6 +9,7 @@ use App\Models\CartonLine;
 use App\Models\Line;
 use App\Models\Order;
 use App\Models\PackingList;
+use App\Support\Csv;
 use App\Support\LineScope;
 use App\Support\OrderReconciliation;
 use App\Support\Packing;
@@ -18,6 +19,7 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class PackingController extends Controller
 {
@@ -50,6 +52,20 @@ class PackingController extends Controller
         Gate::authorize('cartons.view');
 
         return response()->json(['data' => OrderReconciliation::forOrder($order)]);
+    }
+
+    /**
+     * Download an order's reconciliation as CSV
+     *
+     * One row per colour and size, with the pieces ordered, cut, packed and dispatched and what is still short.
+     */
+    public function exportReconciliation(Order $order): StreamedResponse
+    {
+        Gate::authorize('cartons.view');
+
+        $rows = array_map(fn (array $r) => [$r['colour'], $r['size'], $r['ordered'], $r['cut'], $r['packed'], $r['dispatched'], $r['short_cut'], $r['short_packed'], $r['short_dispatched']], OrderReconciliation::forOrder($order)['lines']);
+
+        return Csv::download("reconciliation-{$order->number}.csv", ['colour', 'size', 'ordered', 'cut', 'packed', 'dispatched', 'short_cut', 'short_packed', 'short_dispatched'], $rows);
     }
 
     /** An order's packing: its rule, packed against ordered, cartons, packing lists, deliveries and returns */

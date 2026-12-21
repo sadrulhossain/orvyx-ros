@@ -1,3 +1,5 @@
+import { toast } from '../../components/Toast'
+import { downloadCsv } from '../lib/csv'
 import { useData } from './fields'
 import { Section, td, th } from './shared'
 
@@ -40,6 +42,9 @@ export function Reconciliation({ orderId }: { orderId: number }) {
 
   return (
     <Section title="Reconciliation">
+      <button type="button" className="btn btn-secondary" onClick={() => void downloadCsv(`/v1/orders/${orderId}/reconciliation`, 'reconciliation.csv').catch(() => toast.error('Could not export'))}>
+        Export CSV
+      </button>
       <div className="overflow-x-auto">
         <table>
           <thead>
