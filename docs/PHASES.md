@@ -24,5 +24,6 @@ Tick a phase only when it is finished and committed. Each phase has its own bran
 | [x] | RS4 | Security fix: bump phpseclib to a release outside the advisories so `composer audit` passes | 0.25 | `feature/phase-rs4-phpseclib-security-bump` |
 | [x] | RS5 | Reconciliation screen: ordered against cut, packed and dispatched pieces on the order packing page, API types regenerated | 0.5 | `feature/phase-rs5-reconciliation-screen` |
 | [x] | RS6 | Reconciliation export: CSV download of the order reconciliation, from the packing page | 0.25 | `feature/phase-rs6-reconciliation-export` |
+| [x] | RS7 | Reconciliation in the order list: pieces cut, still to dispatch and a reconciled flag on the packing orders list | 0.25 | `feature/phase-rs7-reconciliation-in-lists` |
 
 Before RI2: collect blank factory forms (requisition slip, challan, GRN, invoice).

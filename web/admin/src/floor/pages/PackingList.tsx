@@ -9,8 +9,11 @@ interface Row {
   style_code: string
   delivery_date: string
   ordered: number
+  cut: number
   packed: number
   shipped: number
+  to_dispatch: number
+  reconciled: boolean
 }
 
 const STATUS: Record<string, string> = { in_production: 'In production', packed: 'Packed', delivered: 'Delivered' }
@@ -34,7 +37,7 @@ export function PackingListPage() {
             <table className="w-full">
               <thead>
                 <tr>
-                  {['Order', 'Style', 'Due', 'Ordered', 'Packed', 'Shipped', 'Status'].map((h) => (
+                  {['Order', 'Style', 'Due', 'Ordered', 'Cut', 'Packed', 'Shipped', 'To dispatch', 'Reconciled', 'Status'].map((h) => (
                     <th key={h} className={th}>
                       {h}
                     </th>
@@ -52,8 +55,11 @@ export function PackingListPage() {
                     <td className={td}>{o.style_code}</td>
                     <td className={td}>{o.delivery_date}</td>
                     <td className={td}>{o.ordered}</td>
+                    <td className={td}>{o.cut}</td>
                     <td className={td}>{o.packed}</td>
                     <td className={td}>{o.shipped}</td>
+                    <td className={td}>{o.to_dispatch}</td>
+                    <td className={td}>{o.reconciled ? 'Yes' : 'No'}</td>
                     <td className={td}>{STATUS[o.status] ?? o.status}</td>
                   </tr>
                 ))}
