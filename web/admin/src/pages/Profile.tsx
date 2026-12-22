@@ -40,6 +40,7 @@ export function ProfilePage() {
     mutationFn: () => update({ ...pw }),
     onSuccess: () => {
       setPw(emptyPassword)
+      setPwErrors({})
       toast.success('Password changed. Other sessions were signed out.')
     },
     onError: (error) => {

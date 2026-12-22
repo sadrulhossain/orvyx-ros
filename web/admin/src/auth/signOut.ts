@@ -5,6 +5,7 @@ import { useAuth } from './store'
 
 /** Revokes the token, drops it from memory, and ends the API's browser session (which returns to /signed-out). */
 export async function signOut() {
+  useAuth.getState().beginSignOut()
   try {
     await api.request('POST', '/v1/logout')
   } catch {

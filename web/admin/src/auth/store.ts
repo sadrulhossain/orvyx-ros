@@ -21,6 +21,9 @@ interface AuthState {
   /** Epoch ms. */
   expiresAt: number | null
   user: Me | null
+  /** True from the moment sign-out starts, so the guard does not start a new sign-in while the browser leaves. */
+  signingOut: boolean
+  beginSignOut: () => void
   setSession: (tokens: TokenResponse) => void
   setUser: (user: Me) => void
   clear: () => void
@@ -33,6 +36,9 @@ export const useAuth = create<AuthState>((set, get) => ({
   refreshToken: null,
   expiresAt: null,
   user: null,
+  signingOut: false,
+
+  beginSignOut: () => set({ signingOut: true }),
 
   setSession: (tokens) =>
     set({

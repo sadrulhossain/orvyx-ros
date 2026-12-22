@@ -11,12 +11,13 @@ import { useAuth } from './store'
  */
 export function RequireAuth({ children }: { children: ReactNode }) {
   const status = useAuth((s) => s.status)
+  const signingOut = useAuth((s) => s.signingOut)
   const user = useAuth((s) => s.user)
   const location = useLocation()
 
   useEffect(() => {
-    if (status === 'anonymous') void startLogin(location.pathname + location.search)
-  }, [status, location.pathname, location.search])
+    if (status === 'anonymous' && !signingOut) void startLogin(location.pathname + location.search)
+  }, [status, signingOut, location.pathname, location.search])
 
   if (status === 'authenticated' && user) return <>{children}</>
 
