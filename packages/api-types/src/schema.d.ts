@@ -981,7 +981,7 @@ export interface paths {
         };
         /**
          * A report for a period
-         * @description `report` is `production`, `quality`, `fabric`, `stations` or `rework`. Without dates: the last 30 days.
+         * @description `report` is `production`, `quality`, `fabric`, `stations` or `rework`; each has its own permission (`floor_reports.<report>`). Without dates: the last 30 days.
          */
         get: operations["floorReport.show"];
         put?: never;
@@ -3903,7 +3903,7 @@ export interface paths {
         };
         /**
          * Stock movement, stock age or valuation
-         * @description `movement` takes `from` and `to` (the current month by default). `valuation` is in stored money units and needs `stock.value`.
+         * @description `movement` takes `from` and `to` (the current month by default). `valuation` is in stored money units; each report has its own permission (`reports.stock_movement`, `reports.stock_age`, `reports.valuation`).
          */
         get: operations["report.show"];
         put?: never;
@@ -9628,6 +9628,7 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
         };
     };
     "floorReport.export": {
@@ -9652,6 +9653,7 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
         };
     };
     "floorStation.index": {
@@ -17810,6 +17812,7 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
         };
     };
     "report.export": {
@@ -17834,6 +17837,7 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
         };
     };
     "requisitions.index": {

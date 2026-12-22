@@ -18,7 +18,7 @@ beforeEach(function () {
     $this->user = actingAsRole('station_t', [
         ...productionPermissions(),
         'floor_tracking.view', 'floor_tracking.create', 'floor_tracking.all_lines',
-        'floor_reports.view', 'operators.view', 'operators.create', 'operators.update', 'operators.delete',
+        'floor_reports.production', 'floor_reports.quality', 'floor_reports.fabric', 'floor_reports.stations', 'floor_reports.rework', 'operators.view', 'operators.create', 'operators.update', 'operators.delete',
     ]);
     $this->order = plannedOrder($this);
     $this->line = makeLine('L1', 'sewing', 10);
@@ -29,7 +29,7 @@ beforeEach(function () {
 it('protects reports and operators', function () {
     actingAsRole('nobody');
 
-    foreach (['reports/production', 'reports/production/export', 'operators'] as $path) {
+    foreach (['floor-reports/production', 'floor-reports/production/export', 'operators'] as $path) {
         $this->getJson("/api/v1/{$path}")->assertForbidden();
     }
 

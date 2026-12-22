@@ -321,7 +321,7 @@ function stationPermissions(): array
 {
     return [
         ...productionPermissions(), 'stations.view', 'stations.record', 'stations.assign', 'floor_tracking.view', 'floor_tracking.all_lines',
-        'cartons.view', 'cartons.create', 'floor_reports.view',
+        'cartons.view', 'cartons.create', 'floor_reports.production', 'floor_reports.quality', 'floor_reports.fabric', 'floor_reports.stations', 'floor_reports.rework',
     ];
 }
 
