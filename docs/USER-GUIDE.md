@@ -1,6 +1,6 @@
 # User guide
 
-How the store and purchasing office use the application. Screens appear in the menu according to a user's role.
+How the store and purchasing office use the application. Every operation step by step: USER-MANUAL.md. Screens appear in the menu according to a user's role.
 
 ## Setting up
 1. Settings: factory name, address and logo (printed on delivery notes and statements).
