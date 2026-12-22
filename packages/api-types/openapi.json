@@ -26202,6 +26202,42 @@
                 }
             }
         },
+        "/v1/permissions/catalogue": {
+            "get": {
+                "operationId": "v1.permissionCatalogue",
+                "description": "Read-only: every permission per module with its label and the roles that hold it. The superadmin role\nis left out because it holds everything. Roles are edited at `roles`; the route is gated by `permissions.view`.",
+                "summary": "Permission catalogue",
+                "tags": [
+                    "PermissionCatalogue"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "groups": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "groups"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/v1/users/{user}/pin": {
             "delete": {
                 "operationId": "pin.destroy",

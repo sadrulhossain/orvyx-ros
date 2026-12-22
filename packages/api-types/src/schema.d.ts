@@ -3583,6 +3583,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/permissions/catalogue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Permission catalogue
+         * @description Read-only: every permission per module with its label and the roles that hold it. The superadmin role
+         *     is left out because it holds everything. Roles are edited at `roles`; the route is gated by `permissions.view`.
+         */
+        get: operations["v1.permissionCatalogue"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/users/{user}/pin": {
         parameters: {
             query?: never;
@@ -16971,6 +16992,29 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: unknown[];
+                        groups: string;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "v1.permissionCatalogue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
                         groups: string;
                     };
                 };

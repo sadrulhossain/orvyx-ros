@@ -11,6 +11,7 @@ class AccessModuleSeeder extends ModuleSeeder
             ['title' => 'Access', 'sort' => 80, 'children' => [
                 ['title' => 'Users', 'permission' => 'users.view', 'path' => '/users', 'icon' => 'users', 'sort' => 10],
                 ['title' => 'Roles', 'permission' => 'roles.view', 'path' => '/roles', 'icon' => 'shield', 'sort' => 20],
+                ['title' => 'Permissions', 'permission' => 'permissions.view', 'path' => '/permissions', 'icon' => 'clipboard', 'sort' => 25],
                 ['title' => 'Menus', 'permission' => 'menus.view', 'path' => '/menus', 'icon' => 'list', 'sort' => 30],
             ]],
         ];

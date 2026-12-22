@@ -33,5 +33,6 @@ Tick a phase only when it is finished and committed. Each phase has its own bran
 | [x] | RS13 | Users and profile: phone, employee code, designation, department, address and photo; admin edits every field, users edit their own | 0.5 | `feature/phase-rs13-users-profile-photo` |
 | [x] | RS14 | Create and edit forms are pages (`<list>/new`, `<list>/:id/edit`) instead of modals; quotation edit included. Action dialogs (confirm, dispatch, receive) stay | 0.5 | `feature/phase-rs14-forms-as-pages` |
 | [x] | RS15 | One menu entry and one permission per report (3 stock, 5 production); old reports.view and floor_reports.view are split without changing anyone's access | 0.5 | `feature/phase-rs15-report-menus` |
+| [x] | RS16 | Separate read-only Permissions menu (Access): every permission, what it allows and which roles hold it; new permission permissions.view | 0.5 | `feature/phase-rs16-permissions-menu` |
 
 Before RI2: collect blank factory forms (requisition slip, challan, GRN, invoice).
