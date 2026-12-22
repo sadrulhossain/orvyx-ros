@@ -37,6 +37,7 @@ export const modules: CrudConfig[] = [
     filters: [{ name: 'status', label: 'Status', options: [{ value: 'active', label: 'Active' }, { value: 'suspended', label: 'Suspended' }] }],
     csv: { export: true, import: ['name', 'email', 'password'] },
     attachments: 'user',
+    image: true,
     labels: (r) => ({ code: `USER:${r.id}`, title: String(r.name), lines: [String(r.email)] }),
     rowLabel: (r) => String(r.email),
     // The API refuses to edit or delete a superadmin; the buttons are simply not offered.
@@ -81,6 +82,8 @@ export const modules: CrudConfig[] = [
     columns: [
       { key: 'name', header: 'Name', sortable: true },
       { key: 'email', header: 'Email', sortable: true },
+      { key: 'designation', header: 'Designation', render: (r) => String(r.designation ?? '-') },
+      { key: 'department', header: 'Department', render: (r) => String(r.department ?? '-') },
       { key: 'status', header: 'Status', render: (r) => (r.is_superadmin ? 'superadmin' : String(r.status)) },
       { key: 'roles', header: 'Roles', render: (r) => (Array.isArray(r.roles) ? r.roles.join(', ') : '') },
       { key: 'pin', header: 'Store', render: (r) => (r.is_station ? 'Shared computer' : r.has_pin ? 'Has PIN' : '-') },
@@ -88,6 +91,11 @@ export const modules: CrudConfig[] = [
     fields: [
       { name: 'name', label: 'Name', required: true },
       { name: 'email', label: 'Email', required: true },
+      { name: 'phone', label: 'Phone' },
+      { name: 'employee_code', label: 'Employee code' },
+      { name: 'designation', label: 'Designation' },
+      { name: 'department', label: 'Department' },
+      { name: 'address', label: 'Address', type: 'textarea' },
       { name: 'password', label: 'Password', type: 'password', hint: 'At least 12 characters. When editing, leave blank to keep the current one.' },
       { name: 'roles', label: 'Roles', type: 'checkgroup', optionsFrom: { endpoint: '/v1/roles', map: (role: { name: string }) => ({ value: role.name, label: role.name }) } },
       { name: 'is_station', label: 'Shared store computer', type: 'checkbox', hint: 'It can only make store entries, each with a staff PIN. Give it the storekeeper role.' },

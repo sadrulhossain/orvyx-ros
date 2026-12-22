@@ -18442,6 +18442,39 @@
                                                 "is_station": {
                                                     "type": "boolean"
                                                 },
+                                                "phone": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "employee_code": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "designation": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "department": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "address": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "image": {
+                                                    "type": "string"
+                                                },
                                                 "roles": {
                                                     "type": "array",
                                                     "items": {
@@ -18475,6 +18508,12 @@
                                                 "email",
                                                 "is_superadmin",
                                                 "is_station",
+                                                "phone",
+                                                "employee_code",
+                                                "designation",
+                                                "department",
+                                                "address",
+                                                "image",
                                                 "roles",
                                                 "permissions"
                                             ]
@@ -18534,6 +18573,39 @@
                                                 "is_station": {
                                                     "type": "boolean"
                                                 },
+                                                "phone": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "employee_code": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "designation": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "department": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "address": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "image": {
+                                                    "type": "string"
+                                                },
                                                 "roles": {
                                                     "type": "array",
                                                     "items": {
@@ -18567,6 +18639,12 @@
                                                 "email",
                                                 "is_superadmin",
                                                 "is_station",
+                                                "phone",
+                                                "employee_code",
+                                                "designation",
+                                                "department",
+                                                "address",
+                                                "image",
                                                 "roles",
                                                 "permissions"
                                             ]
@@ -22842,7 +22920,7 @@
         "/v1/packing/orders": {
             "get": {
                 "operationId": "packing.orders",
-                "summary": "Orders being packed or shipped, the earliest delivery first",
+                "summary": "Orders being packed or shipped, the earliest delivery first, with pieces cut, packed and shipped and whether they all match the order",
                 "tags": [
                     "Packing"
                 ],
@@ -35111,6 +35189,198 @@
                 }
             }
         },
+        "/v1/me/image": {
+            "post": {
+                "operationId": "v1.userImage.store_6",
+                "description": "Multipart field `image` (jpeg, png or webp). Replaces the current photo. `me/image` is the signed-in user's own.",
+                "summary": "Upload a user's photo",
+                "tags": [
+                    "UserImage"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StoreUserImageRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`UserResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/UserResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "v1.userImage.destroy_7",
+                "summary": "Remove a user's photo",
+                "tags": [
+                    "UserImage"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`UserResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/UserResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/users/{user}/image": {
+            "post": {
+                "operationId": "v1.userImage.store_22",
+                "description": "Multipart field `image` (jpeg, png or webp). Replaces the current photo. `me/image` is the signed-in user's own.",
+                "summary": "Upload a user's photo",
+                "tags": [
+                    "UserImage"
+                ],
+                "parameters": [
+                    {
+                        "name": "user",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "default": null
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StoreUserImageRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`UserResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/UserResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "v1.userImage.destroy_23",
+                "summary": "Remove a user's photo",
+                "tags": [
+                    "UserImage"
+                ],
+                "parameters": [
+                    {
+                        "name": "user",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "default": null
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`UserResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/UserResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/v1/users/{user}/sessions": {
             "get": {
                 "operationId": "userSession.index",
@@ -39696,6 +39966,22 @@
                 ],
                 "title": "StoreUnitRequest"
             },
+            "StoreUserImageRequest": {
+                "type": "object",
+                "description": "Photo of a user: `users/{user}/image` needs the right to edit that user; `me/image` is always the signed-in user's own.",
+                "properties": {
+                    "image": {
+                        "type": "string",
+                        "format": "binary",
+                        "contentMediaType": "application/octet-stream",
+                        "description": "Maximum file size: 5120 kilobytes."
+                    }
+                },
+                "required": [
+                    "image"
+                ],
+                "title": "StoreUserImageRequest"
+            },
             "StoreUserRequest": {
                 "type": "object",
                 "properties": {
@@ -39715,6 +40001,41 @@
                     },
                     "is_station": {
                         "type": "boolean"
+                    },
+                    "phone": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 40
+                    },
+                    "employee_code": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 40
+                    },
+                    "designation": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 120
+                    },
+                    "department": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 120
+                    },
+                    "address": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 1000
                     },
                     "pin": {
                         "type": [
@@ -40664,6 +40985,46 @@
                         "type": "string",
                         "maxLength": 120
                     },
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "maxLength": 255
+                    },
+                    "phone": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 40
+                    },
+                    "employee_code": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 40
+                    },
+                    "designation": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 120
+                    },
+                    "department": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 120
+                    },
+                    "address": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 1000
+                    },
                     "current_password": {
                         "type": "string"
                     },
@@ -41384,6 +41745,41 @@
                     "is_station": {
                         "type": "boolean"
                     },
+                    "phone": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 40
+                    },
+                    "employee_code": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 40
+                    },
+                    "designation": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 120
+                    },
+                    "department": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 120
+                    },
+                    "address": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 1000
+                    },
                     "pin": {
                         "type": [
                             "string",
@@ -41461,6 +41857,42 @@
                     },
                     "is_station": {
                         "type": "boolean"
+                    },
+                    "phone": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "employee_code": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "designation": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "department": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "address": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "image": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     }
                 },
                 "required": [
@@ -41471,7 +41903,13 @@
                     "created_at",
                     "updated_at",
                     "suspended_at",
-                    "is_station"
+                    "is_station",
+                    "phone",
+                    "employee_code",
+                    "designation",
+                    "department",
+                    "address",
+                    "image"
                 ],
                 "title": "User"
             },
@@ -41497,6 +41935,39 @@
                     },
                     "is_station": {
                         "type": "boolean"
+                    },
+                    "phone": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "employee_code": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "designation": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "department": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "address": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "image": {
+                        "type": "string"
                     },
                     "has_pin": {
                         "type": "boolean"
@@ -41530,6 +42001,12 @@
                     "roles",
                     "is_superadmin",
                     "is_station",
+                    "phone",
+                    "employee_code",
+                    "designation",
+                    "department",
+                    "address",
+                    "image",
                     "has_pin",
                     "status",
                     "suspended_at",

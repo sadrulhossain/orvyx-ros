@@ -7,25 +7,32 @@ import { FormField } from '../components/FormField'
 import { toast } from '../components/Toast'
 import { fieldErrors } from '../lib/crud'
 import { checkPasswordChange, type PasswordForm } from '../lib/profile'
+import { ImagePanel } from '../components/ImagePanel'
+import { loadUser } from '../auth/oauth'
 import { PinForm } from '../station/PinForm'
 import type { Me } from '../types'
 
 const emptyPassword: PasswordForm = { current_password: '', password: '', password_confirmation: '' }
 const save = 'btn btn-primary'
 
-/** Own account: display name and password. Email is managed by an administrator. */
+/** Own account: every personal detail, the photo and the password. Changing the email asks for the current password. */
 export function ProfilePage() {
   const user = useAuth((s) => s.user)
   const setUser = useAuth((s) => s.setUser)
 
   const update = (body: Record<string, unknown>) => api.request('PATCH', '/v1/me', { body }) as Promise<{ data: Me }>
 
-  const [name, setName] = useState(user?.name ?? '')
+  const detailKeys = ['name', 'email', 'phone', 'employee_code', 'designation', 'department', 'address'] as const
+  const fromUser = () => Object.fromEntries(detailKeys.map((k) => [k, String((user as unknown as Record<string, unknown> | null)?.[k] ?? '')])) as Record<(typeof detailKeys)[number], string>
+  const [details, setDetails] = useState(fromUser)
+  const [confirmPassword, setConfirmPassword] = useState('')
   const [nameErrors, setNameErrors] = useState<Record<string, string>>({})
+  const emailChanged = details.email !== (user?.email ?? '')
   const rename = useMutation({
-    mutationFn: () => update({ name }),
+    mutationFn: () => update({ ...details, ...(emailChanged ? { current_password: confirmPassword } : {}) }),
     onSuccess: ({ data }) => {
       setUser(data)
+      setConfirmPassword('')
       toast.success('Profile saved')
     },
     onError: (error) => {
@@ -54,6 +61,8 @@ export function ProfilePage() {
     <section className="max-w-xl space-y-8">
       <h1 className="text-2xl font-semibold">Profile</h1>
 
+      <ImagePanel endpoint="/v1/me/image" label="Photo" previewClass="size-24 rounded-full object-cover" hint="JPEG, PNG or WebP." image={(user as { image?: { url: string } | null } | null)?.image} onChange={() => void loadUser()} />
+
       <form
         className="space-y-3"
         noValidate
@@ -64,8 +73,16 @@ export function ProfilePage() {
         }}
       >
         <h2 className="text-lg font-semibold">Details</h2>
-        <FormField label="Name" name="name" required value={name} error={nameErrors.name} onChange={(v) => setName(String(v))} />
-        <p className="text-sm text-ink-muted">Email: {user?.email}</p>
+        <FormField label="Name" name="name" required value={details.name} error={nameErrors.name} onChange={(v) => setDetails((d) => ({ ...d, name: String(v) }))} />
+        <FormField label="Email" name="email" required value={details.email} error={nameErrors.email} onChange={(v) => setDetails((d) => ({ ...d, email: String(v) }))} />
+        {emailChanged && (
+          <FormField label="Current password" name="current_password" type="password" hint="Needed to change your email." value={confirmPassword} error={nameErrors.current_password} onChange={(v) => setConfirmPassword(String(v))} />
+        )}
+        <FormField label="Phone" name="phone" value={details.phone} error={nameErrors.phone} onChange={(v) => setDetails((d) => ({ ...d, phone: String(v) }))} />
+        <FormField label="Employee code" name="employee_code" value={details.employee_code} error={nameErrors.employee_code} onChange={(v) => setDetails((d) => ({ ...d, employee_code: String(v) }))} />
+        <FormField label="Designation" name="designation" value={details.designation} error={nameErrors.designation} onChange={(v) => setDetails((d) => ({ ...d, designation: String(v) }))} />
+        <FormField label="Department" name="department" value={details.department} error={nameErrors.department} onChange={(v) => setDetails((d) => ({ ...d, department: String(v) }))} />
+        <FormField label="Address" name="address" type="textarea" value={details.address} error={nameErrors.address} onChange={(v) => setDetails((d) => ({ ...d, address: String(v) }))} />
         <button type="submit" disabled={rename.isPending} className={save}>
           Save
         </button>

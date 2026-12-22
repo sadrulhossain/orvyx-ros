@@ -3,6 +3,7 @@
 namespace App\Http\Resources\Api\V1;
 
 use App\Models\User;
+use App\Services\MediaService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -20,6 +21,12 @@ class UserResource extends JsonResource
             'roles' => $this->roles->pluck('name')->reject(fn ($n) => $n === config('access.superadmin_role'))->values(),
             'is_superadmin' => $this->isSuperadmin(),
             'is_station' => (bool) $this->is_station,
+            'phone' => $this->phone,
+            'employee_code' => $this->employee_code,
+            'designation' => $this->designation,
+            'department' => $this->department,
+            'address' => $this->address,
+            'image' => app(MediaService::class)->describe($this->image),
             'has_pin' => $this->stationPin()->exists(),
             'status' => $this->isSuspended() ? 'suspended' : 'active',
             'suspended_at' => $this->suspended_at,

@@ -131,12 +131,12 @@ These screens need the production licence.
 - Alerts (low stock, overdue invoices) appear under the bell for users who hold the alert permission.
 
 ## 14. Administration
-- **Users and roles**: one account per person. A role is a set of permissions; a user can give others only permissions they hold. The superadmin cannot be deleted or edited.
+- **Users and roles**: one account per person, with name, email, phone, employee code, designation, department, address and a photo (JPEG, PNG or WebP). Anyone allowed to edit users can change all of these for any user except the superadmin. A role is a set of permissions; a user can give others only permissions they hold. The superadmin cannot be deleted or edited.
 - **Menus**: rename, reorder or hide menu entries; they cannot be created or deleted.
 - **Settings**: factory name, address, logo and other options. Secrets are write-only.
 - **Backups** `[backups.manage]`: make, list and verify backups. Restoring is in RESTORE.md.
 - **Shared store computers**: see USER-GUIDE.md.
-- **Profile**: set your own PIN and password.
+- **Profile**: change all your own details and photo, your password (needs the current one) and your store PIN. Changing your email also needs the current password.
 
 ## 15. Common questions
 - *I entered something wrong.* Draft documents can be edited or deleted. Approved ones are reversed or adjusted, never edited.
