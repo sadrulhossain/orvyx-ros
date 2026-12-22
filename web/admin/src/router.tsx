@@ -39,6 +39,7 @@ import { AuditLogPage } from './pages/AuditLog'
 import { Callback, SignedOut } from './pages/auth'
 import { Home } from './pages/Home'
 import { NotFound } from './pages/errors'
+import { PermissionsPage } from './pages/Permissions'
 import { ProfilePage } from './pages/Profile'
 import { StockAgePage, StockMovementPage, ValuationPage } from './pages/Reports'
 import { CheckInPage } from './purchasing/CheckInPage'
@@ -76,6 +77,7 @@ const records: [path: string, permission: string, Page: ComponentType][] = [
   ['stock-counts/:id', 'stock_counts.view', StockCountPage],
   ['availability', 'stock.view', AvailabilityPage],
   ['backups', 'backups.manage', BackupsPage],
+  ['permissions', 'permissions.view', PermissionsPage],
   ['payments/new', 'payments.create', NewPaymentPage],
   ['payments/:id', 'payments.view', PaymentPage],
   ['ageing', 'payments.reports', AgeingPage],

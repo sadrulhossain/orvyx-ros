@@ -60,6 +60,7 @@ use App\Http\Controllers\Api\V1\PackingController;
 use App\Http\Controllers\Api\V1\PartyAccountController;
 use App\Http\Controllers\Api\V1\PaymentController;
 use App\Http\Controllers\Api\V1\PaymentMethodController;
+use App\Http\Controllers\Api\V1\PermissionCatalogueController;
 use App\Http\Controllers\Api\V1\PermissionController;
 use App\Http\Controllers\Api\V1\PinController;
 use App\Http\Controllers\Api\V1\ProcessTemplateController;
@@ -137,6 +138,7 @@ Route::prefix('v1')->group(function (): void {
         Route::apiResource('users', UserController::class);
         Route::apiResource('roles', RoleController::class);
         Route::get('permissions', PermissionController::class)->middleware('can:roles.view');
+        Route::get('permissions/catalogue', PermissionCatalogueController::class)->middleware('can:permissions.view');
         Route::put('menus/reorder', [MenuController::class, 'reorder']);
         Route::get('menus', [MenuController::class, 'index']);
         Route::patch('menus/{menu}', [MenuController::class, 'update']);
