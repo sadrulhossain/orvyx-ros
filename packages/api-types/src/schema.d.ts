@@ -3206,7 +3206,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Orders being packed or shipped, the earliest delivery first */
+        /** Orders being packed or shipped, the earliest delivery first, with pieces cut, packed and shipped and whether they all match the order */
         get: operations["packing.orders"];
         put?: never;
         post?: never;
@@ -5012,6 +5012,48 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/me/image": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Upload a user's photo
+         * @description Multipart field `image` (jpeg, png or webp). Replaces the current photo. `me/image` is the signed-in user's own.
+         */
+        post: operations["v1.userImage.store_6"];
+        /** Remove a user's photo */
+        delete: operations["v1.userImage.destroy_7"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/users/{user}/image": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Upload a user's photo
+         * @description Multipart field `image` (jpeg, png or webp). Replaces the current photo. `me/image` is the signed-in user's own.
+         */
+        post: operations["v1.userImage.store_22"];
+        /** Remove a user's photo */
+        delete: operations["v1.userImage.destroy_23"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/users/{user}/sessions": {
         parameters: {
             query?: never;
@@ -6094,6 +6136,17 @@ export interface components {
             name: string;
             active?: boolean;
         };
+        /**
+         * StoreUserImageRequest
+         * @description Photo of a user: `users/{user}/image` needs the right to edit that user; `me/image` is always the signed-in user's own.
+         */
+        StoreUserImageRequest: {
+            /**
+             * Format: binary
+             * @description Maximum file size: 5120 kilobytes.
+             */
+            image: string;
+        };
         /** StoreUserRequest */
         StoreUserRequest: {
             name: string;
@@ -6101,6 +6154,11 @@ export interface components {
             email: string;
             password: string;
             is_station?: boolean;
+            phone?: string | null;
+            employee_code?: string | null;
+            designation?: string | null;
+            department?: string | null;
+            address?: string | null;
             pin?: string | null;
             roles?: ""[];
         };
@@ -6319,6 +6377,13 @@ export interface components {
         /** UpdateProfileRequest */
         UpdateProfileRequest: {
             name?: string;
+            /** Format: email */
+            email?: string;
+            phone?: string | null;
+            employee_code?: string | null;
+            designation?: string | null;
+            department?: string | null;
+            address?: string | null;
             current_password?: string;
             pin?: string;
             password?: string;
@@ -6476,6 +6541,11 @@ export interface components {
             email?: string;
             password?: string | null;
             is_station?: boolean;
+            phone?: string | null;
+            employee_code?: string | null;
+            designation?: string | null;
+            department?: string | null;
+            address?: string | null;
             pin?: string | null;
             roles?: ""[];
         };
@@ -6498,6 +6568,12 @@ export interface components {
             /** Format: date-time */
             suspended_at: string | null;
             is_station: boolean;
+            phone: string | null;
+            employee_code: string | null;
+            designation: string | null;
+            department: string | null;
+            address: string | null;
+            image: string | null;
         };
         /** UserResource */
         UserResource: {
@@ -6508,6 +6584,12 @@ export interface components {
             roles: unknown[];
             is_superadmin: boolean;
             is_station: boolean;
+            phone: string | null;
+            employee_code: string | null;
+            designation: string | null;
+            department: string | null;
+            address: string | null;
+            image: string;
             has_pin: boolean;
             /** @enum {string} */
             status: "suspended" | "active";
@@ -13827,6 +13909,12 @@ export interface operations {
                             email: string;
                             is_superadmin: boolean;
                             is_station: boolean;
+                            phone: string | null;
+                            employee_code: string | null;
+                            designation: string | null;
+                            department: string | null;
+                            address: string | null;
+                            image: string;
                             roles: {
                                 relations: [
                                     "roles"
@@ -13865,6 +13953,12 @@ export interface operations {
                             email: string;
                             is_superadmin: boolean;
                             is_station: boolean;
+                            phone: string | null;
+                            employee_code: string | null;
+                            designation: string | null;
+                            department: string | null;
+                            address: string | null;
+                            image: string;
                             roles: {
                                 relations: [
                                     "roles"
@@ -20860,6 +20954,116 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             422: components["responses"]["ValidationException"];
+        };
+    };
+    "v1.userImage.store_6": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["StoreUserImageRequest"];
+            };
+        };
+        responses: {
+            /** @description `UserResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["UserResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "v1.userImage.destroy_7": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `UserResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["UserResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "v1.userImage.store_22": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user: string | null;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["StoreUserImageRequest"];
+            };
+        };
+        responses: {
+            /** @description `UserResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["UserResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "v1.userImage.destroy_23": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user: string | null;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `UserResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["UserResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
         };
     };
     "userSession.index": {

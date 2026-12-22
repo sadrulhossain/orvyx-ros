@@ -30,5 +30,6 @@ Tick a phase only when it is finished and committed. Each phase has its own bran
 | [x] | RS10 | Security fix: bump league/commonmark to 2.11.1 or later so `composer audit` passes | 0.1 | `feature/phase-rs10-commonmark-security-bump` |
 | [x] | RS11 | Blue theme: teal tokens replaced by a standard blue scale, new sidebar image, login background and colours | 0.25 | `feature/phase-rs11-blue-theme` |
 | [x] | RS12 | Fix sign-out loop and change password: no new sign-in while signing out, password change ends browser sessions | 0.25 | `feature/phase-rs12-logout-password-fix` |
+| [x] | RS13 | Users and profile: phone, employee code, designation, department, address and photo; admin edits every field, users edit their own | 0.5 | `feature/phase-rs13-users-profile-photo` |
 
 Before RI2: collect blank factory forms (requisition slip, challan, GRN, invoice).

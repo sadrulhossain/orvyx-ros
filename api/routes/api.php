@@ -90,6 +90,7 @@ use App\Http\Controllers\Api\V1\UnitController;
 use App\Http\Controllers\Api\V1\UnitConversionController;
 use App\Http\Controllers\Api\V1\UserController;
 use App\Http\Controllers\Api\V1\UserCsvController;
+use App\Http\Controllers\Api\V1\UserImageController;
 use App\Http\Controllers\Api\V1\UserSessionController;
 use App\Http\Controllers\Api\V1\UserStatusController;
 use App\Http\Middleware\EnsureStationBatch;
@@ -109,6 +110,8 @@ Route::prefix('v1')->group(function (): void {
         Route::get('me', MeController::class);
         Route::get('me/menus', MeMenusController::class);
         Route::patch('me', [ProfileController::class, 'update']);
+        Route::post('me/image', [UserImageController::class, 'store']);
+        Route::delete('me/image', [UserImageController::class, 'destroy']);
         Route::get('me/sessions', [MeSessionController::class, 'index']);
         Route::delete('me/sessions/{session}', [MeSessionController::class, 'destroy']);
         Route::get('me/notifications', [MeNotificationController::class, 'index']);
@@ -125,6 +128,8 @@ Route::prefix('v1')->group(function (): void {
 
         // Access: users, roles (+ the permission list for the matrix), menu tree
         Route::patch('users/{user}/status', UserStatusController::class);
+        Route::post('users/{user}/image', [UserImageController::class, 'store']);
+        Route::delete('users/{user}/image', [UserImageController::class, 'destroy']);
         Route::get('users/{user}/sessions', [UserSessionController::class, 'index']);
         Route::delete('users/{user}/sessions', [UserSessionController::class, 'destroy']);
         Route::get('users/export', [UserCsvController::class, 'export']);

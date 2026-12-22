@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Api\V1;
 
+use App\Support\UserProfile;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -20,6 +21,7 @@ class UpdateUserRequest extends FormRequest
             'email' => ['sometimes', 'required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($this->route('user'))],
             'password' => ['sometimes', 'nullable', 'string', 'min:12', 'max:255'],
             'is_station' => ['sometimes', 'boolean'],
+            ...UserProfile::rules($this->route('user')),
             'pin' => ['sometimes', 'nullable', 'string', 'regex:/^\d{4,6}$/'],
             ...AssignableRoles::rules($this->user()),
         ];

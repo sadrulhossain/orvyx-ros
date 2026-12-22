@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\UpdateProfileRequest;
 use App\Models\User;
 use App\Support\Station;
+use App\Support\UserProfile;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 use Laravel\Passport\AccessToken;
@@ -23,7 +24,7 @@ class ProfileController extends Controller
     {
         /** @var User $user */
         $user = $request->user();
-        $data = $request->safe()->only(['name', 'password']);
+        $data = $request->safe()->only(['name', 'email', 'password', ...UserProfile::FIELDS]);
 
         $user->update($data);
 

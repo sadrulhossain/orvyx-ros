@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests\Api\V1;
 
+use App\Support\UserProfile;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class UpdateProfileRequest extends FormRequest
 {
@@ -12,7 +14,7 @@ class UpdateProfileRequest extends FormRequest
     }
 
     /**
-     * Changing the password or the store PIN needs the current password. Email is not editable here.
+     * Changing the password, the email or the store PIN needs the current password.
      *
      * @return array<string, mixed>
      */
@@ -20,7 +22,9 @@ class UpdateProfileRequest extends FormRequest
     {
         return [
             'name' => ['sometimes', 'required', 'string', 'max:120'],
-            'current_password' => ['required_with:password,pin', 'string', 'current_password:api'],
+            'email' => ['sometimes', 'required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($this->user())],
+            ...UserProfile::rules($this->user()),
+            'current_password' => ['required_with:password,pin,email', 'string', 'current_password:api'],
             'pin' => ['sometimes', 'string', 'regex:/^\d{4,6}$/'],
             'password' => ['sometimes', 'string', 'min:12', 'max:255', 'confirmed', 'different:current_password'],
         ];

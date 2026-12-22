@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Api\V1;
 
 use App\Models\User;
+use App\Support\UserProfile;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreUserRequest extends FormRequest
@@ -20,6 +21,7 @@ class StoreUserRequest extends FormRequest
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', 'min:12', 'max:255'],
             'is_station' => ['sometimes', 'boolean'],
+            ...UserProfile::rules(),
             'pin' => ['sometimes', 'nullable', 'string', 'regex:/^\d{4,6}$/'],
             ...AssignableRoles::rules($this->user()),
         ];

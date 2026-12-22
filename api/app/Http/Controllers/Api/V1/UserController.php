@@ -13,6 +13,7 @@ use App\Support\ListQuery;
 use App\Support\Notify;
 use App\Support\Station;
 use App\Support\UserList;
+use App\Support\UserProfile;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
@@ -48,7 +49,7 @@ class UserController extends Controller
     public function store(StoreUserRequest $request): UserResource
     {
         $data = $request->validated();
-        $user = User::query()->create(collect($data)->only(['name', 'email', 'password', 'is_station'])->all());
+        $user = User::query()->create(collect($data)->only(['name', 'email', 'password', 'is_station', ...UserProfile::FIELDS])->all());
         $this->applyPin($user, $data);
         $user->syncRoles($data['roles'] ?? []);
         Audit::record('roles_changed', $user, [], ['roles' => $user->roles->pluck('name')->sort()->values()->all()]);
@@ -69,7 +70,7 @@ class UserController extends Controller
             throw ValidationException::withMessages(['is_station' => 'You cannot turn your own account into a shared computer.']);
         }
 
-        $fields = collect($data)->only(['name', 'email', 'password', 'is_station'])->all();
+        $fields = collect($data)->only(['name', 'email', 'password', 'is_station', ...UserProfile::FIELDS])->all();
 
         if (($fields['password'] ?? null) === null) {
             unset($fields['password']);

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\MediaService;
 use App\Support\Licence;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -35,6 +36,12 @@ class MeController extends Controller
                 'email' => $user->email,
                 'is_superadmin' => $user->isSuperadmin(),
                 'is_station' => (bool) $user->is_station,
+                'phone' => $user->phone,
+                'employee_code' => $user->employee_code,
+                'designation' => $user->designation,
+                'department' => $user->department,
+                'address' => $user->address,
+                'image' => app(MediaService::class)->describe($user->image),
                 'roles' => $user->getRoleNames()->sort()->values(),
                 'permissions' => $permissions,
             ],

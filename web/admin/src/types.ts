@@ -7,6 +7,12 @@ export interface Me {
   is_superadmin: boolean
   /** A shared store computer: entries need a staff PIN. */
   is_station?: boolean
+  phone?: string | null
+  employee_code?: string | null
+  designation?: string | null
+  department?: string | null
+  address?: string | null
+  image?: { url: string } | null
   roles: string[]
   permissions: string[]
 }

@@ -19,7 +19,7 @@ use Laravel\Passport\RefreshToken;
 use Laravel\Passport\Token;
 use Spatie\Permission\Traits\HasRoles;
 
-#[Fillable(['name', 'email', 'password', 'is_station'])]
+#[Fillable(['name', 'email', 'password', 'is_station', 'phone', 'employee_code', 'designation', 'department', 'address'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements Attachable, OAuthenticatable
 {
