@@ -3,6 +3,7 @@
 Step by step, one operation at a time. Screens and buttons appear according to your role: if you cannot see a screen, ask an administrator for the permission named in brackets, for example `[orders.create]`. Setup of the first installation is in USER-GUIDE.md.
 
 ## 1. Rules that apply everywhere
+- **Forms are pages.** New and Edit open on a page of their own (for example Users, New user); Save or Cancel returns to the list.
 - **Documents move forward only.** Each document has a status (draft, submitted, approved ...). You cannot edit a document once it has left draft; cancel it or reverse it and make a new one.
 - **Approvals.** A person who asks cannot approve their own request on a shared store computer. The approver sees the document, then approves or rejects it.
 - **Stock is a ledger.** Stock is never typed in as a number. It changes only through check-in, issue, return, transfer, adjustment, count, finished goods, scrap and opening stock. Wrong entries are corrected by a new, opposite entry.

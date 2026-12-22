@@ -1,16 +1,15 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, useNavigate, useParams } from 'react-router'
 import { api } from '../../api'
 import { useAuth } from '../../auth/store'
 import { Modal } from '../../components/ConfirmDialog'
-import { CrudForm, type Row } from '../../components/CrudPage'
+import type { Row } from '../../components/CrudPage'
 import { IconButton } from '../../components/IconButton'
 import { Section, td, th, useReload, useSave } from '../components/shared'
 import { BreakdownTable } from '../components/QuotationBreakdown'
 import { SheetEditor } from '../components/SheetEditor'
 import { money, type Quotation, type Totals } from '../lib/quotations'
-import { quotationConfig } from '../quotations'
 import { QuotationSuggestion } from '../components/Suggestions'
 
 const TOTALS: [keyof Totals, string][] = [
@@ -28,7 +27,7 @@ export function QuotationDetailPage() {
   const { id } = useParams()
   const can = useAuth((s) => s.can)
   const reload = useReload()
-  const [editing, setEditing] = useState(false)
+  const go = useNavigate()
   const [confirming, setConfirming] = useState(false)
   const [order, setOrder] = useState({ number: '', buyer_po: '', order_date: '', delivery_date: '' })
   const query = useQuery({
@@ -85,7 +84,7 @@ export function QuotationDetailPage() {
           <Link to={`/quotations/${q.id}/print`} className="btn btn-secondary">
             Print
           </Link>
-          {editable && <IconButton showText variant="secondary" icon="pencil" label="Edit quotation" onClick={() => setEditing(true)} />}
+          {editable && <IconButton showText variant="secondary" icon="pencil" label="Edit quotation" onClick={() => go(`/quotations/${q.id}/edit`, { state: { row: q as unknown as Row, from: `/quotations/${q.id}` } })} />}
           {editable && can('orders.create') && <IconButton showText variant="primary" icon="check" label="Confirm as order" onClick={() => setConfirming(true)} />}
         </div>
       </header>
@@ -126,19 +125,6 @@ export function QuotationDetailPage() {
         <BreakdownTable rows={q.breakdown} cell={`${td} border border-line text-left`} />
       </Section>
 
-      <Modal size="xl" open={editing} title="Edit quotation" onClose={() => setEditing(false)}>
-        {editing && (
-          <CrudForm
-            config={quotationConfig}
-            row={q as unknown as Row}
-            onDone={() => {
-              setEditing(false)
-              refresh()
-            }}
-            onCancel={() => setEditing(false)}
-          />
-        )}
-      </Modal>
       <Modal open={confirming} title="Confirm as order" onClose={() => setConfirming(false)}>
         <form
           className="space-y-3"
