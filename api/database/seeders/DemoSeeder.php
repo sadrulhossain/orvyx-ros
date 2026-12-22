@@ -61,14 +61,14 @@ class DemoSeeder extends Seeder
     {
         $day = fn (int $ago): string => now((string) config('inventory.timezone'))->subDays($ago)->toDateString();
 
-        $metre = Unit::query()->firstOrCreate(['code' => 'm'], ['name' => 'Metre']);
+        $yard = Unit::query()->firstOrCreate(['code' => 'yd'], ['name' => 'Yard']);
         $piece = Unit::query()->firstOrCreate(['code' => 'pcs'], ['name' => 'Pieces']);
         $material = function (string $code, string $name, string $division, Unit $unit, ?string $reorder = null): Material {
             $category = MaterialCategory::query()->firstOrCreate(['name' => "Demo {$division}"], ['division' => $division]);
 
             return Material::query()->create(['code' => $code, 'name' => $name, 'material_category_id' => $category->id, 'unit_id' => $unit->id, 'reorder_level' => $reorder]);
         };
-        $jersey = $material('DEMO-FAB-1', 'Cotton single jersey 160 GSM', 'fabric', $metre, '500');
+        $jersey = $material('DEMO-FAB-1', 'Cotton single jersey 160 GSM', 'fabric', $yard, '500');
         $button = $material('DEMO-TRM-1', 'Button 18L', 'trims', $piece, '2000');
         $shirt = $material('DEMO-FG-1', 'Finished polo shirt', 'finished_goods', $piece);
 
@@ -83,7 +83,7 @@ class DemoSeeder extends Seeder
         $order = Order::query()->create(['number' => 'DEMO-1001', 'buyer_id' => $buyer->id, 'style_id' => $style->id, 'order_date' => $day(40), 'delivery_date' => $day(-30)]);
         $colour = Colour::query()->firstOrCreate(['name' => 'Navy']);
         $size = Size::query()->firstOrCreate(['name' => 'M']);
-        $style->bomLines()->create(['material_id' => $jersey->id, 'consumption' => '0.32', 'wastage_percent' => '3']);
+        $style->bomLines()->create(['material_id' => $jersey->id, 'consumption' => '0.35', 'wastage_percent' => '3']);
         $style->bomLines()->create(['material_id' => $button->id, 'consumption' => '3', 'wastage_percent' => '2']);
         Orders::copyBom($order);
         Orders::syncLines($order, [['colour_id' => $colour->id, 'size_id' => $size->id, 'quantity' => 3000]]);
@@ -92,7 +92,7 @@ class DemoSeeder extends Seeder
 
         $purchase = Purchasing::createOrder(['supplier_id' => $mill->id, 'order_id' => $order->id, 'order_date' => $day(35), 'ownership' => 'own']);
         Purchasing::setLines($purchase, [
-            ['material_id' => $jersey->id, 'quantity' => '2000', 'unit_price' => 3200000],
+            ['material_id' => $jersey->id, 'quantity' => '2000', 'unit_price' => 3000000],
             ['material_id' => $button->id, 'quantity' => '10000', 'unit_price' => 15000],
         ]);
         // Sample data has no one who asked, so the order is put straight into the state waiting for approval.
@@ -102,7 +102,7 @@ class DemoSeeder extends Seeder
         [$fabricLine, $buttonLine] = $purchase->lines()->get()->all();
         $delivery = Receiving::checkIn([
             'purchase_order_id' => $purchase->id, 'received_date' => $day(28), 'challan_number' => 'CH-778',
-            'invoice_number' => 'DM-5521', 'invoice_date' => $day(28), 'invoice_amount' => 6550000000,
+            'invoice_number' => 'DM-5521', 'invoice_date' => $day(28), 'invoice_amount' => 6150000000,
             'lines' => [
                 ['purchase_order_line_id' => $fabricLine->id, 'location_id' => $rack->id, 'quantity' => '2000', 'shade_lot' => 'A1'],
                 ['purchase_order_line_id' => $buttonLine->id, 'location_id' => $bin->id, 'quantity' => '10000'],

@@ -53,11 +53,11 @@ class ProductionDemoSeeder extends Seeder
             $material = fn (string $code, string $name, int $group, int $measure) => Material::query()->create([
                 'code' => $code, 'name' => $name, 'material_category_id' => $group, 'unit_id' => $measure, 'wastage_percent' => '3',
             ])->id;
-            $fabric = $material('DEMO-POPLIN', 'Cotton poplin (demo)', $category('Demo fabric', 'fabric'), $unit('m', 'Metre'));
+            $fabric = $material('DEMO-POPLIN', 'Cotton poplin (demo)', $category('Demo fabric', 'fabric'), $unit('yd', 'Yard'));
             $button = $material('DEMO-BUTTON', 'Button (demo)', $category('Demo trims', 'trims'), $unit('pcs', 'Pieces'));
 
             $style = Style::query()->create(['code' => 'DEMO-SHIRT', 'name' => 'Demo shirt', 'buyer_id' => $buyer->id, 'garment_type' => 'woven_shirt']);
-            $style->bomLines()->create(['material_id' => $fabric, 'consumption' => '1.6', 'wastage_percent' => '3']);
+            $style->bomLines()->create(['material_id' => $fabric, 'consumption' => '1.75', 'wastage_percent' => '3']);
             $style->bomLines()->create(['material_id' => $button, 'consumption' => '8', 'wastage_percent' => '2']);
             $operation = Operation::query()->create(['code' => 'DEMO-JOIN', 'name' => 'Join and close (demo)', 'stage_type' => 'sewing', 'smv' => '12']);
             OperationBreakdown::query()->create(['style_id' => $style->id, 'operation_id' => $operation->id, 'stage_key' => 'assembly', 'sequence' => 1, 'smv' => '12']);
