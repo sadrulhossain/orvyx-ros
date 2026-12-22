@@ -26,5 +26,6 @@ Tick a phase only when it is finished and committed. Each phase has its own bran
 | [x] | RS6 | Reconciliation export: CSV download of the order reconciliation, from the packing page | 0.25 | `feature/phase-rs6-reconciliation-export` |
 | [x] | RS7 | Reconciliation in the order list: pieces cut, still to dispatch and a reconciled flag on the packing orders list | 0.25 | `feature/phase-rs7-reconciliation-in-lists` |
 | [x] | RS8 | Demo data in yards, user manual for every operation | 0.25 | `feature/phase-rs8-demo-yards-user-manual` |
+| [x] | RS9 | Fix the demo valuation test for the yard price (follow-up to RS8) | 0.1 | `feature/phase-rs9-fix-demo-valuation-test` |
 
 Before RI2: collect blank factory forms (requisition slip, challan, GRN, invoice).
