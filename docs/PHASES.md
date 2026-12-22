@@ -27,5 +27,6 @@ Tick a phase only when it is finished and committed. Each phase has its own bran
 | [x] | RS7 | Reconciliation in the order list: pieces cut, still to dispatch and a reconciled flag on the packing orders list | 0.25 | `feature/phase-rs7-reconciliation-in-lists` |
 | [x] | RS8 | Demo data in yards, user manual for every operation | 0.25 | `feature/phase-rs8-demo-yards-user-manual` |
 | [x] | RS9 | Fix the demo valuation test for the yard price (follow-up to RS8) | 0.1 | `feature/phase-rs9-fix-demo-valuation-test` |
+| [x] | RS10 | Security fix: bump league/commonmark to 2.11.1 or later so `composer audit` passes | 0.1 | `feature/phase-rs10-commonmark-security-bump` |
 
 Before RI2: collect blank factory forms (requisition slip, challan, GRN, invoice).
