@@ -30,7 +30,7 @@ import { PaymentPage } from './accounts/PaymentPage'
 import { StatementPage } from './accounts/StatementPage'
 import { createBrowserRouter } from 'react-router'
 import { RequireAuth, RequirePermission } from './auth/guards'
-import { CrudPage, type CrudConfig } from './components/CrudPage'
+import { CrudFormPage, CrudPage, type CrudConfig } from './components/CrudPage'
 import { AppShell } from './layout/AppShell'
 import { OrderPage } from './merch/OrderPage'
 import { StylePage } from './merch/StylePage'
@@ -186,6 +186,22 @@ export const router = createBrowserRouter([
           ),
         }
       }),
+      // Create and edit forms are pages: `<path>/new` and `<path>/:id/edit` (modules with their own pages keep them).
+      ...modules
+        .filter((config) => !pages[config.key] && config.fields.length > 0 && !records.some(([p]) => p === `${config.path.slice(1)}/new`))
+        .flatMap((config) =>
+          [
+            ['new', 'create'],
+            [':id/edit', 'update'],
+          ].map(([suffix, action]) => ({
+            path: `${config.path.slice(1)}/${suffix}`,
+            element: (
+              <RequirePermission permission={`${config.key}.${action}`}>
+                <CrudFormPage key={`${config.key}-${suffix}`} config={config} />
+              </RequirePermission>
+            ),
+          })),
+        ),
       ...records.map(([path, permission, Page]) => ({
         path,
         element: (

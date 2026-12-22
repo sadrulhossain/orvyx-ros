@@ -1,6 +1,7 @@
 import { fetchOptions } from '../lib/options'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useState, type ReactNode } from 'react'
+import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { ApiError } from '@orvyx/api-client'
 import { api } from '../api'
 import { showError } from '../merch/data'
@@ -97,13 +98,6 @@ export interface CrudConfig {
   labels?: (row: Row) => Label
 }
 
-/** Forms with rich text or many fields get a wider dialog. */
-function formSize(fields: CrudField[]): 'md' | 'lg' | 'xl' {
-  if (fields.some((f) => f.type === 'checkgroup')) return 'xl'
-
-  return fields.length > 4 ? 'lg' : 'md'
-}
-
 export function CrudPage({ config }: { config: CrudConfig }) {
   const queryClient = useQueryClient()
   const can = useAuth((s) => s.can)
@@ -116,7 +110,7 @@ export function CrudPage({ config }: { config: CrudConfig }) {
     setQuery((q) => ({ ...q, [name]: value }))
     setPage(1)
   }, [])
-  const [editing, setEditing] = useState<Row | 'new' | null>(null)
+  const go = useNavigate()
   const [deleting, setDeleting] = useState<Row | null>(null)
   const [acting, setActing] = useState<{ action: RowAction; row: Row } | null>(null)
 
@@ -195,7 +189,7 @@ export function CrudPage({ config }: { config: CrudConfig }) {
         <IconButton key={a.label} variant="row" icon={a.icon} label={a.label} onClick={() => runAction(a, row)} />
       ))}
       {canUpdate && (config.rowCanEdit?.(row) ?? true) && (
-        <IconButton variant="row" icon="pencil" label="Edit" onClick={() => setEditing(row)} />
+        <IconButton variant="row" icon="pencil" label="Edit" onClick={() => go(`${config.path}/${row.id}/edit`, { state: { row } })} />
       )}
       {canDelete && (config.rowCanDelete?.(row) ?? true) && (
         <IconButton variant="row-danger" icon="trash" label="Delete" onClick={() => setDeleting(row)} />
@@ -208,7 +202,7 @@ export function CrudPage({ config }: { config: CrudConfig }) {
       <header className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-semibold">{config.title}</h1>
         {canCreate && (
-          <IconButton showText variant="primary" icon="plus" label={`New ${config.noun.toLowerCase()}`} onClick={() => setEditing('new')} />
+          <IconButton showText variant="primary" icon="plus" label={`New ${config.noun.toLowerCase()}`} onClick={() => go(`${config.path}/new`)} />
         )}
       </header>
 
@@ -248,21 +242,6 @@ export function CrudPage({ config }: { config: CrudConfig }) {
           <IconButton variant="secondary" icon="chevron-right" label="Next" disabled={page >= meta.last_page} onClick={() => setPage(page + 1)} />
         </nav>
       )}
-
-      <Modal size={formSize(config.fields)} open={editing !== null} title={editing === 'new' ? `New ${config.noun.toLowerCase()}` : `Edit ${config.noun.toLowerCase()}`} onClose={() => setEditing(null)}>
-        {editing !== null && (
-          <CrudForm
-            key={editing === 'new' ? 'new' : editing.id}
-            config={config}
-            row={editing === 'new' ? null : editing}
-            onDone={() => {
-              setEditing(null)
-              void refresh()
-            }}
-            onCancel={() => setEditing(null)}
-          />
-        )}
-      </Modal>
 
       {config.csv?.import && (
         <Modal open={importing} title="Import CSV" onClose={() => setImporting(false)}>
@@ -383,5 +362,60 @@ function OptionsField({ field, value, error, onChange }: { field: CrudField; val
       error={error}
       onChange={onChange}
     />
+  )
+}
+
+/**
+ * The create and edit form as a page of its own: `${path}/new` and `${path}/:id/edit`. The row comes from the list
+ * (router state) or, after a reload, from `GET ${endpoint}/:id`. `state.from` says where to return to.
+ */
+export function CrudFormPage({ config }: { config: CrudConfig }) {
+  const queryClient = useQueryClient()
+  const go = useNavigate()
+  const location = useLocation()
+  const { id } = useParams()
+  const can = useAuth((s) => s.can)
+  const back = (location.state as { from?: string } | null)?.from ?? config.path
+  const fromList = (location.state as { row?: Row } | null)?.row
+  const creating = id === undefined
+
+  const loaded = useQuery({
+    queryKey: ['crud', config.endpoint, 'one', id],
+    enabled: !creating && !fromList,
+    queryFn: async () => ((await api.request('GET', `${config.endpoint}/${id}`)) as { data: Row }).data,
+  })
+  const row = fromList ?? loaded.data ?? null
+
+  const finish = () => {
+    // Broad on purpose: a saved record can appear in lists, detail pages, menus and option lists.
+    void queryClient.invalidateQueries()
+    go(back)
+  }
+
+  const allowed = can(`${config.key}.${creating ? 'create' : 'update'}`)
+  const title = creating ? `New ${config.noun.toLowerCase()}` : `Edit ${config.noun.toLowerCase()}`
+
+  return (
+    <section className="max-w-3xl space-y-4">
+      <header className="flex flex-wrap items-center justify-between gap-2">
+        <h1 className="text-2xl font-semibold">{title}</h1>
+        <Link to={back} className="btn btn-secondary">
+          Back to {config.title.toLowerCase()}
+        </Link>
+      </header>
+      {!allowed ? (
+        <p role="alert" className="text-danger">You are not allowed to do that.</p>
+      ) : !creating && !row ? (
+        loaded.isError ? (
+          <p role="alert" className="text-danger">Could not load the {config.noun.toLowerCase()}.</p>
+        ) : (
+          <p className="text-ink-muted">Loading...</p>
+        )
+      ) : (
+        <div className="card p-4">
+          <CrudForm key={row?.id ?? 'new'} config={config} row={creating ? null : row} onDone={finish} onCancel={() => go(back)} />
+        </div>
+      )}
+    </section>
   )
 }
