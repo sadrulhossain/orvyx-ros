@@ -7,6 +7,7 @@ use App\Http\Requests\Api\V1\UpdateProfileRequest;
 use App\Models\User;
 use App\Support\Station;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\DB;
 use Laravel\Passport\AccessToken;
 
 class ProfileController extends Controller
@@ -34,6 +35,8 @@ class ProfileController extends Controller
             $token = $user->token();
             $current = $token instanceof AccessToken ? $token->id : null;
             $user->tokens()->when($current, fn ($q) => $q->where('id', '!=', $current))->update(['revoked' => true]);
+            // Browser sessions on the login page would otherwise sign other devices straight back in.
+            DB::table('sessions')->where('user_id', $user->id)->delete();
         }
 
         return $me($request);
