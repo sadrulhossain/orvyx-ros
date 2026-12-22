@@ -21,11 +21,12 @@ class FloorReportController extends Controller
     /**
      * A report for a period
      *
-     * `report` is `production`, `quality`, `fabric`, `stations` or `rework`. Without dates: the last 30 days.
+     * `report` is `production`, `quality`, `fabric`, `stations` or `rework`; each has its own permission (`floor_reports.<report>`). Without dates: the last 30 days.
      */
     public function show(Request $request, string $report): JsonResponse
     {
-        Gate::authorize('floor_reports.view');
+        abort_unless(in_array($report, FloorReports::NAMES, true), 404);
+        Gate::authorize("floor_reports.{$report}");
         [$from, $to] = $this->period($request, $report);
 
         return response()->json(['data' => ['from' => $from, 'to' => $to, ...$this->reports->build($report, $from, $to)]]);
@@ -34,7 +35,8 @@ class FloorReportController extends Controller
     /** The same report as CSV */
     public function export(Request $request, string $report): StreamedResponse
     {
-        Gate::authorize('floor_reports.view');
+        abort_unless(in_array($report, FloorReports::NAMES, true), 404);
+        Gate::authorize("floor_reports.{$report}");
         [$from, $to] = $this->period($request, $report);
         $table = $this->reports->build($report, $from, $to);
 

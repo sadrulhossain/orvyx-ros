@@ -12,16 +12,16 @@ interface Report {
   rows: (string | number | null)[][]
 }
 
-const REPORTS = [
-  { value: 'production', label: 'Production' },
-  { value: 'quality', label: 'Quality' },
-  { value: 'fabric', label: 'Fabric utilisation' },
-  { value: 'stations', label: 'Work in progress by station (now)' },
-  { value: 'rework', label: 'Defects, rework and recovery' },
-]
+const TITLES: Record<string, string> = {
+  production: 'Production report',
+  quality: 'Quality report',
+  fabric: 'Fabric utilisation report',
+  stations: 'Work in progress by station (now)',
+  rework: 'Defects, rework and recovery report',
+}
 
-export function ReportsPage() {
-  const [name, setName] = useState('production')
+/** One production report per page and per menu entry; each has its own permission. */
+function FloorReportPage({ name }: { name: string }) {
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
   const query: Record<string, string> = {}
@@ -35,11 +35,8 @@ export function ReportsPage() {
 
   return (
     <section className="space-y-4">
-      <h1 className="text-2xl font-semibold">Reports</h1>
+      <h1 className="text-2xl font-semibold">{TITLES[name]}</h1>
       <div className="flex flex-wrap items-end gap-3">
-        <div className="w-56">
-          <FormField label="Report" name="report" type="select" options={REPORTS} value={name} onChange={(v) => setName(String(v))} />
-        </div>
         <div className="w-44">
           <FormField label="From" name="from" type="date" value={from || (report.data?.from ?? '')} onChange={(v) => setFrom(String(v))} />
         </div>
@@ -56,7 +53,7 @@ export function ReportsPage() {
         </p>
       )}
       {report.data && (
-        <Section title={REPORTS.find((r) => r.value === name)!.label}>
+        <Section title={TITLES[name]}>
           {report.data.rows.length === 0 ? (
             <p className="text-ink-muted">Nothing in this period.</p>
           ) : (
@@ -90,3 +87,9 @@ export function ReportsPage() {
     </section>
   )
 }
+
+export const ProductionReportPage = () => <FloorReportPage name="production" />
+export const QualityReportPage = () => <FloorReportPage name="quality" />
+export const FabricReportPage = () => <FloorReportPage name="fabric" />
+export const StationsReportPage = () => <FloorReportPage name="stations" />
+export const ReworkReportPage = () => <FloorReportPage name="rework" />

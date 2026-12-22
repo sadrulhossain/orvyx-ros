@@ -268,10 +268,8 @@ Route::prefix('v1')->group(function (): void {
         Route::post('station/batches', [StationController::class, 'open'])->middleware('throttle:pin');
         Route::delete('station/batches', [StationController::class, 'close']);
         Route::delete('users/{user}/pin', [PinController::class, 'destroy']);
-        Route::middleware('can:reports.view')->group(function (): void {
-            Route::get('reports/{report}', [ReportController::class, 'show']);
-            Route::get('reports/{report}/export', [ReportController::class, 'export']);
-        });
+        Route::get('reports/{report}', [ReportController::class, 'show']);
+        Route::get('reports/{report}/export', [ReportController::class, 'export']);
         // <make:module routes> new modules register their routes above this line
     });
 

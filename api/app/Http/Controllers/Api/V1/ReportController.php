@@ -12,6 +12,9 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ReportController extends Controller
 {
+    /** report => the permission it needs. */
+    private const PERMISSIONS = ['movement' => 'reports.stock_movement', 'stock-age' => 'reports.stock_age', 'valuation' => 'reports.valuation'];
+
     /** report => its columns, also the CSV header. */
     private const COLUMNS = [
         'movement' => ['code', 'material', 'unit', 'opening', 'received', 'issued', 'closing'],
@@ -22,18 +25,24 @@ class ReportController extends Controller
     /**
      * Stock movement, stock age or valuation
      *
-     * `movement` takes `from` and `to` (the current month by default). `valuation` is in stored money units and needs `stock.value`.
+     * `movement` takes `from` and `to` (the current month by default). `valuation` is in stored money units; each report has its own permission (`reports.stock_movement`, `reports.stock_age`, `reports.valuation`).
      *
      * @return array{data: list<array<string, string>>}
      */
     public function show(Request $request, string $report): array
     {
+        abort_unless(array_key_exists($report, self::COLUMNS), 404);
+        Gate::authorize(self::PERMISSIONS[$report]);
+
         return ['data' => $this->rows($request, $report)];
     }
 
     /** Export a report as CSV */
     public function export(Request $request, string $report): StreamedResponse
     {
+        abort_unless(array_key_exists($report, self::COLUMNS), 404);
+        Gate::authorize(self::PERMISSIONS[$report]);
+
         $rows = $this->rows($request, $report);
         $columns = array_map(fn (string $c) => $report === 'valuation' && $c === 'value' ? 'value_taka' : $c, self::COLUMNS[$report]);
 
@@ -51,8 +60,6 @@ class ReportController extends Controller
         $today = now((string) config('inventory.timezone'));
 
         if ($report === 'valuation') {
-            Gate::authorize('stock.value');
-
             return Reports::valuation();
         }
 

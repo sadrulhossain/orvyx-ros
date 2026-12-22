@@ -127,8 +127,8 @@ These screens need the production licence.
 4. **Dispatch** `[dispatches.create]`: send the cartons, print the delivery note. Record a **buyer return** `[dispatches.update]` if goods come back.
 
 ## 13. Reports and alerts
-- Reports: stock movement, age and value.
-- Floor reports and the planner list: production reports, exportable to CSV.
+- Reports: each report has its own menu entry under Reports and its own permission: stock movement (`reports.stock_movement`), stock age (`reports.stock_age`), stock valuation (`reports.valuation`), and, with the production licence, production, quality, fabric, stations and rework (`floor_reports.<name>`). Give a role only the reports it needs.
+- The planner list is separate; every report can be exported to CSV.
 - Alerts (low stock, overdue invoices) appear under the bell for users who hold the alert permission.
 
 ## 14. Administration

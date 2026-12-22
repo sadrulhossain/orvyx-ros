@@ -29,9 +29,13 @@ const QUANTITIES: Record<string, [key: string, header: string][]> = {
   ],
 }
 
-export function ReportsPage() {
+type StockReport = 'movement' | 'stock-age' | 'valuation'
+
+const TITLES: Record<StockReport, string> = { movement: 'Stock movement', 'stock-age': 'Stock age', valuation: 'Stock valuation' }
+
+/** One stock report per page and per menu entry; each has its own permission. */
+function StockReportPage({ report }: { report: StockReport }) {
   const can = useAuth((s) => s.can)
-  const [report, setReport] = useState('movement')
   const [from, setFrom] = useState(`${today().slice(0, 7)}-01`)
   const [to, setTo] = useState(today())
   const params: Record<string, string> = report === 'movement' ? { from, to } : {}
@@ -48,7 +52,7 @@ export function ReportsPage() {
     <section className="space-y-4">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold">Reports</h1>
+          <h1 className="text-2xl font-semibold">{TITLES[report]}</h1>
           <p className="text-ink-muted">
             Also: <Link className="text-link underline" to="/stock-ledger">stock ledger</Link>
             {can('payments.reports') && (
@@ -64,14 +68,6 @@ export function ReportsPage() {
       </header>
 
       <div className="flex flex-wrap items-end gap-3">
-        <label>
-          <span className="text-sm text-ink-muted">Report</span>
-          <select className="field" value={report} onChange={(e) => setReport(e.target.value)}>
-            <option value="movement">Stock movement</option>
-            <option value="stock-age">Stock age</option>
-            {can('stock.value') && <option value="valuation">Valuation</option>}
-          </select>
-        </label>
         {report === 'movement' && (
           <>
             <label>
@@ -105,3 +101,7 @@ export function ReportsPage() {
     </section>
   )
 }
+
+export const StockMovementPage = () => <StockReportPage report="movement" />
+export const StockAgePage = () => <StockReportPage report="stock-age" />
+export const ValuationPage = () => <StockReportPage report="valuation" />

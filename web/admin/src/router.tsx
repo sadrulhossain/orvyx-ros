@@ -16,7 +16,7 @@ import { PackingListPage } from './floor/pages/PackingList'
 import { PackingOrderPage } from './floor/pages/PackingOrder'
 import { LivePage } from './floor/pages/Live'
 import { PlannerListPage } from './floor/pages/PlannerList'
-import { ReportsPage as FloorReportsPage } from './floor/pages/FloorReports'
+import { FabricReportPage, ProductionReportPage, QualityReportPage, ReworkReportPage, StationsReportPage } from './floor/pages/FloorReports'
 import { OperatorsPage } from './floor/pages/Operators'
 import { TicketsPage } from './floor/pages/Tickets'
 import { PackingPrintPage } from './floor/pages/PackingPrint'
@@ -28,7 +28,7 @@ import { PaymentsPage } from './accounts/configs'
 import { NewPaymentPage } from './accounts/NewPaymentPage'
 import { PaymentPage } from './accounts/PaymentPage'
 import { StatementPage } from './accounts/StatementPage'
-import { createBrowserRouter } from 'react-router'
+import { createBrowserRouter, Navigate } from 'react-router'
 import { RequireAuth, RequirePermission } from './auth/guards'
 import { CrudFormPage, CrudPage, type CrudConfig } from './components/CrudPage'
 import { AppShell } from './layout/AppShell'
@@ -40,7 +40,7 @@ import { Callback, SignedOut } from './pages/auth'
 import { Home } from './pages/Home'
 import { NotFound } from './pages/errors'
 import { ProfilePage } from './pages/Profile'
-import { ReportsPage } from './pages/Reports'
+import { StockAgePage, StockMovementPage, ValuationPage } from './pages/Reports'
 import { CheckInPage } from './purchasing/CheckInPage'
 import { DeliveriesPage } from './purchasing/configs'
 import { DeliveryPage } from './purchasing/DeliveryPage'
@@ -80,7 +80,9 @@ const records: [path: string, permission: string, Page: ComponentType][] = [
   ['payments/:id', 'payments.view', PaymentPage],
   ['ageing', 'payments.reports', AgeingPage],
   ['statements/:direction/:id', 'payments.reports', StatementPage],
-  ['reports', 'reports.view', ReportsPage],
+  ['reports/stock-movement', 'reports.stock_movement', StockMovementPage],
+  ['reports/stock-age', 'reports.stock_age', StockAgePage],
+  ['reports/valuation', 'reports.valuation', ValuationPage],
   // The production floor, planning and quotation.
   ['quotations/:id', 'quotations.view', QuotationDetailPage],
   ['shortages', 'material_readiness.view', ShortagesPage],
@@ -100,7 +102,11 @@ const records: [path: string, permission: string, Page: ComponentType][] = [
   ['packing/:id', 'cartons.view', PackingOrderPage],
   ['live', 'analytics.view', LivePage],
   ['planner-list', 'planner_list.view', PlannerListPage],
-  ['floor-reports', 'floor_reports.view', FloorReportsPage],
+  ['floor-reports/production', 'floor_reports.production', ProductionReportPage],
+  ['floor-reports/quality', 'floor_reports.quality', QualityReportPage],
+  ['floor-reports/fabric', 'floor_reports.fabric', FabricReportPage],
+  ['floor-reports/stations', 'floor_reports.stations', StationsReportPage],
+  ['floor-reports/rework', 'floor_reports.rework', ReworkReportPage],
   ['operators', 'operators.view', OperatorsPage],
 ]
 
@@ -228,6 +234,9 @@ export const router = createBrowserRouter([
       },
       // Own profile: any signed-in user, no permission.
       { path: 'profile', element: <ProfilePage /> },
+      // The old single report pages: send bookmarks to the first report of each kind.
+      { path: 'reports', element: <Navigate to="/reports/stock-movement" replace /> },
+      { path: 'floor-reports', element: <Navigate to="/floor-reports/production" replace /> },
       { path: '*', element: <NotFound /> },
     ],
   },

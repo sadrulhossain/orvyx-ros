@@ -7167,7 +7167,7 @@
         "/v1/floor-reports/{report}": {
             "get": {
                 "operationId": "floorReport.show",
-                "description": "`report` is `production`, `quality`, `fabric`, `stations` or `rework`. Without dates: the last 30 days.",
+                "description": "`report` is `production`, `quality`, `fabric`, `stations` or `rework`; each has its own permission (`floor_reports.<report>`). Without dates: the last 30 days.",
                 "summary": "A report for a period",
                 "tags": [
                     "FloorReport"
@@ -7224,6 +7224,9 @@
                             }
                         }
                     },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
                     "403": {
                         "$ref": "#/components/responses/AuthorizationException"
                     },
@@ -7272,6 +7275,9 @@
                                 }
                             }
                         }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
                     },
                     "403": {
                         "$ref": "#/components/responses/AuthorizationException"
@@ -28130,7 +28136,7 @@
         "/v1/reports/{report}": {
             "get": {
                 "operationId": "report.show",
-                "description": "`movement` takes `from` and `to` (the current month by default). `valuation` is in stored money units and needs `stock.value`.",
+                "description": "`movement` takes `from` and `to` (the current month by default). `valuation` is in stored money units; each report has its own permission (`reports.stock_movement`, `reports.stock_age`, `reports.valuation`).",
                 "summary": "Stock movement, stock age or valuation",
                 "tags": [
                     "Report"
@@ -28169,6 +28175,9 @@
                                 }
                             }
                         }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
                     },
                     "403": {
                         "$ref": "#/components/responses/AuthorizationException"
@@ -28218,6 +28227,9 @@
                                 }
                             }
                         }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
                     },
                     "403": {
                         "$ref": "#/components/responses/AuthorizationException"
