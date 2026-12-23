@@ -9,7 +9,7 @@ class SupplierMaterialModuleSeeder extends ModuleSeeder
     {
         return [
             ['title' => 'Master data', 'icon' => 'folder', 'sort' => 20, 'children' => [
-                ['title' => 'Supplier catalogue', 'permission' => 'supplier_materials.view', 'path' => '/supplier-materials', 'icon' => 'list', 'sort' => 30],
+                ['title' => 'Supplier catalogue', 'permission' => 'supplier_materials.view', 'path' => '/supplier-materials', 'icon' => 'list', 'sort' => 90],
             ]],
         ];
     }

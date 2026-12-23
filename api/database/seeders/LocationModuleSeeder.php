@@ -9,7 +9,7 @@ class LocationModuleSeeder extends ModuleSeeder
     {
         return [
             ['title' => 'Store', 'icon' => 'box', 'sort' => 30, 'children' => [
-                ['title' => 'Locations', 'permission' => 'locations.view', 'path' => '/locations', 'icon' => 'map-pin', 'sort' => 20],
+                ['title' => 'Locations', 'permission' => 'locations.view', 'path' => '/locations', 'icon' => 'map-pin', 'sort' => 10],
             ]],
         ];
     }

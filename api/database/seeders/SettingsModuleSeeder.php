@@ -9,7 +9,7 @@ class SettingsModuleSeeder extends ModuleSeeder
     {
         return [
             ['title' => 'Access', 'sort' => 80, 'children' => [
-                ['title' => 'Settings', 'permission' => 'settings.view', 'path' => '/settings', 'icon' => 'settings', 'sort' => 40],
+                ['title' => 'Settings', 'permission' => 'settings.view', 'path' => '/settings', 'icon' => 'settings', 'sort' => 70],
             ]],
         ];
     }

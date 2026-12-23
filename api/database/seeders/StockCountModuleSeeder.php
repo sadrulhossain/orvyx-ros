@@ -10,7 +10,7 @@ class StockCountModuleSeeder extends ModuleSeeder
         return [
             ['title' => 'Store', 'icon' => 'box', 'sort' => 30, 'children' => [
                 ['title' => 'Stock counts', 'permission' => 'stock_counts.view', 'path' => '/stock-counts', 'icon' => 'clipboard', 'sort' => 70],
-                ['title' => 'Availability', 'permission' => 'stock.view', 'path' => '/availability', 'icon' => 'layers', 'sort' => 80],
+                ['title' => 'Availability', 'permission' => 'stock.view', 'path' => '/availability', 'icon' => 'layers', 'sort' => 30],
             ]],
         ];
     }

@@ -9,7 +9,7 @@ class SizeModuleSeeder extends ModuleSeeder
     {
         return [
             ['title' => 'Master data', 'icon' => 'folder', 'sort' => 20, 'children' => [
-                ['title' => 'Sizes', 'permission' => 'sizes.view', 'path' => '/sizes', 'icon' => 'tag', 'sort' => 70],
+                ['title' => 'Sizes', 'permission' => 'sizes.view', 'path' => '/sizes', 'icon' => 'tag', 'sort' => 50],
             ]],
         ];
     }

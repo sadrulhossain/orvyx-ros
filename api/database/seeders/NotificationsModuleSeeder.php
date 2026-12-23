@@ -11,7 +11,7 @@ class NotificationsModuleSeeder extends ModuleSeeder
     {
         return [
             ['title' => 'Access', 'sort' => 80, 'children' => [
-                ['title' => 'Notification templates', 'permission' => 'notification_templates.view', 'path' => '/notification-templates', 'icon' => 'bell', 'sort' => 45],
+                ['title' => 'Notification templates', 'permission' => 'notification_templates.view', 'path' => '/notification-templates', 'icon' => 'bell', 'sort' => 80],
             ]],
         ];
     }

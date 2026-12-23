@@ -9,7 +9,7 @@ class IssueModuleSeeder extends ModuleSeeder
     {
         return [
             ['title' => 'Store', 'icon' => 'box', 'sort' => 30, 'children' => [
-                ['title' => 'Issues', 'permission' => 'issues.view', 'path' => '/issues', 'icon' => 'truck', 'sort' => 40],
+                ['title' => 'Issues', 'permission' => 'issues.view', 'path' => '/issues', 'icon' => 'truck', 'sort' => 50],
             ]],
         ];
     }

@@ -9,7 +9,7 @@ class ColourModuleSeeder extends ModuleSeeder
     {
         return [
             ['title' => 'Master data', 'icon' => 'folder', 'sort' => 20, 'children' => [
-                ['title' => 'Colours', 'permission' => 'colours.view', 'path' => '/colours', 'icon' => 'image', 'sort' => 60],
+                ['title' => 'Colours', 'permission' => 'colours.view', 'path' => '/colours', 'icon' => 'image', 'sort' => 40],
             ]],
         ];
     }

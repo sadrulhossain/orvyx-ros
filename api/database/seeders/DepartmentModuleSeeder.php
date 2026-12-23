@@ -12,7 +12,7 @@ class DepartmentModuleSeeder extends ModuleSeeder
     {
         return [
             ['title' => 'Access', 'sort' => 80, 'children' => [
-                ['title' => 'Departments', 'permission' => 'departments.view', 'path' => '/departments', 'icon' => 'list', 'sort' => 12],
+                ['title' => 'Departments', 'permission' => 'departments.view', 'path' => '/departments', 'icon' => 'list', 'sort' => 30],
             ]],
         ];
     }

@@ -9,7 +9,7 @@ class IssueRequestModuleSeeder extends ModuleSeeder
     {
         return [
             ['title' => 'Store', 'icon' => 'box', 'sort' => 30, 'children' => [
-                ['title' => 'Issue requests', 'permission' => 'issue_requests.view', 'path' => '/issue-requests', 'icon' => 'clipboard', 'sort' => 30],
+                ['title' => 'Issue requests', 'permission' => 'issue_requests.view', 'path' => '/issue-requests', 'icon' => 'clipboard', 'sort' => 40],
             ]],
         ];
     }

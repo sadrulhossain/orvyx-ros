@@ -9,8 +9,8 @@ class PaymentModuleSeeder extends ModuleSeeder
     {
         return [
             ['title' => 'Accounts', 'icon' => 'price', 'sort' => 40, 'children' => [
-                ['title' => 'Payments', 'permission' => 'payments.view', 'path' => '/payments', 'icon' => 'price', 'sort' => 10],
-                ['title' => 'Ageing and statements', 'permission' => 'payments.reports', 'path' => '/ageing', 'icon' => 'history', 'sort' => 30],
+                ['title' => 'Payments', 'permission' => 'payments.view', 'path' => '/payments', 'icon' => 'price', 'sort' => 30],
+                ['title' => 'Ageing and statements', 'permission' => 'payments.reports', 'path' => '/ageing', 'icon' => 'history', 'sort' => 40],
             ]],
         ];
     }

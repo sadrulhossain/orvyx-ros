@@ -11,7 +11,7 @@ class PaymentMethodModuleSeeder extends ModuleSeeder
     {
         return [
             ['title' => 'Accounts', 'icon' => 'price', 'sort' => 40, 'children' => [
-                ['title' => 'Payment methods', 'permission' => 'payment_methods.view', 'path' => '/payment-methods', 'icon' => 'list', 'sort' => 40],
+                ['title' => 'Payment methods', 'permission' => 'payment_methods.view', 'path' => '/payment-methods', 'icon' => 'list', 'sort' => 10],
             ]],
         ];
     }

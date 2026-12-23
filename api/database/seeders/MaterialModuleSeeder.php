@@ -9,7 +9,7 @@ class MaterialModuleSeeder extends ModuleSeeder
     {
         return [
             ['title' => 'Master data', 'icon' => 'folder', 'sort' => 20, 'children' => [
-                ['title' => 'Materials', 'permission' => 'materials.view', 'path' => '/materials', 'icon' => 'layers', 'sort' => 10],
+                ['title' => 'Materials', 'permission' => 'materials.view', 'path' => '/materials', 'icon' => 'layers', 'sort' => 70],
             ]],
         ];
     }
