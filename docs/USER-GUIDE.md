@@ -39,3 +39,10 @@ On a demonstration installation only (it refuses to run in production or where b
 ```sh
 docker compose exec -T php php artisan db:seed --class=DemoSeeder
 ```
+
+To try the setup screens without the sample orders, add only demo master data (buyers, suppliers, colours, sizes, materials, buildings, floors, sections, lines, machines, operations, operators with PIN 1234). It is safe to repeat and refused in production. `DemoSeeder` above then refuses to run, because there are buyers already.
+
+```sh
+docker compose exec -T php php artisan db:seed --class=DemoMasterDataSeeder
+```
+
