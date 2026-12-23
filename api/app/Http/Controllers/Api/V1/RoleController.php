@@ -7,6 +7,7 @@ use App\Http\Requests\Api\V1\StoreRoleRequest;
 use App\Http\Requests\Api\V1\UpdateRoleRequest;
 use App\Http\Resources\Api\V1\RoleResource;
 use App\Support\Audit;
+use App\Support\RolePermissions;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
@@ -55,25 +56,17 @@ class RoleController extends Controller
      */
     public function update(UpdateRoleRequest $request, Role $role): RoleResource
     {
-        $before = ['name' => $role->name, 'permissions' => $role->permissions->pluck('name')->sort()->values()->all()];
-
         if ($request->has('name')) {
+            $before = $role->name;
             $role->update(['name' => $request->validated('name')]);
+
+            if ($before !== $role->name) {
+                Audit::record('updated', $role, ['name' => $before], ['name' => $role->name]);
+            }
         }
 
         if ($request->has('permissions')) {
-            $actor = $request->user();
-            $keep = $actor->isSuperadmin()
-                ? []
-                : $role->permissions->pluck('name')->diff($actor->getAllPermissions()->pluck('name'))->all();
-
-            $role->syncPermissions([...$request->validated('permissions'), ...$keep]);
-        }
-
-        $after = ['name' => $role->name, 'permissions' => $role->load('permissions')->permissions->pluck('name')->sort()->values()->all()];
-
-        if ($before !== $after) {
-            Audit::record('updated', $role, $before, $after);
+            RolePermissions::replace($role, $request->validated('permissions'), $request->user());
         }
 
         return new RoleResource($role->load('permissions')->loadCount('users'));

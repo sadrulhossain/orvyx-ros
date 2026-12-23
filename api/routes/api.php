@@ -72,6 +72,7 @@ use App\Http\Controllers\Api\V1\ReportController;
 use App\Http\Controllers\Api\V1\RequisitionController;
 use App\Http\Controllers\Api\V1\ReservationController;
 use App\Http\Controllers\Api\V1\RoleController;
+use App\Http\Controllers\Api\V1\RolePermissionController;
 use App\Http\Controllers\Api\V1\SectionController;
 use App\Http\Controllers\Api\V1\SettingController;
 use App\Http\Controllers\Api\V1\SettingImageController;
@@ -139,6 +140,7 @@ Route::prefix('v1')->group(function (): void {
         Route::apiResource('roles', RoleController::class);
         Route::get('permissions', PermissionController::class)->middleware('can:roles.view');
         Route::get('permissions/catalogue', PermissionCatalogueController::class)->middleware('can:permissions.view');
+        Route::put('permissions/roles/{role}', RolePermissionController::class)->middleware('can:permissions.update');
         Route::put('menus/reorder', [MenuController::class, 'reorder']);
         Route::get('menus', [MenuController::class, 'index']);
         Route::patch('menus/{menu}', [MenuController::class, 'update']);

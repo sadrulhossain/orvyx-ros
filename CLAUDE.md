@@ -38,7 +38,7 @@ Inventory and purchasing for a garment factory store: one factory per installati
 
 ## Design rules (invariants)
 - Permissions: declared only in config/permissions.php and synced with `permissions:sync`; every admin route declares one; a test fails on any route without it.
-- Superadmin: bypasses checks through a single Gate::before; cannot be deleted, suspended or edited; the last active superadmin is protected.
+- Superadmin: bypasses checks through a single Gate::before; cannot be deleted or suspended, and only a superadmin can edit one; the last active superadmin is protected.
 - No escalation: a user can grant only permissions they hold.
 - Menus come from the code (module seeders). The client can rename, reorder and hide them, never create or delete them. Visibility is a convenience; the API enforces access.
 - Roles are database records. Default roles and grants are in config/permissions.php; seeding never restores what a client removed.

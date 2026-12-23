@@ -31,6 +31,7 @@ return [
         ],
         'permissions' => [
             'view' => 'View the permission catalogue and who holds each permission',
+            'update' => 'Set access control for each role in the Permissions menu',
         ],
         'menus' => [
             'view' => 'View the menu tree',
@@ -379,7 +380,7 @@ return [
             'stations.view', 'stations.record', 'stations.assign', 'orders.close', 'quotations.view', 'quotations.create', 'quotations.update', 'quotations.delete', 'material_readiness.view', 'sections.view', 'sections.create', 'sections.update', 'sections.delete', 'buildings.view', 'buildings.create', 'buildings.update', 'buildings.delete', 'building_floors.view', 'building_floors.create', 'building_floors.update', 'building_floors.delete', 'lines.view', 'lines.create', 'lines.update', 'lines.delete', 'machines.view', 'machines.create', 'machines.update', 'machines.delete', 'operations.view', 'operations.create', 'operations.update', 'operations.delete', 'process_templates.view', 'process_templates.update', 'line_loading.view', 'line_loading.create', 'line_loading.delete', 'line_plans.view', 'line_plans.create', 'line_plans.update', 'line_plans.delete', 'cutting.view', 'cutting.create', 'cutting.update', 'cutting.delete', 'defect_codes.view', 'defect_codes.create', 'defect_codes.update', 'defect_codes.delete', 'floor_tracking.view', 'floor_tracking.create', 'floor_tracking.delete', 'floor_tracking.all_lines', 'outsourced_jobs.view', 'outsourced_jobs.create', 'outsourced_jobs.update', 'outsourced_jobs.delete', 'quality.view', 'quality.create', 'quality.delete', 'inspections.view', 'inspections.create', 'inspections.update', 'inspections.delete', 'line_staff.view', 'line_staff.update', 'cartons.view', 'cartons.create', 'cartons.update', 'cartons.delete', 'dispatches.view', 'dispatches.create', 'dispatches.update', 'dispatches.delete', 'analytics.view', 'planner_list.view', 'notifications.view', 'floor_reports.production', 'floor_reports.quality', 'floor_reports.fabric', 'floor_reports.stations', 'floor_reports.rework', 'operators.view', 'operators.create', 'operators.update', 'operators.delete',
             'dashboard.view', 'backups.manage',
             'users.view', 'users.create', 'users.update', 'users.delete',
-            'roles.view', 'roles.create', 'roles.update', 'roles.delete', 'permissions.view',
+            'roles.view', 'roles.create', 'roles.update', 'roles.delete', 'permissions.view', 'permissions.update',
             'menus.view', 'menus.update',
             'settings.view', 'settings.update',
             'audit.view',

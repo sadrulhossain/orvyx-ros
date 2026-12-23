@@ -26205,7 +26205,7 @@
         "/v1/permissions/catalogue": {
             "get": {
                 "operationId": "v1.permissionCatalogue",
-                "description": "Read-only: every permission per module with its label and the roles that hold it. The superadmin role\nis left out because it holds everything. Roles are edited at `roles`; the route is gated by `permissions.view`.",
+                "description": "Every permission per module with its label and the roles that hold it, and the list of roles. The superadmin\nrole is left out because it holds everything. The route is gated by `permissions.view`.",
                 "summary": "Permission catalogue",
                 "tags": [
                     "PermissionCatalogue"
@@ -26218,11 +26218,30 @@
                                 "schema": {
                                     "type": "object",
                                     "properties": {
+                                        "roles": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer"
+                                                    },
+                                                    "name": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "name"
+                                                ]
+                                            }
+                                        },
                                         "groups": {
                                             "type": "string"
                                         }
                                     },
                                     "required": [
+                                        "roles",
                                         "groups"
                                     ]
                                 }
@@ -29534,6 +29553,69 @@
                     },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/permissions/roles/{role}": {
+            "put": {
+                "operationId": "v1.rolePermission",
+                "description": "Access control from the Permissions menu, gated by `permissions.update`. A permission you do not hold\nis rejected (422), and one the role already has that you do not hold is kept. Never the superadmin role.",
+                "summary": "Set a role's permissions",
+                "tags": [
+                    "RolePermission"
+                ],
+                "parameters": [
+                    {
+                        "name": "role",
+                        "in": "path",
+                        "required": true,
+                        "description": "The role ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateRolePermissionsRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`RoleResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/RoleResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
                     }
                 }
             }
@@ -41162,6 +41244,24 @@
                     }
                 },
                 "title": "UpdateQuotationRequest"
+            },
+            "UpdateRolePermissionsRequest": {
+                "type": "object",
+                "properties": {
+                    "permissions": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                ""
+                            ]
+                        }
+                    }
+                },
+                "required": [
+                    "permissions"
+                ],
+                "title": "UpdateRolePermissionsRequest"
             },
             "UpdateRoleRequest": {
                 "type": "object",
