@@ -7,14 +7,15 @@ use App\Support\Licence;
 use App\Support\PermissionCatalog;
 use Illuminate\Http\JsonResponse;
 use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 
 class PermissionCatalogueController extends Controller
 {
     /**
      * Permission catalogue
      *
-     * Read-only: every permission per module with its label and the roles that hold it. The superadmin role
-     * is left out because it holds everything. Roles are edited at `roles`; the route is gated by `permissions.view`.
+     * Every permission per module with its label and the roles that hold it, and the list of roles. The superadmin
+     * role is left out because it holds everything. The route is gated by `permissions.view`.
      */
     public function __invoke(): JsonResponse
     {
@@ -29,6 +30,8 @@ class PermissionCatalogueController extends Controller
             ->filter(fn (Permission $permission) => Licence::allows($permission->name));
 
         return response()->json([
+            'roles' => Role::query()->where('guard_name', PermissionCatalog::GUARD)->where('name', '!=', $superadmin)
+                ->orderBy('name')->get()->map(fn (Role $role) => ['id' => $role->id, 'name' => $role->name]),
             'groups' => $permissions->groupBy(fn (Permission $permission) => explode('.', $permission->name)[0])->map(
                 fn ($group) => $group->map(fn (Permission $permission) => [
                     'name' => $permission->name,

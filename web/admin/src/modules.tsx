@@ -1,4 +1,5 @@
 import { api } from './api'
+import { useAuth } from './auth/store'
 import type { CrudConfig } from './components/CrudPage'
 import { masterData } from './masterData'
 import { merchandising } from './merch/configs'
@@ -40,8 +41,8 @@ export const modules: CrudConfig[] = [
     image: true,
     labels: (r) => ({ code: `USER:${r.id}`, title: String(r.name), lines: [String(r.email)] }),
     rowLabel: (r) => String(r.email),
-    // The API refuses to edit or delete a superadmin; the buttons are simply not offered.
-    rowCanEdit: (r) => !r.is_superadmin,
+    // Only a superadmin may edit a superadmin, and nobody deletes one; the API enforces both.
+    rowCanEdit: (r) => !r.is_superadmin || Boolean(useAuth.getState().user?.is_superadmin),
     rowCanDelete: (r) => !r.is_superadmin,
     rowActions: [
       {

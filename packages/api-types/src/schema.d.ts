@@ -3592,8 +3592,8 @@ export interface paths {
         };
         /**
          * Permission catalogue
-         * @description Read-only: every permission per module with its label and the roles that hold it. The superadmin role
-         *     is left out because it holds everything. Roles are edited at `roles`; the route is gated by `permissions.view`.
+         * @description Every permission per module with its label and the roles that hold it, and the list of roles. The superadmin
+         *     role is left out because it holds everything. The route is gated by `permissions.view`.
          */
         get: operations["v1.permissionCatalogue"];
         put?: never;
@@ -4130,6 +4130,27 @@ export interface paths {
          * @description Refused (409) while users still hold the role; a seeded system role is never deletable (403).
          */
         delete: operations["roles.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/permissions/roles/{role}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set a role's permissions
+         * @description Access control from the Permissions menu, gated by `permissions.update`. A permission you do not hold
+         *     is rejected (422), and one the role already has that you do not hold is kept. Never the superadmin role.
+         */
+        put: operations["v1.rolePermission"];
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -6423,6 +6444,10 @@ export interface components {
             machines_per_line?: number | null;
             normal_rate?: number | null;
             notes?: string | null;
+        };
+        /** UpdateRolePermissionsRequest */
+        UpdateRolePermissionsRequest: {
+            permissions: ""[];
         };
         /** UpdateRoleRequest */
         UpdateRoleRequest: {
@@ -17015,6 +17040,10 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        roles: {
+                            id: number;
+                            name: string;
+                        }[];
                         groups: string;
                     };
                 };
@@ -18437,6 +18466,39 @@ export interface operations {
                     };
                 };
             };
+        };
+    };
+    "v1.rolePermission": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The role ID */
+                role: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateRolePermissionsRequest"];
+            };
+        };
+        responses: {
+            /** @description `RoleResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["RoleResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
         };
     };
     "sections.index": {
