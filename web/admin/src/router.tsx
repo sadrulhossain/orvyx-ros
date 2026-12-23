@@ -1,6 +1,6 @@
 import { QuotationDetailPage } from './floor/pages/QuotationDetail'
 import { ShortagesPage } from './floor/pages/Shortages'
-import { ProcessTemplatesPage } from './floor/pages/ProcessTemplates'
+import { ProcessTemplatePage, ProcessTemplatesPage } from './floor/pages/ProcessTemplates'
 import { LineLoadingPage } from './floor/pages/LineLoading'
 import { LineSetupPage } from './floor/pages/LineSetup'
 import { CuttingListPage } from './floor/pages/CuttingList'
@@ -89,6 +89,7 @@ const records: [path: string, permission: string, Page: ComponentType][] = [
   ['quotations/:id', 'quotations.view', QuotationDetailPage],
   ['shortages', 'material_readiness.view', ShortagesPage],
   ['process-templates', 'process_templates.view', ProcessTemplatesPage],
+  ['process-templates/:type', 'process_templates.view', ProcessTemplatePage],
   ['line-loading', 'line_loading.view', LineLoadingPage],
   ['line-setup', 'line_plans.view', LineSetupPage],
   ['cutting', 'cutting.view', CuttingListPage],
