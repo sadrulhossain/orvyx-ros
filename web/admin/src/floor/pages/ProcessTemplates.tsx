@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
+import { Link, useParams } from 'react-router'
 import { api } from '../../api'
 import { useAuth } from '../../auth/store'
 import { IconButton } from '../../components/IconButton'
@@ -25,32 +26,73 @@ interface Template {
 /** A key for a new stage, from its name; stages that already exist keep theirs. */
 const slug = (label: string) => label.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^[_0-9]+|_+$/g, '').slice(0, 40)
 
-export function ProcessTemplatesPage() {
-  const [chosen, setChosen] = useState('')
-  const query = useQuery({
+function useTemplates() {
+  return useQuery({
     queryKey: ['process-templates'],
     queryFn: async () => (await api.request('GET', '/v1/process-templates' as never)) as { data: Template[]; stage_types: Record<string, string> },
   })
+}
+
+/** Every garment type, each with a button to its design page. */
+export function ProcessTemplatesPage() {
+  const query = useTemplates()
 
   if (query.isError) return <p role="alert" className="text-danger">Could not load the templates.</p>
   if (!query.data) return <p className="text-ink-muted">Loading...</p>
 
-  const template = query.data.data.find((t) => t.garment_type === chosen) ?? query.data.data[0]!
+  return (
+    <section className="space-y-4">
+      <h1 className="text-2xl font-semibold">Process templates</h1>
+      <div className="card overflow-x-auto">
+        <table className="w-full">
+          <thead>
+            <tr>
+              {['Garment type', 'Stages', 'Version', ''].map((h, i) => (
+                <th key={i} className={th}>
+                  {h}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {query.data.data.map((t) => (
+              <tr key={t.garment_type} className="border-t border-line">
+                <td className={td}>{t.label}</td>
+                <td className={td}>{t.stages.map((s) => s.label).join(', ')}</td>
+                <td className={td}>{t.changed ? 'Changed' : 'Standard'}</td>
+                <td className={`${td} text-right`}>
+                  <Link className="btn btn-secondary whitespace-nowrap" to={`/process-templates/${t.garment_type}`} aria-label={`Open the ${t.label} template`}>
+                    Template
+                  </Link>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  )
+}
+
+/** The design page of one garment type. */
+export function ProcessTemplatePage() {
+  const { type } = useParams()
+  const query = useTemplates()
+
+  if (query.isError) return <p role="alert" className="text-danger">Could not load the template.</p>
+  if (!query.data) return <p className="text-ink-muted">Loading...</p>
+
+  const template = query.data.data.find((t) => t.garment_type === type)
 
   return (
     <section className="space-y-4">
       <header className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-semibold">Process templates</h1>
-        <select className="field w-auto" aria-label="Garment type" value={template.garment_type} onChange={(e) => setChosen(e.target.value)}>
-          {query.data.data.map((t) => (
-            <option key={t.garment_type} value={t.garment_type}>
-              {t.label}
-              {t.changed ? ' (changed)' : ''}
-            </option>
-          ))}
-        </select>
+        <h1 className="text-2xl font-semibold">{template ? `${template.label} template` : 'No such template'}</h1>
+        <Link className="btn btn-secondary" to="/process-templates">
+          Back to the list
+        </Link>
       </header>
-      <Editor key={`${template.garment_type}${JSON.stringify(template.stages)}`} template={template} types={query.data.stage_types} />
+      {template && <Editor key={`${template.garment_type}${JSON.stringify(template.stages)}`} template={template} types={query.data.stage_types} />}
     </section>
   )
 }
@@ -83,7 +125,7 @@ function Editor({ template, types }: { template: Template; types: Record<string,
     >
       <p className="text-ink-muted">A stage can only follow stages listed above it. Orders already planned keep their own copy.</p>
       <div className="overflow-x-auto">
-        <table className="w-full min-w-3xl">
+        <table className="w-full min-w-5xl">
           <thead>
             <tr>
               {['Stage', 'Kind of work', 'Follows', 'Rework goes to', 'Optional', 'Can go outside', ''].map((h, i) => (
@@ -100,10 +142,10 @@ function Editor({ template, types }: { template: Template; types: Record<string,
 
               return (
                 <tr key={stage.key} className="border-t border-line align-top">
-                  <td className={td}>{editable ? <input className="field" aria-label="Stage name" value={stage.label} onChange={(e) => change(i, { label: e.target.value })} /> : stage.label}</td>
+                  <td className={td}>{editable ? <input className="field min-w-52" aria-label="Stage name" value={stage.label} onChange={(e) => change(i, { label: e.target.value })} /> : stage.label}</td>
                   <td className={td}>
                     {editable ? (
-                      <select className="field" aria-label="Kind of work" value={stage.type} onChange={(e) => change(i, { type: e.target.value })}>
+                      <select className="field min-w-44" aria-label="Kind of work" value={stage.type} onChange={(e) => change(i, { type: e.target.value })}>
                         {Object.entries(types).map(([value, label]) => (
                           <option key={value} value={value}>
                             {label}
@@ -115,18 +157,20 @@ function Editor({ template, types }: { template: Template; types: Record<string,
                     )}
                   </td>
                   <td className={td}>
-                    {editable
-                      ? earlier.map((s) => (
-                          <label key={s.key} className="mr-3 inline-flex items-center gap-1 whitespace-nowrap">
-                            <input type="checkbox" checked={stage.after.includes(s.key)} onChange={(e) => change(i, { after: e.target.checked ? [...stage.after, s.key] : stage.after.filter((k) => k !== s.key) })} />
-                            {s.label}
-                          </label>
-                        ))
-                      : stage.after.map(name).join(', ')}
+                    <div className="flex w-56 flex-wrap gap-x-3 gap-y-1">
+                      {editable
+                        ? earlier.map((s) => (
+                            <label key={s.key} className="inline-flex items-center gap-1">
+                              <input type="checkbox" checked={stage.after.includes(s.key)} onChange={(e) => change(i, { after: e.target.checked ? [...stage.after, s.key] : stage.after.filter((k) => k !== s.key) })} />
+                              {s.label}
+                            </label>
+                          ))
+                        : stage.after.map(name).join(', ')}
+                    </div>
                   </td>
                   <td className={td}>
                     {editable ? (
-                      <select className="field" aria-label="Rework goes to" value={stage.rework_to ?? ''} onChange={(e) => change(i, { rework_to: e.target.value || null })}>
+                      <select className="field min-w-44" aria-label="Rework goes to" value={stage.rework_to ?? ''} onChange={(e) => change(i, { rework_to: e.target.value || null })}>
                         <option value="">-</option>
                         {earlier.map((s) => (
                           <option key={s.key} value={s.key}>

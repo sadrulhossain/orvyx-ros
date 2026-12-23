@@ -108,7 +108,7 @@ Menu: Finished goods and scrap. **Receive** `[store_receipts.create]`: material,
 ## 11. Cutting, floor and quality
 These screens need the production licence.
 - **Quotations**: price a style before the order; print the quotation.
-- **Process templates, operations, lines, machines**: set up how a garment type is sewn and which lines exist.
+- **Process templates, operations, lines, machines**: set up how a garment type is sewn and which lines exist. Process templates opens with a list of garment types; **Template** opens that type's stages, **Back to the list** returns.
 - **Line loading**: put an order on a line with a daily target; take it off when finished.
 - **Line setup**: assign machines and operators to the operations of an order on a line.
 - **Shortages**: lists material still missing against each order's plan.
