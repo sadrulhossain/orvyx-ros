@@ -9,7 +9,7 @@ class OrderModuleSeeder extends ModuleSeeder
     {
         return [
             ['title' => 'Merchandising', 'icon' => 'briefcase', 'sort' => 10, 'children' => [
-                ['title' => 'Orders', 'permission' => 'orders.view', 'path' => '/orders', 'icon' => 'file-text', 'sort' => 10],
+                ['title' => 'Orders', 'permission' => 'orders.view', 'path' => '/orders', 'icon' => 'file-text', 'sort' => 20],
             ]],
         ];
     }

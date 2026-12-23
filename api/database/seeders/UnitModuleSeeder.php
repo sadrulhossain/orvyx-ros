@@ -11,7 +11,7 @@ class UnitModuleSeeder extends ModuleSeeder
     {
         return [
             ['title' => 'Master data', 'icon' => 'folder', 'sort' => 20, 'children' => [
-                ['title' => 'Units', 'permission' => 'units.view', 'path' => '/units', 'icon' => 'info', 'sort' => 80],
+                ['title' => 'Units', 'permission' => 'units.view', 'path' => '/units', 'icon' => 'info', 'sort' => 10],
             ]],
         ];
     }

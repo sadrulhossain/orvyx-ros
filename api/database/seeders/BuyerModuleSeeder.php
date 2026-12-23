@@ -9,7 +9,7 @@ class BuyerModuleSeeder extends ModuleSeeder
     {
         return [
             ['title' => 'Master data', 'icon' => 'folder', 'sort' => 20, 'children' => [
-                ['title' => 'Buyers', 'permission' => 'buyers.view', 'path' => '/buyers', 'icon' => 'globe', 'sort' => 40],
+                ['title' => 'Buyers', 'permission' => 'buyers.view', 'path' => '/buyers', 'icon' => 'globe', 'sort' => 100],
             ]],
         ];
     }

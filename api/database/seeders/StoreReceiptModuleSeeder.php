@@ -9,7 +9,7 @@ class StoreReceiptModuleSeeder extends ModuleSeeder
     {
         return [
             ['title' => 'Store', 'icon' => 'box', 'sort' => 30, 'children' => [
-                ['title' => 'Finished goods and scrap', 'permission' => 'store_receipts.view', 'path' => '/store-receipts', 'icon' => 'receipt', 'sort' => 50],
+                ['title' => 'Finished goods and scrap', 'permission' => 'store_receipts.view', 'path' => '/store-receipts', 'icon' => 'receipt', 'sort' => 60],
             ]],
         ];
     }

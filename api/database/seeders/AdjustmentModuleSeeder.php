@@ -9,7 +9,7 @@ class AdjustmentModuleSeeder extends ModuleSeeder
     {
         return [
             ['title' => 'Store', 'icon' => 'box', 'sort' => 30, 'children' => [
-                ['title' => 'Adjustments', 'permission' => 'adjustments.view', 'path' => '/adjustments', 'icon' => 'history', 'sort' => 60],
+                ['title' => 'Adjustments', 'permission' => 'adjustments.view', 'path' => '/adjustments', 'icon' => 'history', 'sort' => 80],
             ]],
         ];
     }

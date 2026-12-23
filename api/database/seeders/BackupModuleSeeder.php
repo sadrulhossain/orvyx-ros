@@ -9,7 +9,7 @@ class BackupModuleSeeder extends ModuleSeeder
     {
         return [
             ['title' => 'Access', 'sort' => 80, 'children' => [
-                ['title' => 'Backups', 'permission' => 'backups.manage', 'path' => '/backups', 'icon' => 'save', 'sort' => 50],
+                ['title' => 'Backups', 'permission' => 'backups.manage', 'path' => '/backups', 'icon' => 'save', 'sort' => 100],
             ]],
         ];
     }

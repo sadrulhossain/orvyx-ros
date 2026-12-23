@@ -9,7 +9,7 @@ class StockModuleSeeder extends ModuleSeeder
     {
         return [
             ['title' => 'Store', 'icon' => 'box', 'sort' => 30, 'children' => [
-                ['title' => 'Stock', 'permission' => 'stock.view', 'path' => '/stock', 'icon' => 'layers', 'sort' => 1],
+                ['title' => 'Stock', 'permission' => 'stock.view', 'path' => '/stock', 'icon' => 'layers', 'sort' => 30],
             ]],
         ];
     }

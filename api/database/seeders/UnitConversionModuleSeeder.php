@@ -12,7 +12,7 @@ class UnitConversionModuleSeeder extends ModuleSeeder
     {
         return [
             ['title' => 'Master data', 'icon' => 'folder', 'sort' => 20, 'children' => [
-                ['title' => 'Unit conversions', 'permission' => 'unit_conversions.view', 'path' => '/unit-conversions', 'icon' => 'history', 'sort' => 90],
+                ['title' => 'Unit conversions', 'permission' => 'unit_conversions.view', 'path' => '/unit-conversions', 'icon' => 'history', 'sort' => 20],
             ]],
         ];
     }

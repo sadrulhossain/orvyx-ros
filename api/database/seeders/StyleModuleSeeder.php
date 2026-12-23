@@ -9,7 +9,7 @@ class StyleModuleSeeder extends ModuleSeeder
     {
         return [
             ['title' => 'Merchandising', 'icon' => 'briefcase', 'sort' => 10, 'children' => [
-                ['title' => 'Styles', 'permission' => 'styles.view', 'path' => '/styles', 'icon' => 'tag', 'sort' => 20],
+                ['title' => 'Styles', 'permission' => 'styles.view', 'path' => '/styles', 'icon' => 'tag', 'sort' => 10],
             ]],
         ];
     }

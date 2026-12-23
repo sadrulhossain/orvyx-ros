@@ -23,14 +23,14 @@ class ProductionModuleSeeder extends ModuleSeeder
         return [
             ['title' => 'Live dashboard', 'permission' => 'analytics.view', 'path' => '/live', 'icon' => 'home', 'sort' => 1],
             ['title' => 'Reports', 'icon' => 'file-text', 'sort' => 60, 'children' => [
-                ['title' => 'Production report', 'permission' => 'floor_reports.production', 'path' => '/floor-reports/production', 'icon' => 'list', 'sort' => 40],
-                ['title' => 'Quality report', 'permission' => 'floor_reports.quality', 'path' => '/floor-reports/quality', 'icon' => 'list', 'sort' => 50],
-                ['title' => 'Fabric report', 'permission' => 'floor_reports.fabric', 'path' => '/floor-reports/fabric', 'icon' => 'list', 'sort' => 60],
-                ['title' => 'Stations report', 'permission' => 'floor_reports.stations', 'path' => '/floor-reports/stations', 'icon' => 'list', 'sort' => 70],
-                ['title' => 'Rework report', 'permission' => 'floor_reports.rework', 'path' => '/floor-reports/rework', 'icon' => 'list', 'sort' => 80],
+                ['title' => 'Production report', 'permission' => 'floor_reports.production', 'path' => '/floor-reports/production', 'icon' => 'list', 'sort' => 20],
+                ['title' => 'Quality report', 'permission' => 'floor_reports.quality', 'path' => '/floor-reports/quality', 'icon' => 'list', 'sort' => 30],
+                ['title' => 'Fabric report', 'permission' => 'floor_reports.fabric', 'path' => '/floor-reports/fabric', 'icon' => 'list', 'sort' => 10],
+                ['title' => 'Stations report', 'permission' => 'floor_reports.stations', 'path' => '/floor-reports/stations', 'icon' => 'list', 'sort' => 50],
+                ['title' => 'Rework report', 'permission' => 'floor_reports.rework', 'path' => '/floor-reports/rework', 'icon' => 'list', 'sort' => 40],
             ]],
             ['title' => 'Operators', 'permission' => 'operators.view', 'path' => '/operators', 'icon' => 'users', 'sort' => 31],
-            ['title' => 'Orders', 'sort' => 10, 'children' => [
+            ['title' => 'Orders', 'sort' => 9, 'children' => [
                 ['title' => 'Quotations', 'permission' => 'quotations.view', 'path' => '/quotations', 'icon' => 'list', 'sort' => 15],
             ]],
             ['title' => 'Planning', 'sort' => 20, 'children' => [

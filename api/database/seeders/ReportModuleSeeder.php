@@ -9,9 +9,9 @@ class ReportModuleSeeder extends ModuleSeeder
     {
         return [
             ['title' => 'Reports', 'icon' => 'file-text', 'sort' => 60, 'children' => [
-                ['title' => 'Stock movement', 'permission' => 'reports.stock_movement', 'path' => '/reports/stock-movement', 'icon' => 'file-text', 'sort' => 10],
-                ['title' => 'Stock age', 'permission' => 'reports.stock_age', 'path' => '/reports/stock-age', 'icon' => 'file-text', 'sort' => 20],
-                ['title' => 'Stock valuation', 'permission' => 'reports.valuation', 'path' => '/reports/valuation', 'icon' => 'file-text', 'sort' => 30],
+                ['title' => 'Stock movement', 'permission' => 'reports.stock_movement', 'path' => '/reports/stock-movement', 'icon' => 'file-text', 'sort' => 60],
+                ['title' => 'Stock age', 'permission' => 'reports.stock_age', 'path' => '/reports/stock-age', 'icon' => 'file-text', 'sort' => 70],
+                ['title' => 'Stock valuation', 'permission' => 'reports.valuation', 'path' => '/reports/valuation', 'icon' => 'file-text', 'sort' => 80],
             ]],
         ];
     }

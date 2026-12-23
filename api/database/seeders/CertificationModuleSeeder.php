@@ -11,7 +11,7 @@ class CertificationModuleSeeder extends ModuleSeeder
     {
         return [
             ['title' => 'Master data', 'icon' => 'folder', 'sort' => 20, 'children' => [
-                ['title' => 'Certifications', 'permission' => 'certifications.view', 'path' => '/certifications', 'icon' => 'shield', 'sort' => 100],
+                ['title' => 'Certifications', 'permission' => 'certifications.view', 'path' => '/certifications', 'icon' => 'shield', 'sort' => 60],
             ]],
         ];
     }

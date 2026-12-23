@@ -9,7 +9,7 @@ class AuditModuleSeeder extends ModuleSeeder
     {
         return [
             ['title' => 'Access', 'sort' => 80, 'children' => [
-                ['title' => 'Audit log', 'permission' => 'audit.view', 'path' => '/audit-log', 'icon' => 'history', 'sort' => 50],
+                ['title' => 'Audit log', 'permission' => 'audit.view', 'path' => '/audit-log', 'icon' => 'history', 'sort' => 90],
             ]],
         ];
     }

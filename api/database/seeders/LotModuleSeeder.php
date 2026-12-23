@@ -9,7 +9,7 @@ class LotModuleSeeder extends ModuleSeeder
     {
         return [
             ['title' => 'Store', 'icon' => 'box', 'sort' => 30, 'children' => [
-                ['title' => 'Lots', 'permission' => 'lots.view', 'path' => '/lots', 'icon' => 'box', 'sort' => 10],
+                ['title' => 'Lots', 'permission' => 'lots.view', 'path' => '/lots', 'icon' => 'box', 'sort' => 20],
             ]],
         ];
     }

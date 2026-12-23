@@ -12,7 +12,7 @@ class DesignationModuleSeeder extends ModuleSeeder
     {
         return [
             ['title' => 'Access', 'sort' => 80, 'children' => [
-                ['title' => 'Designations', 'permission' => 'designations.view', 'path' => '/designations', 'icon' => 'list', 'sort' => 14],
+                ['title' => 'Designations', 'permission' => 'designations.view', 'path' => '/designations', 'icon' => 'list', 'sort' => 40],
             ]],
         ];
     }

@@ -11,7 +11,7 @@ class MaterialCategoryModuleSeeder extends ModuleSeeder
     {
         return [
             ['title' => 'Master data', 'icon' => 'folder', 'sort' => 20, 'children' => [
-                ['title' => 'Material categories', 'permission' => 'material_categories.view', 'path' => '/material-categories', 'icon' => 'folder', 'sort' => 50],
+                ['title' => 'Material categories', 'permission' => 'material_categories.view', 'path' => '/material-categories', 'icon' => 'folder', 'sort' => 30],
             ]],
         ];
     }
