@@ -9,8 +9,12 @@ export interface Me {
   is_station?: boolean
   phone?: string | null
   employee_code?: string | null
+  designation_id?: number | null
   designation?: string | null
+  department_id?: number | null
   department?: string | null
+  department_options?: { id: number; name: string }[]
+  designation_options?: { id: number; name: string }[]
   address?: string | null
   image?: { url: string } | null
   roles: string[]

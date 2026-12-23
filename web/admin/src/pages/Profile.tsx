@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ApiError } from '@orvyx/api-client'
 import { api } from '../api'
 import { useAuth } from '../auth/store'
@@ -22,9 +22,16 @@ export function ProfilePage() {
 
   const update = (body: Record<string, unknown>) => api.request('PATCH', '/v1/me', { body }) as Promise<{ data: Me }>
 
-  const detailKeys = ['name', 'email', 'phone', 'employee_code', 'designation', 'department', 'address'] as const
+  const detailKeys = ['name', 'email', 'phone', 'employee_code', 'designation_id', 'department_id', 'address'] as const
   const fromUser = () => Object.fromEntries(detailKeys.map((k) => [k, String((user as unknown as Record<string, unknown> | null)?.[k] ?? '')])) as Record<(typeof detailKeys)[number], string>
   const [details, setDetails] = useState(fromUser)
+  // Lists may have changed since sign-in.
+  useEffect(() => {
+    loadUser().catch(() => undefined)
+  }, [])
+  const choices = (rows?: { id: number; name: string }[]) => rows?.map((r) => ({ value: r.id, label: r.name }))
+  const designations = choices(user?.designation_options)
+  const departments = choices(user?.department_options)
   const [confirmPassword, setConfirmPassword] = useState('')
   const [nameErrors, setNameErrors] = useState<Record<string, string>>({})
   const emailChanged = details.email !== (user?.email ?? '')
@@ -80,8 +87,8 @@ export function ProfilePage() {
         )}
         <FormField label="Phone" name="phone" value={details.phone} error={nameErrors.phone} onChange={(v) => setDetails((d) => ({ ...d, phone: String(v) }))} />
         <FormField label="Employee code" name="employee_code" value={details.employee_code} error={nameErrors.employee_code} onChange={(v) => setDetails((d) => ({ ...d, employee_code: String(v) }))} />
-        <FormField label="Designation" name="designation" value={details.designation} error={nameErrors.designation} onChange={(v) => setDetails((d) => ({ ...d, designation: String(v) }))} />
-        <FormField label="Department" name="department" value={details.department} error={nameErrors.department} onChange={(v) => setDetails((d) => ({ ...d, department: String(v) }))} />
+        <FormField label="Designation" name="designation_id" type="select" options={designations} value={details.designation_id} error={nameErrors.designation_id} onChange={(v) => setDetails((d) => ({ ...d, designation_id: String(v) }))} />
+        <FormField label="Department" name="department_id" type="select" options={departments} value={details.department_id} error={nameErrors.department_id} onChange={(v) => setDetails((d) => ({ ...d, department_id: String(v) }))} />
         <FormField label="Address" name="address" type="textarea" value={details.address} error={nameErrors.address} onChange={(v) => setDetails((d) => ({ ...d, address: String(v) }))} />
         <button type="submit" disabled={rename.isPending} className={save}>
           Save
@@ -100,7 +107,7 @@ export function ProfilePage() {
       >
         <h2 className="text-lg font-semibold">Password</h2>
         <FormField label="Current password" name="current_password" type="password" value={pw.current_password} error={pwErrors.current_password} onChange={setField('current_password')} />
-        <FormField label="New password" name="password" type="password" hint="At least 12 characters." value={pw.password} error={pwErrors.password} onChange={setField('password')} />
+        <FormField label="New password" name="password" type="password" hint="At least 8 characters." value={pw.password} error={pwErrors.password} onChange={setField('password')} />
         <FormField label="Confirm new password" name="password_confirmation" type="password" value={pw.password_confirmation} error={pwErrors.password_confirmation} onChange={setField('password_confirmation')} />
         <button type="submit" disabled={change.isPending} className={save}>
           Change password

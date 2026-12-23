@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Models\Department;
+use App\Models\Designation;
 use App\Models\User;
 use App\Services\MediaService;
 use App\Support\Licence;
@@ -38,13 +40,28 @@ class MeController extends Controller
                 'is_station' => (bool) $user->is_station,
                 'phone' => $user->phone,
                 'employee_code' => $user->employee_code,
-                'designation' => $user->designation,
-                'department' => $user->department,
+                'designation_id' => $user->designation_id,
+                'designation' => $user->designation?->name,
+                'department_id' => $user->department_id,
+                'department' => $user->department?->name,
                 'address' => $user->address,
+                // Choices for one's own profile: the active entries, and the one already chosen.
+                'department_options' => $this->choices(Department::class, $user->department_id),
+                'designation_options' => $this->choices(Designation::class, $user->designation_id),
                 'image' => app(MediaService::class)->describe($user->image),
                 'roles' => $user->getRoleNames()->sort()->values(),
                 'permissions' => $permissions,
             ],
         ]);
+    }
+
+    /**
+     * @param  class-string<Department|Designation>  $model
+     * @return list<array{id: int, name: string}>
+     */
+    private function choices(string $model, ?int $current): array
+    {
+        return array_values($model::query()->where('active', true)->orWhere('id', $current)->orderBy('name')->get()
+            ->map(fn (Department|Designation $row) => ['id' => (int) $row->id, 'name' => (string) $row->getAttribute('name')])->all());
     }
 }

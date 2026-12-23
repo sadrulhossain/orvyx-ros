@@ -132,7 +132,7 @@ These screens need the production licence.
 - Alerts (low stock, overdue invoices) appear under the bell for users who hold the alert permission.
 
 ## 14. Administration
-- **Users and roles**: one account per person, with name, email, phone, employee code, designation, department, address and a photo (JPEG, PNG or WebP). Anyone allowed to edit users can change all of these for any user; only a superadmin can edit a superadmin account. A role is a set of permissions; a user can give others only permissions they hold. The superadmin cannot be deleted or suspended. The Permissions menu (Access) lists every permission, what it allows and which roles hold it; anyone with `permissions.update` picks a role there, ticks what it may do and saves (only permissions they hold themselves).
+- **Users and roles**: one account per person, with name, email, phone, employee code, designation and department (picked from lists kept in the Designations and Departments menus under Access), address and a photo (JPEG, PNG or WebP). Anyone allowed to edit users can change all of these for any user; only a superadmin can edit a superadmin account. A role is a set of permissions; a user can give others only permissions they hold. The superadmin cannot be deleted or suspended. The Permissions menu (Access) lists every permission, what it allows and which roles hold it; anyone with `permissions.update` picks a role there, ticks what it may do and saves (only permissions they hold themselves).
 - **Menus**: rename, reorder or hide menu entries; they cannot be created or deleted.
 - **Settings**: factory name, address, logo and other options. Secrets are write-only.
 - **Backups** `[backups.manage]`: make, list and verify backups. Restoring is in RESTORE.md.

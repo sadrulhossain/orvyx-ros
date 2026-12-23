@@ -19,7 +19,7 @@ class StoreUserRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
-            'password' => ['required', 'string', 'min:12', 'max:255'],
+            'password' => ['required', 'string', 'min:8', 'max:255'],
             'is_station' => ['sometimes', 'boolean'],
             ...UserProfile::rules(),
             'pin' => ['sometimes', 'nullable', 'string', 'regex:/^\d{4,6}$/'],

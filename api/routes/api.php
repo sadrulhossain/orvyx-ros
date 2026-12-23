@@ -16,6 +16,8 @@ use App\Http\Controllers\Api\V1\CuttingController;
 use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\DefectCodeController;
 use App\Http\Controllers\Api\V1\DeliveryController;
+use App\Http\Controllers\Api\V1\DepartmentController;
+use App\Http\Controllers\Api\V1\DesignationController;
 use App\Http\Controllers\Api\V1\DispatchController;
 use App\Http\Controllers\Api\V1\FloorController;
 use App\Http\Controllers\Api\V1\FloorReportController;
@@ -274,6 +276,10 @@ Route::prefix('v1')->group(function (): void {
         Route::delete('users/{user}/pin', [PinController::class, 'destroy']);
         Route::get('reports/{report}', [ReportController::class, 'show']);
         Route::get('reports/{report}/export', [ReportController::class, 'export']);
+        Route::get('departments/options', [DepartmentController::class, 'options']);
+        Route::apiResource('departments', DepartmentController::class);
+        Route::get('designations/options', [DesignationController::class, 'options']);
+        Route::apiResource('designations', DesignationController::class);
         // <make:module routes> new modules register their routes above this line
     });
 

@@ -8,7 +8,7 @@ use Illuminate\Validation\Rule;
 class UserProfile
 {
     /** Attribute names saved from a request. */
-    public const FIELDS = ['phone', 'employee_code', 'designation', 'department', 'address'];
+    public const FIELDS = ['phone', 'employee_code', 'designation_id', 'department_id', 'address'];
 
     /**
      * @return array<string, mixed>
@@ -18,8 +18,8 @@ class UserProfile
         return [
             'phone' => ['sometimes', 'nullable', 'string', 'max:40'],
             'employee_code' => ['sometimes', 'nullable', 'string', 'max:40', Rule::unique('users', 'employee_code')->ignore($ignoreUser)],
-            'designation' => ['sometimes', 'nullable', 'string', 'max:120'],
-            'department' => ['sometimes', 'nullable', 'string', 'max:120'],
+            'designation_id' => ['sometimes', 'nullable', 'integer', Rule::exists('designations', 'id')],
+            'department_id' => ['sometimes', 'nullable', 'integer', Rule::exists('departments', 'id')],
             'address' => ['sometimes', 'nullable', 'string', 'max:1000'],
         ];
     }

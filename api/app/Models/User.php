@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Contracts\Attachable;
 use App\Models\Concerns\Auditable;
 use App\Models\Concerns\HasAttachments;
@@ -10,6 +9,7 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -19,7 +19,13 @@ use Laravel\Passport\RefreshToken;
 use Laravel\Passport\Token;
 use Spatie\Permission\Traits\HasRoles;
 
-#[Fillable(['name', 'email', 'password', 'is_station', 'phone', 'employee_code', 'designation', 'department', 'address'])]
+/**
+ * @property int|null $department_id
+ * @property int|null $designation_id
+ * @property-read Department|null $department
+ * @property-read Designation|null $designation
+ */
+#[Fillable(['name', 'email', 'password', 'is_station', 'phone', 'employee_code', 'designation_id', 'department_id', 'address'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements Attachable, OAuthenticatable
 {
@@ -67,5 +73,17 @@ class User extends Authenticatable implements Attachable, OAuthenticatable
     public function isSuperadmin(): bool
     {
         return $this->hasRole(config('access.superadmin_role'));
+    }
+
+    /** @return BelongsTo<Department, $this> */
+    public function department(): BelongsTo
+    {
+        return $this->belongsTo(Department::class);
+    }
+
+    /** @return BelongsTo<Designation, $this> */
+    public function designation(): BelongsTo
+    {
+        return $this->belongsTo(Designation::class);
     }
 }
