@@ -366,6 +366,18 @@ return [
             'record' => 'Record station counts and quality checks',
             'assign' => 'Set who records each station',
         ],
+        'departments' => [
+            'view' => 'View Departments',
+            'create' => 'Create Departments',
+            'update' => 'Edit Departments',
+            'delete' => 'Delete Departments',
+        ],
+        'designations' => [
+            'view' => 'View Designations',
+            'create' => 'Create Designations',
+            'update' => 'Edit Designations',
+            'delete' => 'Delete Designations',
+        ],
         // <make:module permissions> new modules are added above this line
     ],
 
@@ -381,6 +393,8 @@ return [
             'dashboard.view', 'backups.manage',
             'users.view', 'users.create', 'users.update', 'users.delete',
             'roles.view', 'roles.create', 'roles.update', 'roles.delete', 'permissions.view', 'permissions.update',
+            'departments.view', 'departments.create', 'departments.update', 'departments.delete',
+            'designations.view', 'designations.create', 'designations.update', 'designations.delete',
             'menus.view', 'menus.update',
             'settings.view', 'settings.update',
             'audit.view',

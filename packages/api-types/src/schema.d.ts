@@ -796,6 +796,114 @@ export interface paths {
         patch: operations["delivery.status"];
         trace?: never;
     };
+    "/v1/departments/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** All departments as id and label, for dropdowns */
+        get: operations["department.options"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/departments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Departments */
+        get: operations["departments.index"];
+        put?: never;
+        /** Create a department */
+        post: operations["departments.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/departments/{department}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Show a department */
+        get: operations["departments.show"];
+        /** Update a department */
+        put: operations["departments.update"];
+        post?: never;
+        /** Delete a department */
+        delete: operations["departments.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/designations/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** All designations as id and label, for dropdowns */
+        get: operations["designation.options"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/designations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Designations */
+        get: operations["designations.index"];
+        put?: never;
+        /** Create a designation */
+        post: operations["designations.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/designations/{designation}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Show a designation */
+        get: operations["designations.show"];
+        /** Update a designation */
+        put: operations["designations.update"];
+        post?: never;
+        /** Delete a designation */
+        delete: operations["designations.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/packing-lists/{list}/delivery": {
         parameters: {
             query?: never;
@@ -5315,6 +5423,26 @@ export interface components {
             decided_by?: string | null;
             lines?: string[];
         };
+        /** DepartmentResource */
+        DepartmentResource: {
+            id: number;
+            name: string;
+            active: boolean;
+            /** Format: date-time */
+            created_at: string | null;
+            /** Format: date-time */
+            updated_at: string | null;
+        };
+        /** DesignationResource */
+        DesignationResource: {
+            id: number;
+            name: string;
+            active: boolean;
+            /** Format: date-time */
+            created_at: string | null;
+            /** Format: date-time */
+            updated_at: string | null;
+        };
         /** InvoiceResource */
         InvoiceResource: {
             id: number;
@@ -5967,6 +6095,16 @@ export interface components {
             severity: "minor" | "major" | "critical";
             active?: boolean;
         };
+        /** StoreDepartmentRequest */
+        StoreDepartmentRequest: {
+            name: string;
+            active?: boolean;
+        };
+        /** StoreDesignationRequest */
+        StoreDesignationRequest: {
+            name: string;
+            active?: boolean;
+        };
         /** StoreLineRequest */
         StoreLineRequest: {
             code: string;
@@ -6198,8 +6336,8 @@ export interface components {
             is_station?: boolean;
             phone?: string | null;
             employee_code?: string | null;
-            designation?: string | null;
-            department?: string | null;
+            designation_id?: number | null;
+            department_id?: number | null;
             address?: string | null;
             pin?: string | null;
             roles?: ""[];
@@ -6330,6 +6468,16 @@ export interface components {
             severity?: "minor" | "major" | "critical";
             active?: boolean;
         };
+        /** UpdateDepartmentRequest */
+        UpdateDepartmentRequest: {
+            name?: string;
+            active?: boolean;
+        };
+        /** UpdateDesignationRequest */
+        UpdateDesignationRequest: {
+            name?: string;
+            active?: boolean;
+        };
         /** UpdateLineRequest */
         UpdateLineRequest: {
             code?: string;
@@ -6423,8 +6571,8 @@ export interface components {
             email?: string;
             phone?: string | null;
             employee_code?: string | null;
-            designation?: string | null;
-            department?: string | null;
+            designation_id?: number | null;
+            department_id?: number | null;
             address?: string | null;
             current_password?: string;
             pin?: string;
@@ -6589,8 +6737,8 @@ export interface components {
             is_station?: boolean;
             phone?: string | null;
             employee_code?: string | null;
-            designation?: string | null;
-            department?: string | null;
+            designation_id?: number | null;
+            department_id?: number | null;
             address?: string | null;
             pin?: string | null;
             roles?: ""[];
@@ -6616,10 +6764,10 @@ export interface components {
             is_station: boolean;
             phone: string | null;
             employee_code: string | null;
-            designation: string | null;
-            department: string | null;
             address: string | null;
             image: string | null;
+            department_id: number | null;
+            designation_id: number | null;
         };
         /** UserResource */
         UserResource: {
@@ -6632,7 +6780,9 @@ export interface components {
             is_station: boolean;
             phone: string | null;
             employee_code: string | null;
+            designation_id: number | null;
             designation: string | null;
+            department_id: number | null;
             department: string | null;
             address: string | null;
             image: string;
@@ -9274,6 +9424,414 @@ export interface operations {
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
+        };
+    };
+    "department.options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            label: string;
+                        }[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "departments.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paginated set of `DepartmentResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["DepartmentResource"][];
+                        links: {
+                            first: string | null;
+                            last: string | null;
+                            prev: string | null;
+                            next: string | null;
+                        };
+                        meta: {
+                            current_page: number;
+                            from: number | null;
+                            last_page: number;
+                            /** @description Generated paginator links. */
+                            links: {
+                                url: string | null;
+                                label: string;
+                                active: boolean;
+                            }[];
+                            /** @description Base path for paginator generated URLs. */
+                            path: string | null;
+                            /** @description Number of items shown per page. */
+                            per_page: number;
+                            /** @description Number of the last item in the slice. */
+                            to: number | null;
+                            /** @description Total number of items being paginated. */
+                            total: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "departments.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StoreDepartmentRequest"];
+            };
+        };
+        responses: {
+            /** @description `DepartmentResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["DepartmentResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "departments.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The department ID */
+                department: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `DepartmentResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["DepartmentResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "departments.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The department ID */
+                department: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["UpdateDepartmentRequest"];
+            };
+        };
+        responses: {
+            /** @description `DepartmentResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["DepartmentResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "departments.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The department ID */
+                department: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            /** @description An error */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example Users still have this department. Move them first, or make it inactive.
+                         */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "designation.options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            label: string;
+                        }[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "designations.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paginated set of `DesignationResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["DesignationResource"][];
+                        links: {
+                            first: string | null;
+                            last: string | null;
+                            prev: string | null;
+                            next: string | null;
+                        };
+                        meta: {
+                            current_page: number;
+                            from: number | null;
+                            last_page: number;
+                            /** @description Generated paginator links. */
+                            links: {
+                                url: string | null;
+                                label: string;
+                                active: boolean;
+                            }[];
+                            /** @description Base path for paginator generated URLs. */
+                            path: string | null;
+                            /** @description Number of items shown per page. */
+                            per_page: number;
+                            /** @description Number of the last item in the slice. */
+                            to: number | null;
+                            /** @description Total number of items being paginated. */
+                            total: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "designations.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StoreDesignationRequest"];
+            };
+        };
+        responses: {
+            /** @description `DesignationResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["DesignationResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "designations.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The designation ID */
+                designation: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `DesignationResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["DesignationResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "designations.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The designation ID */
+                designation: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["UpdateDesignationRequest"];
+            };
+        };
+        responses: {
+            /** @description `DesignationResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["DesignationResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "designations.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The designation ID */
+                designation: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            /** @description An error */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example Users still have this designation. Move them first, or make it inactive.
+                         */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "dispatch.store": {
@@ -13959,9 +14517,14 @@ export interface operations {
                             is_station: boolean;
                             phone: string | null;
                             employee_code: string | null;
+                            designation_id: number | null;
                             designation: string | null;
+                            department_id: number | null;
                             department: string | null;
                             address: string | null;
+                            /** @description Choices for one's own profile: the active entries, and the one already chosen. */
+                            department_options: unknown[];
+                            designation_options: unknown[];
                             image: string;
                             roles: {
                                 relations: [
@@ -14003,9 +14566,14 @@ export interface operations {
                             is_station: boolean;
                             phone: string | null;
                             employee_code: string | null;
+                            designation_id: number | null;
                             designation: string | null;
+                            department_id: number | null;
                             department: string | null;
                             address: string | null;
+                            /** @description Choices for one's own profile: the active entries, and the one already chosen. */
+                            department_options: unknown[];
+                            designation_options: unknown[];
                             image: string;
                             roles: {
                                 relations: [

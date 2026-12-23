@@ -41,7 +41,7 @@ class UserCsvController extends Controller
         $report = CsvImport::run($file, [
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
-            'password' => ['required', 'string', 'min:12', 'max:255'],
+            'password' => ['required', 'string', 'min:8', 'max:255'],
         ], fn (array $row) => User::query()->create($row), unique: ['email']);
 
         return response()->json(['data' => $report], $report['errors'] === [] ? 200 : 422);

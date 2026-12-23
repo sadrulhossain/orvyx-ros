@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Department;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Queue;
@@ -11,14 +12,14 @@ beforeEach(function (): void {
     Queue::fake();
 });
 
-$details = ['phone' => '01711000000', 'employee_code' => 'E-100', 'designation' => 'Supervisor', 'department' => 'Sewing', 'address' => 'Gazipur'];
+$details = ['phone' => '01711000000', 'employee_code' => 'E-100', 'address' => 'Gazipur'];
 
 it('lets an authorised user change every detail and the photo of another user', function () use ($details): void {
     actingAsRole('manager', ['users.update']);
     $target = User::factory()->create();
 
     $this->patchJson("/api/v1/users/{$target->id}", ['name' => 'New Name', 'email' => 'new@example.test', ...$details])
-        ->assertOk()->assertJsonPath('data.designation', 'Supervisor')->assertJsonPath('data.employee_code', 'E-100');
+        ->assertOk()->assertJsonPath('data.employee_code', 'E-100');
 
     $this->post("/api/v1/users/{$target->id}/image", ['image' => UploadedFile::fake()->image('p.png', 200, 200)], ['Accept' => 'application/json'])
         ->assertOk()->assertJsonPath('data.image.url', fn ($url) => is_string($url) && $url !== '');
@@ -47,7 +48,9 @@ it('lets a user change their own details and photo, and the email with the passw
     $user = User::factory()->create(['password' => 'old-password-123']);
     Passport::actingAs($user, [], 'api');
 
-    $this->patchJson('/api/v1/me', $details)->assertOk()->assertJsonPath('data.department', 'Sewing');
+    $sewing = Department::query()->firstOrCreate(['name' => 'Sewing']);
+    $this->patchJson('/api/v1/me', [...$details, 'department_id' => $sewing->id])->assertOk()->assertJsonPath('data.department', 'Sewing');
+    $this->patchJson('/api/v1/me', ['department_id' => 999999])->assertUnprocessable();
     $this->patchJson('/api/v1/me', ['email' => 'mine@example.test'])->assertUnprocessable();
     $this->patchJson('/api/v1/me', ['email' => 'mine@example.test', 'current_password' => 'old-password-123'])->assertOk()->assertJsonPath('data.email', 'mine@example.test');
 

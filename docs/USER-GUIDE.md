@@ -13,7 +13,7 @@ How the store and purchasing office use the application. Every operation step by
 | Job | Where | Who approves |
 |-----|-------|--------------|
 | Plan an order | Orders: breakdown, bill of materials, order plan | - |
-| Ask to buy | Requisitions | Store manager or general manager |
+| Ask to buy | Requisitions | Merchandiser, purchase officer or store manager |
 | Buy | Purchase orders | General manager |
 | Receive goods | Check-in; goods enter stock on approval | Store manager |
 | Inspect, move, return to supplier | Lots | - |

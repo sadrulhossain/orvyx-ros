@@ -182,5 +182,7 @@ export const masterData: CrudConfig[] = [
     [pick('from_unit_id', 'One', 'units'), { name: 'factor', label: 'Equals', required: true, hint: 'Up to 8 decimals.' }, pick('to_unit_id', 'Of this unit', 'units')],
     { search: false, rowLabel: (r) => `${String(r.from)} to ${String(r.to)}` },
   ),
+  lookup('departments', 'Departments', 'Department', [nameColumn, activeColumn], [name, activeField], { filters: [activeFilter] }),
+  lookup('designations', 'Designations', 'Designation', [nameColumn, activeColumn], [name, activeField], { filters: [activeFilter] }),
   lookup('certifications', 'Certifications', 'Certification', [nameColumn, activeColumn], [name, activeField], { filters: [activeFilter] }),
 ]

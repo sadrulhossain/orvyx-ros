@@ -33,7 +33,7 @@ class UserController extends Controller
         Gate::authorize('viewAny', User::class);
 
         return UserResource::collection(
-            UserList::query($request)->with('roles')->paginate(ListQuery::perPage($request))->withQueryString(),
+            UserList::query($request)->with(['roles', 'department', 'designation'])->paginate(ListQuery::perPage($request))->withQueryString(),
         );
     }
 

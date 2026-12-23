@@ -26,7 +26,7 @@ class UpdateProfileRequest extends FormRequest
             ...UserProfile::rules($this->user()),
             'current_password' => ['required_with:password,pin,email', 'string', 'current_password:api'],
             'pin' => ['sometimes', 'string', 'regex:/^\d{4,6}$/'],
-            'password' => ['sometimes', 'string', 'min:12', 'max:255', 'confirmed', 'different:current_password'],
+            'password' => ['sometimes', 'string', 'min:8', 'max:255', 'confirmed', 'different:current_password'],
         ];
     }
 }

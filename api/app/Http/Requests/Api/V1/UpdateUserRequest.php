@@ -19,7 +19,7 @@ class UpdateUserRequest extends FormRequest
         return [
             'name' => ['sometimes', 'required', 'string', 'max:120'],
             'email' => ['sometimes', 'required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($this->route('user'))],
-            'password' => ['sometimes', 'nullable', 'string', 'min:12', 'max:255'],
+            'password' => ['sometimes', 'nullable', 'string', 'min:8', 'max:255'],
             'is_station' => ['sometimes', 'boolean'],
             ...UserProfile::rules($this->route('user')),
             'pin' => ['sometimes', 'nullable', 'string', 'regex:/^\d{4,6}$/'],
