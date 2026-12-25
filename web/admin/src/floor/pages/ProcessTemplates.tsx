@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, useNavigate, useParams } from 'react-router'
 import { api } from '../../api'
 import { useAuth } from '../../auth/store'
 import { IconButton } from '../../components/IconButton'
@@ -77,6 +77,7 @@ export function ProcessTemplatesPage() {
 /** The design page of one garment type. */
 export function ProcessTemplatePage() {
   const { type } = useParams()
+  const go = useNavigate()
   const query = useTemplates()
 
   if (query.isError) return <p role="alert" className="text-danger">Could not load the template.</p>
@@ -88,9 +89,19 @@ export function ProcessTemplatePage() {
     <section className="space-y-4">
       <header className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-semibold">{template ? `${template.label} template` : 'No such template'}</h1>
-        <Link className="btn btn-secondary" to="/process-templates">
-          Back to the list
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <select className="field !w-56" aria-label="Template" value={template?.garment_type ?? ''} onChange={(e) => go(`/process-templates/${e.target.value}`)}>
+            {!template && <option value="">Choose a template</option>}
+            {query.data.data.map((t) => (
+              <option key={t.garment_type} value={t.garment_type}>
+                {t.label}
+              </option>
+            ))}
+          </select>
+          <Link className="btn btn-secondary" to="/process-templates">
+            Back to the list
+          </Link>
+        </div>
       </header>
       {template && <Editor key={`${template.garment_type}${JSON.stringify(template.stages)}`} template={template} types={query.data.stage_types} />}
     </section>

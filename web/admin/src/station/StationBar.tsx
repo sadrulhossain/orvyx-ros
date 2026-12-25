@@ -5,6 +5,7 @@ import { useAuth } from '../auth/store'
 import { IconButton } from '../components/IconButton'
 import { showError } from '../merch/data'
 import { useBatch, type Batch } from './batch'
+import { PasswordInput } from '../components/PasswordInput'
 
 /** Shown on shared store computers only: who is entering, or a place to say so. */
 export function StationBar() {
@@ -69,10 +70,10 @@ export function StationBar() {
               ))}
             </select>
           </label>
-          <label>
-            <span className="text-sm text-ink-muted">PIN</span>
-            <input className="field !w-28" type="password" inputMode="numeric" autoComplete="off" required maxLength={6} value={pin} onChange={(e) => setPin(e.target.value)} />
-          </label>
+          <div>
+            <label htmlFor="station-pin" className="block text-sm text-ink-muted">PIN</label>
+            <PasswordInput id="station-pin" noun="PIN" wrapperClassName="w-28" className="field" inputMode="numeric" autoComplete="off" required maxLength={6} value={pin} onChange={(e) => setPin(e.target.value)} />
+          </div>
           <IconButton type="submit" showText variant="primary" icon="check" label="Start" />
         </form>
       )}
