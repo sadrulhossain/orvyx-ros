@@ -29,3 +29,21 @@ it('goes from the list to a template and back', async () => {
   fireEvent.click(screen.getByRole('link', { name: 'Back to the list' }))
   expect(await screen.findByRole('heading', { name: 'Process templates' })).toBeTruthy()
 })
+
+it('switches to another template from the dropdown', async () => {
+  const data = [['polo', 'Polo shirt'], ['shirt', 'Shirt']].map(([garment_type, label]) => ({ garment_type, label, changed: false, stages: [] }))
+  vi.mocked(api.request).mockResolvedValue({ data, stage_types: {} })
+  render(
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <MemoryRouter initialEntries={['/process-templates/polo']}>
+        <Routes>
+          <Route path="/process-templates/:type" element={<ProcessTemplatePage />} />
+        </Routes>
+      </MemoryRouter>
+    </QueryClientProvider>,
+  )
+
+  fireEvent.change(await screen.findByRole('combobox', { name: 'Template' }), { target: { value: 'shirt' } })
+
+  expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Shirt template')
+})
