@@ -39,5 +39,6 @@ Tick a phase only when it is finished and committed. Each phase has its own bran
 | [x] | RS19 | Optional demo data seeders (buyers, suppliers, materials, colours, sizes, floor setup, machines, operations), run separately and not part of db:seed | 0.5 | `feature/phase-rs19-demo-master-data-seeders` |
 | [x] | RS20 | Process templates: list with a button per template opening the design page, back button; wider fields and dropdowns, narrower follow column | 0.5 | `feature/phase-rs20-process-template-list` |
 | [x] | RS21 | Submenus ordered by process sequence, applied to existing installs too | 0.25 | `feature/phase-rs21-menu-process-order` |
+| [x] | RS22 | Quotations moved between Styles and Orders in the Merchandising menu | 0.1 | `feature/phase-rs22-menu-style-quotation-order` |
 
 Before RI2: collect blank factory forms (requisition slip, challan, GRN, invoice).

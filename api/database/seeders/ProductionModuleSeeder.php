@@ -30,7 +30,7 @@ class ProductionModuleSeeder extends ModuleSeeder
                 ['title' => 'Rework report', 'permission' => 'floor_reports.rework', 'path' => '/floor-reports/rework', 'icon' => 'list', 'sort' => 40],
             ]],
             ['title' => 'Operators', 'permission' => 'operators.view', 'path' => '/operators', 'icon' => 'users', 'sort' => 31],
-            ['title' => 'Orders', 'sort' => 9, 'children' => [
+            ['title' => 'Merchandising', 'icon' => 'briefcase', 'sort' => 10, 'children' => [
                 ['title' => 'Quotations', 'permission' => 'quotations.view', 'path' => '/quotations', 'icon' => 'list', 'sort' => 15],
             ]],
             ['title' => 'Planning', 'sort' => 20, 'children' => [
