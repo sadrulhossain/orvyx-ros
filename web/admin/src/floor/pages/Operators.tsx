@@ -4,6 +4,7 @@ import { useAuth } from '../../auth/store'
 import { FormField } from '../../components/FormField'
 import { useData } from '../components/fields'
 import { Section, td, th, useSave } from '../components/shared'
+import { PasswordInput } from '../../components/PasswordInput'
 
 interface Operator {
   id: number
@@ -58,10 +59,10 @@ export function OperatorsPage() {
             <div className="w-64">
               <FormField label="Name" name="name" required value={form.name} onChange={(v) => setForm({ ...form, name: String(v) })} />
             </div>
-            <label className="block">
-              <span className="block text-sm font-semibold">PIN (4 to 8 digits)</span>
-              <input className="input w-40" type="password" inputMode="numeric" required pattern="\d{4,8}" autoComplete="new-password" value={form.pin} onChange={(e) => setForm({ ...form, pin: e.target.value })} />
-            </label>
+            <div>
+              <label htmlFor="new-operator-pin" className="block text-sm font-semibold">PIN (4 to 8 digits)</label>
+              <PasswordInput id="new-operator-pin" noun="PIN" wrapperClassName="w-40" className="input" inputMode="numeric" required pattern="\d{4,8}" autoComplete="new-password" value={form.pin} onChange={(e) => setForm({ ...form, pin: e.target.value })} />
+            </div>
             <button type="submit" className="btn btn-primary" disabled={add.isPending}>
               Add operator
             </button>
@@ -97,7 +98,7 @@ export function OperatorsPage() {
                                 change.mutate({ id: o.id, body: { pin: reset.pin } })
                               }}
                             >
-                              <input className="input w-32" type="password" inputMode="numeric" required pattern="\d{4,8}" autoFocus autoComplete="new-password" aria-label={`New PIN for ${o.name}`} value={reset.pin} onChange={(e) => setReset({ id: o.id, pin: e.target.value })} />
+                              <PasswordInput noun="PIN" wrapperClassName="w-32" className="input" inputMode="numeric" required pattern="\d{4,8}" autoFocus autoComplete="new-password" aria-label={`New PIN for ${o.name}`} value={reset.pin} onChange={(e) => setReset({ id: o.id, pin: e.target.value })} />
                               <button type="submit" className="btn btn-primary">
                                 Save PIN
                               </button>

@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { api } from '../api'
 import { IconButton } from '../components/IconButton'
+import { PasswordInput } from '../components/PasswordInput'
 import { toast } from '../components/Toast'
 import { showError } from '../merch/data'
 
@@ -25,14 +26,14 @@ export function PinForm() {
     <form className="card grid gap-3 p-4" onSubmit={(e) => void save(e)} aria-label="Store PIN">
       <h2 className="text-lg font-semibold">Store PIN</h2>
       <p className="text-sm text-ink-muted">4 to 6 digits, used on shared store computers to record entries in your name.</p>
-      <label>
-        <span className="text-sm text-ink-muted">New PIN</span>
-        <input className="field" type="password" inputMode="numeric" autoComplete="off" required maxLength={6} value={pin} onChange={(e) => setPin(e.target.value)} />
-      </label>
-      <label>
-        <span className="text-sm text-ink-muted">Your password</span>
-        <input className="field" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
-      </label>
+      <div>
+        <label htmlFor="store-pin" className="text-sm text-ink-muted">New PIN</label>
+        <PasswordInput id="store-pin" noun="PIN" className="field" inputMode="numeric" autoComplete="off" required maxLength={6} value={pin} onChange={(e) => setPin(e.target.value)} />
+      </div>
+      <div>
+        <label htmlFor="store-pin-password" className="text-sm text-ink-muted">Your password</label>
+        <PasswordInput id="store-pin-password" className="field" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+      </div>
       <div className="flex justify-end">
         <IconButton type="submit" showText variant="primary" icon="save" label="Save PIN" />
       </div>
