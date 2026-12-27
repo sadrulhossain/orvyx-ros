@@ -103,6 +103,13 @@ it('shows all lines side by side for a day with a total', function () {
         ->assertJsonCount(5, 'data.lines')
         ->assertJsonPath('data.total', 370)
         ->assertJsonPath('data.lines.0.cells.9', 100);
+
+    // Another order's pieces that day are left out when one order is asked for.
+    $other = floorOrder($this, $this->f, [[$this->f['red'], $this->f['m'], 100]], 'PO-O');
+    HourlyCount::firstOrFail()->replicate()->fill(['order_id' => $other, 'quantity' => 5])->save();
+
+    $this->getJson("/api/v1/hourly-report/daily?date=2026-12-21&order_id={$this->order}")->assertOk()->assertJsonPath('data.total', 370);
+    $this->getJson("/api/v1/hourly-report/daily?date=2026-12-21&order_id={$other}")->assertOk()->assertJsonCount(1, 'data.lines')->assertJsonPath('data.total', 5);
 });
 
 it('keeps what a later learning phase needs with every count', function () {

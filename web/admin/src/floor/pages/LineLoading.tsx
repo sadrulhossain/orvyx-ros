@@ -6,6 +6,8 @@ import { useAuth } from '../../auth/store'
 import { FormField } from '../../components/FormField'
 import { IconButton } from '../../components/IconButton'
 import { Section, td, th, useSave } from '../components/shared'
+import { OrderPicker } from '../../components/OrderPicker'
+import { useOrderChoice } from '../../lib/orderChoice'
 import { today } from '../lib/orders'
 
 interface Allocation {
@@ -37,6 +39,11 @@ export function LineLoadingPage() {
   })
   const remove = useSave((id: number) => api.request('DELETE', `/v1/line-allocations/${id}` as never), 'Taken off the line')
 
+  const chosen = useOrderChoice((s) => s.order)
+  const shown = (board.data?.lines ?? [])
+    .map((line) => ({ ...line, allocations: line.allocations.filter((a) => a.order_id === chosen?.id) }))
+    .filter((line) => line.allocations.length > 0)
+
   return (
     <section className="space-y-4">
       <header className="flex flex-wrap items-end justify-between gap-2">
@@ -52,15 +59,17 @@ export function LineLoadingPage() {
         </p>
       )}
 
-      {board.data && can('line_loading.create') && <LoadForm board={board.data} />}
+      <OrderPicker orders={board.data ? [...board.data.orders, ...board.data.lines.flatMap((l) => l.allocations.map((a) => ({ id: a.order_id, number: a.order_number })))] : []} />
+      {!chosen && <p className="text-ink-muted">Choose an order to see and load its lines.</p>}
+
+      {board.data && chosen && can('line_loading.create') && board.data.orders.some((o) => o.id === chosen.id) && <LoadForm key={chosen.id} board={board.data} orderId={chosen.id} />}
 
       {board.data?.lines.length === 0 && <p className="text-ink-muted">No active lines. Add sections and lines under Floor setup.</p>}
 
-      {board.data?.lines.map((line) => (
+      {chosen && board.data && board.data.lines.length > 0 && shown.length === 0 && <p className="text-ink-muted">This order is not on a line yet.</p>}
+
+      {shown.map((line) => (
         <Section key={line.id} title={`${line.code} - ${line.name}`} actions={<span className="text-ink-muted">{`${line.section_name}, ${line.workers} workers`}</span>}>
-          {line.allocations.length === 0 ? (
-            <p className="text-ink-muted">Free.</p>
-          ) : (
             <div className="overflow-x-auto">
               <table className="w-full">
                 <thead>
@@ -97,19 +106,18 @@ export function LineLoadingPage() {
                 </tbody>
               </table>
             </div>
-          )}
         </Section>
       ))}
     </section>
   )
 }
 
-function LoadForm({ board }: { board: Board }) {
-  const empty = { order_id: '', stage_key: '', line_id: '', quantity: '', start_date: today(), efficiency_percent: String(board.default_efficiency_percent), hourly_target: '' }
+function LoadForm({ board, orderId }: { board: Board; orderId: number }) {
+  const order = board.orders.find((o) => o.id === orderId)
+  const empty = { order_id: String(orderId), stage_key: '', line_id: '', quantity: String(order?.quantity ?? ''), start_date: today(), efficiency_percent: String(board.default_efficiency_percent), hourly_target: '' }
   const [values, setValues] = useState(empty)
   const set = (name: keyof typeof empty, value: unknown) => setValues((v) => ({ ...v, [name]: String(value) }))
 
-  const order = board.orders.find((o) => String(o.id) === values.order_id)
   const stage = order?.stages.find((s) => s.key === values.stage_key)
   const lines = board.lines.filter((l) => !stage || l.stage_type === stage.type)
 
@@ -120,7 +128,7 @@ function LoadForm({ board }: { board: Board }) {
   )
 
   return (
-    <Section title="Load an order">
+    <Section title={`Load ${order?.number}`}>
       <form
         className="space-y-3"
         noValidate
@@ -130,14 +138,6 @@ function LoadForm({ board }: { board: Board }) {
         }}
       >
         <div className="grid gap-3 sm:grid-cols-4">
-          <FormField
-            label="Order"
-            name="order_id"
-            type="select"
-            value={values.order_id}
-            options={board.orders.map((o) => ({ value: o.id, label: `${o.number} (${o.quantity} pcs, due ${o.delivery_date})` }))}
-            onChange={(v) => setValues((x) => ({ ...x, order_id: String(v), stage_key: '', line_id: '', quantity: String(board.orders.find((o) => String(o.id) === v)?.quantity ?? '') }))}
-          />
           <FormField label="Stage" name="stage_key" type="select" value={values.stage_key} options={order?.stages.map((s) => ({ value: s.key, label: s.label }))} onChange={(v) => setValues((x) => ({ ...x, stage_key: String(v), line_id: '' }))} />
           <FormField label="Line" name="line_id" type="select" value={values.line_id} options={lines.map((l) => ({ value: l.id, label: `${l.code} - ${l.name}` }))} onChange={(v) => set('line_id', v)} />
           <FormField label="Pieces" name="quantity" value={values.quantity} onChange={(v) => set('quantity', String(v).replace(/\D/g, ''))} />
