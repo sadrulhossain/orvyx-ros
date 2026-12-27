@@ -4,6 +4,8 @@ import { api } from '../../api'
 import { useAuth } from '../../auth/store'
 import { FormField } from '../../components/FormField'
 import { IconButton } from '../../components/IconButton'
+import { OrderPicker } from '../../components/OrderPicker'
+import { useOrderChoice } from '../../lib/orderChoice'
 import { Section, td, th, useSave } from '../components/shared'
 import { today } from '../lib/orders'
 
@@ -57,8 +59,7 @@ const send = (method: 'POST' | 'PATCH' | 'PUT' | 'DELETE', path: string, body?: 
 const digits = (v: unknown) => String(v).replace(/\D/g, '')
 
 export function LineSetupPage() {
-  const can = useAuth((s) => s.can)
-  const [openId, setOpenId] = useState<number | null>(null)
+  const chosen = useOrderChoice((s) => s.order)
   const board = useQuery({ queryKey: ['line-plans'], queryFn: () => get<Board>('/v1/line-plans') })
 
   return (
@@ -71,14 +72,28 @@ export function LineSetupPage() {
         </p>
       )}
 
-      {board.data && can('line_plans.create') && <SetupForm board={board.data} onCreated={setOpenId} />}
+      <OrderPicker orders={board.data ? [...board.data.orders, ...board.data.plans.map((p) => ({ id: p.order_id, number: p.order_number }))] : []} />
+      {!chosen && <p className="text-ink-muted">Choose an order to set up its lines.</p>}
 
-      {board.data && (
-        <Section title="Orders on lines">
-          {board.data.plans.length === 0 ? (
-            <p className="text-ink-muted">No order is set up on a line yet.</p>
-          ) : (
-            <div className="overflow-x-auto">
+      {board.data && chosen && <OrderSetups key={chosen.id} board={board.data} orderId={chosen.id} />}
+    </section>
+  )
+}
+
+function OrderSetups({ board, orderId }: { board: Board; orderId: number }) {
+  const can = useAuth((s) => s.can)
+  const [openId, setOpenId] = useState<number | null>(null)
+  const plans = board.plans.filter((p) => p.order_id === orderId)
+
+  return (
+    <>
+      {can('line_plans.create') && board.orders.some((o) => o.id === orderId) && <SetupForm board={board} orderId={orderId} onCreated={setOpenId} />}
+
+      <Section title="Lines set up">
+        {plans.length === 0 ? (
+          <p className="text-ink-muted">This order is not set up on a line yet.</p>
+        ) : (
+          <div className="overflow-x-auto">
               <table className="w-full">
                 <thead>
                   <tr>
@@ -90,7 +105,7 @@ export function LineSetupPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {board.data.plans.map((p) => (
+                  {plans.map((p) => (
                     <tr key={p.id} className={`border-t border-line ${p.id === openId ? 'bg-primary-50' : ''}`}>
                       <td className={td}>{p.order_number}</td>
                       <td className={td}>{p.line_code}</td>
@@ -106,21 +121,20 @@ export function LineSetupPage() {
                 </tbody>
               </table>
             </div>
-          )}
-        </Section>
-      )}
+        )}
+      </Section>
 
       {openId !== null && <PlanLayout key={openId} id={openId} onGone={() => setOpenId(null)} />}
-    </section>
+    </>
   )
 }
 
-function SetupForm({ board, onCreated }: { board: Board; onCreated: (id: number) => void }) {
-  const empty = { order_id: '', stage_key: '', line_id: '', template_id: '', hourly_target: '', efficiency_percent: String(board.default_efficiency_percent), start_date: today(), end_date: today() }
+function SetupForm({ board, orderId, onCreated }: { board: Board; orderId: number; onCreated: (id: number) => void }) {
+  const empty = { order_id: String(orderId), stage_key: '', line_id: '', template_id: '', hourly_target: '', efficiency_percent: String(board.default_efficiency_percent), start_date: today(), end_date: today() }
   const [values, setValues] = useState(empty)
   const set = (name: keyof typeof empty, value: unknown) => setValues((v) => ({ ...v, [name]: String(value) }))
 
-  const order = board.orders.find((o) => String(o.id) === values.order_id)
+  const order = board.orders.find((o) => o.id === orderId)
   const template = board.templates.find((t) => String(t.id) === values.template_id)
   const stage = order?.stages.find((s) => s.key === (template?.stage_key ?? values.stage_key))
   const lines = board.lines.filter((l) => !stage || l.stage_type === stage.type)
@@ -136,7 +150,7 @@ function SetupForm({ board, onCreated }: { board: Board; onCreated: (id: number)
   )
 
   return (
-    <Section title="Set an order up on a line">
+    <Section title={`Set ${order?.number} up on a line`}>
       <form
         className="space-y-3"
         noValidate
@@ -146,7 +160,6 @@ function SetupForm({ board, onCreated }: { board: Board; onCreated: (id: number)
         }}
       >
         <div className="grid gap-3 sm:grid-cols-4">
-          <FormField label="Order" name="order_id" type="select" value={values.order_id} options={board.orders.map((o) => ({ value: o.id, label: `${o.number} (due ${o.delivery_date})` }))} onChange={(v) => setValues((x) => ({ ...x, order_id: String(v), stage_key: '', line_id: '' }))} />
           <FormField label="Saved setup" name="template_id" type="select" value={values.template_id} hint="Optional. Copies the operations and target of a saved setup." options={board.templates.map((t) => ({ value: t.id, label: t.name }))} onChange={(v) => setValues((x) => ({ ...x, template_id: String(v), stage_key: String(board.templates.find((t) => String(t.id) === v)?.stage_key ?? ''), hourly_target: '', line_id: '' }))} />
           {!template && <FormField label="Stage" name="stage_key" type="select" value={values.stage_key} options={order?.stages.map((s) => ({ value: s.key, label: s.label }))} onChange={(v) => setValues((x) => ({ ...x, stage_key: String(v), line_id: '' }))} />}
           <FormField label="Line" name="line_id" type="select" value={values.line_id} options={lines.map((l) => ({ value: l.id, label: `${l.code} - ${l.name}` }))} onChange={(v) => set('line_id', v)} />

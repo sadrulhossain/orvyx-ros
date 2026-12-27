@@ -88,9 +88,9 @@ class HourlyReportController extends Controller
     public function daily(Request $request): JsonResponse
     {
         Gate::authorize('floor_tracking.view');
-        $data = $request->validate(['date' => ['required', 'date_format:Y-m-d']]);
+        $data = $request->validate(['date' => ['required', 'date_format:Y-m-d'], 'order_id' => ['sometimes', 'integer', 'exists:orders,id']]);
 
-        return response()->json(['data' => $this->report->daily($data['date'], LineScope::ids($request->user()))]);
+        return response()->json(['data' => $this->report->daily($data['date'], LineScope::ids($request->user()), isset($data['order_id']) ? (int) $data['order_id'] : null)]);
     }
 
     /** Mark a finished order as abnormal, so that learning leaves it out */

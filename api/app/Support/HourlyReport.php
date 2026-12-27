@@ -169,10 +169,11 @@ class HourlyReport
      * @param  list<int>|null  $lineIds  only these lines; null for every line
      * @return array<string, mixed>
      */
-    public function daily(string $date, ?array $lineIds = null): array
+    public function daily(string $date, ?array $lineIds = null, ?int $orderId = null): array
     {
         $calendar = $this->calendar();
-        $counts = HourlyCount::query()->where('work_date', $date)->when($lineIds !== null, fn (Builder $q) => $q->whereIn('line_id', $lineIds))->get();
+        $counts = HourlyCount::query()->where('work_date', $date)->when($lineIds !== null, fn (Builder $q) => $q->whereIn('line_id', $lineIds))
+            ->when($orderId !== null, fn (Builder $q) => $q->where('order_id', $orderId))->get();
         $lines = Line::query()->whereIn('id', $counts->pluck('line_id')->unique())->orderBy('code')->get();
 
         $rows = $lines->map(function (Line $line) use ($counts): array {

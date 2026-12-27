@@ -2,6 +2,8 @@ import { useQuery } from '@tanstack/react-query'
 import { useState, type KeyboardEvent } from 'react'
 import { api } from '../../api'
 import { useAuth } from '../../auth/store'
+import { OrderPicker } from '../../components/OrderPicker'
+import { useOrderChoice, type ChosenOrder } from '../../lib/orderChoice'
 import { Section, td, th, useSave } from '../components/shared'
 import { today } from '../lib/orders'
 
@@ -53,24 +55,37 @@ const cellOf = <T,>(cells: Record<string, T> | [], hour: number): T | undefined 
 
 /** The line-wise hourly production report, and every line's day side by side. Entry is keyboard first: Tab across, Enter down. */
 export function HourlyReportPage() {
+  const order = useOrderChoice((s) => s.order)
+  const choices = useQuery({
+    queryKey: ['hourly-choices'],
+    queryFn: async () => ((await api.request('GET', '/v1/hourly-report' as never)) as { data: { setups: Choice[] } }).data.setups,
+  }).data
+
+  return (
+    <section className="space-y-4">
+      <h1 className="text-2xl font-semibold">Hourly report</h1>
+      <OrderPicker orders={(choices ?? []).map((c) => ({ id: c.order_id, number: c.order_number }))} />
+      {!order && <p className="text-ink-muted">Choose an order to see and enter its hourly output.</p>}
+      {order && <OrderHours key={order.id} order={order} choices={choices?.filter((c) => c.order_id === order.id)} />}
+    </section>
+  )
+}
+
+function OrderHours({ order, choices }: { order: ChosenOrder; choices: Choice[] | undefined }) {
   const can = useAuth((s) => s.can)
   const [setupId, setSetupId] = useState('')
   const [date, setDate] = useState(today())
   const [tab, setTab] = useState<'line' | 'daily'>('line')
 
-  const choices = useQuery({
-    queryKey: ['hourly-choices'],
-    queryFn: async () => ((await api.request('GET', '/v1/hourly-report' as never)) as { data: { setups: Choice[] } }).data.setups,
-  }).data
   const report = useQuery({
     queryKey: ['hourly', setupId],
     enabled: setupId !== '',
     queryFn: async () => ((await api.request('GET', `/v1/hourly-report/${setupId}` as never)) as { data: Report }).data,
   }).data
   const daily = useQuery({
-    queryKey: ['hourly-daily', date],
+    queryKey: ['hourly-daily', date, order.id],
     enabled: tab === 'daily',
-    queryFn: async () => ((await api.request('GET', '/v1/hourly-report/daily' as never, { query: { date } as never })) as { data: Daily }).data,
+    queryFn: async () => ((await api.request('GET', '/v1/hourly-report/daily' as never, { query: { date, order_id: order.id } as never })) as { data: Daily }).data,
   }).data
 
   const save = useSave(({ day, hour, value }: { day: string; hour: number; value: string }) => api.request('POST', '/v1/hourly-counts' as never, { body: { order_id: report?.order_id, line_id: report?.line_id, work_date: day, hour, quantity: Number(value) } as never }), 'Saved')
@@ -86,8 +101,7 @@ export function HourlyReportPage() {
   const s = report?.summary
 
   return (
-    <section className="space-y-4">
-      <h1 className="text-2xl font-semibold">Hourly report</h1>
+    <>
       <div className="flex gap-2" role="tablist">
         {(['line', 'daily'] as const).map((t) => (
           <button key={t} type="button" role="tab" aria-selected={tab === t} className={`btn ${tab === t ? 'btn-primary' : 'btn-secondary'}`} onClick={() => setTab(t)}>
@@ -98,11 +112,11 @@ export function HourlyReportPage() {
 
       {tab === 'line' && (
         <>
-          <select className="field max-w-md" aria-label="Order and line" value={setupId} onChange={(e) => setSetupId(e.target.value)}>
-            <option value="">Choose an order and line</option>
+          <select className="field max-w-md" aria-label="Line" value={setupId} onChange={(e) => setSetupId(e.target.value)}>
+            <option value="">Choose a line</option>
             {choices?.map((c) => (
               <option key={c.id} value={c.id}>
-                {c.order_number} on {c.line_code}, {c.start_date} to {c.end_date}
+                {c.line_code}, {c.start_date} to {c.end_date}
               </option>
             ))}
           </select>
@@ -225,6 +239,6 @@ export function HourlyReportPage() {
           )}
         </Section>
       )}
-    </section>
+    </>
   )
 }
