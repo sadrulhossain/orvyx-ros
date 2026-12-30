@@ -7,7 +7,7 @@ How the store and purchasing office use the application. Every operation step by
 2. Users and roles: one account per person.
 3. Master data: units, categories, materials (set a reorder level to be warned), suppliers, buyers. Materials, suppliers and buyers can be loaded from CSV.
 4. Store locations.
-5. Opening stock: Stock, then Import. Columns: material, location, quantity, unit_price (taka), date (YYYY-MM-DD), ownership, order, shade_lot, certification, certificate_number. A material that already has stock history is refused, so a file cannot be loaded twice.
+5. Opening stock: Stock, then Import. Columns: material, location, quantity, unit_price (taka), date (YYYY-MM-DD), ownership, order, shade_lot, certification, certificate_number. Every row needs an order number, or GENERAL for general stock; a blank is refused. A material that already has stock history is refused, so a file cannot be loaded twice.
 
 ## Everyday work
 | Job | Where | Who approves |

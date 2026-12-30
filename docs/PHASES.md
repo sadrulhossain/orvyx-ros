@@ -41,7 +41,7 @@ Tick a phase only when it is finished and committed. Each phase has its own bran
 | [x] | RS21 | Submenus ordered by process sequence, applied to existing installs too | 0.25 | `feature/phase-rs21-menu-process-order` |
 | [x] | RS22 | Quotations moved between Styles and Orders in the Merchandising menu | 0.1 | `feature/phase-rs22-menu-style-quotation-order` |
 | [x] | RS23 | Order picker on the planning screens (line loading, line setup, hourly report, planner list): nothing shown until an order is chosen, then only that order | 0.5 | `feature/phase-rs23-order-picker` |
-| [ ] | RS24 | Every purchasing and store entry, opening stock CSV included, must name an order or General stock | 1.5 | `feature/phase-rs24-order-required` |
+| [x] | RS24 | Every purchasing and store entry, opening stock CSV included, must name an order or General stock | 1.5 | `feature/phase-rs24-order-required` |
 | [ ] | RS25 | Stock balances, ledger, availability and counts per order or General stock | 1 | `feature/phase-rs25-stock-per-order` |
 | [ ] | RS26 | A floor layout per order, copied from the master lines, machines and stations; a machine is still not booked twice | 2 | `feature/phase-rs26-floor-layout-per-order` |
 | [ ] | RS27 | The stock and production reports and their exports per order, user manual | 1 | `feature/phase-rs27-reports-per-order` |

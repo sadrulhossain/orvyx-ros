@@ -73,7 +73,7 @@ export function RequisitionPage() {
           </>
         }
       >
-        {r.order ? `For order ${r.order} · ` : ''}
+        {r.order ? `For order ${r.order} · ` : 'General stock · '}
         {r.needed_by ? `needed by ${r.needed_by} · ` : ''}
         requested by {r.requested_by ?? '-'}
         {r.decided_by ? ` · decided by ${r.decided_by}` : ''} · <strong>{labelOf(REQUISITION_STATUSES, r.status)}</strong>

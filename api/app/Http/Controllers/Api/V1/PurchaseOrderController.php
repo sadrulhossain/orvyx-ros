@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\Api\V1\PurchaseOrderResource;
 use App\Models\PurchaseOrder;
 use App\Support\ListQuery;
+use App\Support\OrderOrGeneral;
 use App\Support\Purchasing;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -46,7 +47,12 @@ class PurchaseOrderController extends Controller
     public function store(Request $request): PurchaseOrderResource
     {
         Gate::authorize('create', PurchaseOrder::class);
-        $data = $request->validate([...$this->rules(), 'requisition_id' => ['sometimes', 'nullable', 'integer', 'exists:requisitions,id']]);
+        // An order made from a requisition takes the requisition's choice unless it names another.
+        $data = OrderOrGeneral::apply($request->validate([
+            ...$this->rules(),
+            ...OrderOrGeneral::rules($request, ! $request->filled('requisition_id')),
+            'requisition_id' => ['sometimes', 'nullable', 'integer', 'exists:requisitions,id'],
+        ]));
 
         return new PurchaseOrderResource(Purchasing::createOrder($data)->load(self::DETAIL));
     }
@@ -56,7 +62,10 @@ class PurchaseOrderController extends Controller
     {
         Gate::authorize('update', $purchaseOrder);
         Purchasing::assertDraft($purchaseOrder);
-        $purchaseOrder->update($request->validate(array_map(fn (array $r) => ['sometimes', ...$r], $this->rules())));
+        $purchaseOrder->update(OrderOrGeneral::apply($request->validate([
+            ...array_map(fn (array $r) => ['sometimes', ...$r], $this->rules()),
+            ...OrderOrGeneral::rules($request, false),
+        ])));
 
         return new PurchaseOrderResource($purchaseOrder->load(self::DETAIL));
     }
@@ -104,7 +113,6 @@ class PurchaseOrderController extends Controller
     {
         return [
             'supplier_id' => ['required', 'integer', 'exists:suppliers,id'],
-            'order_id' => ['nullable', 'integer', 'exists:orders,id'],
             'order_date' => ['required', 'date_format:Y-m-d'],
             'expected_date' => ['nullable', 'date_format:Y-m-d'],
             'ownership' => ['sometimes', Rule::in(['own', 'buyer_nominated'])],

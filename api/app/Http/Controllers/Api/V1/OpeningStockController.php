@@ -23,7 +23,8 @@ class OpeningStockController extends Controller
      * Load opening stock from CSV
      *
      * Columns `material` (code), `location` (code), `quantity`, `unit_price` (taka), `date`, `ownership`, `order`,
-     * `shade_lot`, `certification`, `certificate_number`. Each line becomes one lot. A material that already has
+     * `shade_lot`, `certification`, `certificate_number`. Each line becomes one lot. `order` is an order number, or
+     * `GENERAL` for general stock; it cannot be left blank. A material that already has
      * stock history is refused, so a file cannot be loaded twice. All or nothing.
      */
     public function __invoke(Request $request): JsonResponse
@@ -33,6 +34,12 @@ class OpeningStockController extends Controller
         $location = new CsvLookup(Location::class, 'code');
         $order = new CsvLookup(Order::class, 'number');
         $certification = new CsvLookup(Certification::class, 'name');
+        $general = fn (mixed $value): bool => strcasecmp((string) $value, 'GENERAL') === 0;
+        $known = function (string $attribute, mixed $value, Closure $fail) use ($order, $general): void {
+            if (! $general($value) && $order->id((string) $value) === null) {
+                $fail("No order \"{$value}\". Write GENERAL for general stock.");
+            }
+        };
         $used = array_flip(StockEntry::query()->distinct()->pluck('material_id')->all());
         $unused = function (string $attribute, mixed $value, Closure $fail) use ($material, $used): void {
             if (isset($used[$material->id((string) $value)])) {
@@ -47,14 +54,14 @@ class OpeningStockController extends Controller
             'unit_price' => ['nullable', 'regex:/^\d{1,10}(\.\d{1,4})?$/'],
             'date' => ['required', 'date_format:Y-m-d'],
             'ownership' => ['nullable', Rule::in(array_keys((array) config('inventory.ownership')))],
-            'order' => ['nullable', $order->rule()],
+            'order' => ['required', $known],
             'shade_lot' => ['nullable', 'string', 'max:40'],
             'certification' => ['nullable', $certification->rule()],
             'certificate_number' => ['nullable', 'string', 'max:80'],
-        ], function (array $row) use ($material, $location, $order, $certification): void {
+        ], function (array $row) use ($material, $location, $order, $certification, $general): void {
             Store::openingStock([
                 'material_id' => $material->id($row['material']),
-                'order_id' => $order->id($row['order']),
+                'order_id' => $general($row['order']) ? null : $order->id($row['order']),
                 'ownership' => $row['ownership'] ?? 'own',
                 'shade_lot' => $row['shade_lot'],
                 'certification_id' => $certification->id($row['certification']),

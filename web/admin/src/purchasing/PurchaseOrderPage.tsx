@@ -76,7 +76,7 @@ export function PurchaseOrderPage() {
         {po.expected_date ? ` · expected ${po.expected_date}` : ''}
         {po.currency !== 'BDT' ? ` · ${po.currency}` : ''}
         {po.payment_terms_days != null ? ` · ${po.payment_terms_days} days terms` : ''}
-        {po.order ? ` · for order ${po.order}` : ''}
+        {po.order ? ` · for order ${po.order}` : ' · general stock'}
         {po.requisition && (
           <>
             {' · from '}

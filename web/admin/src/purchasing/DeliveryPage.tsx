@@ -12,6 +12,7 @@ interface Delivery {
   id: number
   number: string
   purchase_order_id: number | null
+  order: string | null
   purchase_order: string | null
   supplier: string | null
   buyer: string | null
@@ -71,6 +72,7 @@ export function DeliveryPage() {
             )}
           </>
         )}
+        {!d.purchase_order ? ` · ${d.order ? `order ${d.order}` : 'general stock'}` : ''}
         {d.challan_number ? ` · challan ${d.challan_number}` : ''}
         {d.invoice ? ` · invoice ${d.invoice}` : ''}
         {d.decided_by ? ` · decided by ${d.decided_by}` : ''} · <strong>{labelOf(DELIVERY_STATUSES, d.status)}</strong>

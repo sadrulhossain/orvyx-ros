@@ -45,7 +45,7 @@ it('gives the same stock and ledger figures after a backup and a test restore', 
     actingAsRole('keeper', ['backups.manage', 'stock.import']);
     $this->post('/api/v1/stock/import', ['file' => UploadedFile::fake()->createWithContent(
         'opening.csv',
-        "material,location,quantity,unit_price,date,ownership,order,shade_lot,certification,certificate_number\nFAB-1,F-01,100,1.25,2026-12-01,,,S1,,\nFAB-1,F-01,40.5,1.30,2026-12-02,,,S2,,",
+        "material,location,quantity,unit_price,date,ownership,order,shade_lot,certification,certificate_number\nFAB-1,F-01,100,1.25,2026-12-01,,GENERAL,S1,,\nFAB-1,F-01,40.5,1.30,2026-12-02,,GENERAL,S2,,",
     )], ['Accept' => 'application/json'])->assertOk();
     $live = Backups::figures();
     expect($live['entries'])->toBe(2)->and($live['total'])->toBe('140.5000');

@@ -25,7 +25,7 @@ beforeEach(function (): void {
 
     $this->enter = fn (string $pin = '4821') => $this->actingAs($this->station, 'api')->postJson('/api/v1/station/batches', ['user_id' => $this->staff->id, 'pin' => $pin]);
 
-    $this->entry = ['destination_type' => 'office', 'destination' => 'Admin office'];
+    $this->entry = ['destination_type' => 'office', 'destination' => 'Admin office', 'general' => true];
 });
 
 it('keeps only a hash of the PIN, out of the audit log too', function (): void {

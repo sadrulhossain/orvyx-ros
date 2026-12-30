@@ -91,7 +91,7 @@ final class Purchasing
             $order->forceFill([
                 'number' => Documents::number('PO', 'purchase_order_numbers'),
                 'status' => 'draft',
-                'order_id' => $attributes['order_id'] ?? $requisition?->order_id,
+                'order_id' => array_key_exists('order_id', $attributes) ? $attributes['order_id'] : $requisition?->order_id,
             ])->save();
 
             if ($requisition !== null) {
