@@ -26,6 +26,8 @@ class StockCountResource extends JsonResource
             'division' => $this->getAttribute('division'),
             'location_id' => $this->getAttribute('location_id'),
             'location' => $this->location?->getAttribute('code'),
+            // Sheets made before counts were per order cover all the stock there.
+            'stock_of' => $this->getAttribute('by_order') ? ($this->order->number ?? 'General stock') : 'All stock',
             'count_date' => $this->count_date->toDateString(),
             'status' => $this->getAttribute('status'),
             'note' => $this->getAttribute('note'),

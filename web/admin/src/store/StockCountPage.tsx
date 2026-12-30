@@ -27,6 +27,7 @@ interface Count {
   number: string
   division: string | null
   location: string | null
+  stock_of: string
   count_date: string
   status: string
   lines: Line[]
@@ -69,7 +70,7 @@ export function StockCountPage() {
         title={`Stock count ${count.number}`}
         actions={<IconButton showText variant="secondary" icon="printer" label="Print count sheet" onClick={() => setPrinting(true)} />}
       >
-        {labelOf(COUNT_STATUSES, count.status)} · {count.count_date} · {count.division ?? 'any division'} · {count.location ?? 'any location'}
+        {labelOf(COUNT_STATUSES, count.status)} · {count.count_date} · {count.stock_of} · {count.division ?? 'any division'} · {count.location ?? 'any location'}
       </PageHeader>
 
       <Table
@@ -126,6 +127,7 @@ export function StockCountPage() {
         <PrintDocument
           title={`Count sheet ${count.number}`}
           fields={[
+            ['Stock of', count.stock_of],
             ['Date', count.count_date],
             ['Division', count.division ?? 'Any'],
             ['Location', count.location ?? 'Any'],

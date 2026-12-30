@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router'
 import { api } from '../api'
 import { useAuth } from '../auth/store'
 import { IconButton } from '../components/IconButton'
+import { GENERAL, GENERAL_OPTION, orderChoice } from '../lib/orderOrGeneral'
 import { showError, today, useOptions } from '../merch/data'
 import { DIVISIONS, labelOf } from '../purchasing/data'
 import { Table } from '../purchasing/ui'
@@ -14,6 +15,7 @@ interface Row {
   number: string
   division: string | null
   location: string | null
+  stock_of: string
   count_date: string
   status: string
 }
@@ -24,13 +26,14 @@ export function StockCountsPage() {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const locations = useOptions('locations', can('stock_counts.create'))
+  const orders = useOptions('orders', can('stock_counts.create'))
   const [values, setValues] = useState<Record<string, string>>({ count_date: today() })
   const list = useQuery({ queryKey: ['crud', 'stock-counts'], queryFn: async () => ((await api.request('GET', '/v1/stock-counts')) as { data: Row[] }).data })
   const field = (name: string) => ({ value: values[name] ?? '', onChange: (e: { target: { value: string } }) => setValues((v) => ({ ...v, [name]: e.target.value })) })
 
   async function start(event: FormEvent) {
     event.preventDefault()
-    const body = Object.fromEntries(Object.entries(values).filter(([, v]) => v !== ''))
+    const body = { ...Object.fromEntries(Object.entries(values).filter(([, v]) => v !== '')), ...orderChoice('order_id', values.order_id) }
 
     try {
       const made = (await api.request('POST', '/v1/stock-counts', { body })) as { data: { id: number } }
@@ -48,6 +51,18 @@ export function StockCountsPage() {
       {can('stock_counts.create') && (
         <form className="card grid gap-3 p-4 sm:grid-cols-3" onSubmit={(e) => void start(e)} aria-label="New count sheet">
           <h2 className="text-lg font-semibold sm:col-span-3">New count sheet</h2>
+          <label>
+            <span className="text-sm text-ink-muted">Stock of</span>
+            <select className="field" required {...field('order_id')}>
+              <option value="">Choose...</option>
+              <option value={GENERAL}>{GENERAL_OPTION.label}</option>
+              {orders.map((o) => (
+                <option key={o.id} value={o.id}>
+                  {o.label}
+                </option>
+              ))}
+            </select>
+          </label>
           <label>
             <span className="text-sm text-ink-muted">Store division</span>
             <select className="field" {...field('division')}>
@@ -81,11 +96,12 @@ export function StockCountsPage() {
       )}
 
       <Table
-        headers={['Count', 'Date', 'Division', 'Location', 'Status']}
+        headers={['Count', 'Stock of', 'Date', 'Division', 'Location', 'Status']}
         rows={(list.data ?? []).map((r) => [
           <Link key={r.id} to={`/stock-counts/${r.id}`} className="text-link underline">
             {r.number}
           </Link>,
+          r.stock_of,
           r.count_date,
           r.division ? labelOf(DIVISIONS, r.division) : 'Any',
           r.location ?? 'Any',

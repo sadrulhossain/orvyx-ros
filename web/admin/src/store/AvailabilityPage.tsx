@@ -1,6 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { api } from '../api'
+import { StockOrderPicker } from '../components/StockOrderPicker'
+import { useStockScope } from '../lib/orderChoice'
 import { qty } from '../purchasing/data'
 import { Table } from '../purchasing/ui'
 
@@ -18,15 +20,22 @@ interface Row {
 /** On hand, reserved for orders and available, per material with its locations. */
 export function AvailabilityPage() {
   const [search, setSearch] = useState('')
+  const order = useStockScope()
   const list = useQuery({
-    queryKey: ['crud', 'availability', search],
-    queryFn: async () => ((await api.request('GET', '/v1/stock/availability', { query: { search, per_page: 100 } })) as { data: Row[] }).data,
+    queryKey: ['crud', 'availability', search, order],
+    enabled: order !== '',
+    queryFn: async () => ((await api.request('GET', '/v1/stock/availability', { query: { search, order, per_page: 100 } })) as { data: Row[] }).data,
   })
 
   return (
     <section className="space-y-4">
       <h1 className="text-2xl font-semibold">Stock availability</h1>
       <p className="text-ink-muted">Reserved stock is held for an order and is not available to other orders. Reservations belong to a material, so the reserved and available figures are the material&apos;s.</p>
+      <StockOrderPicker />
+      {order === '' ? (
+        <p className="text-ink-muted">Choose an order or General stock to see it.</p>
+      ) : (
+      <>
       <input className="field max-w-sm" type="search" aria-label="Search materials" placeholder="Search materials" value={search} onChange={(e) => setSearch(e.target.value)} />
       <Table
         headers={['Material', 'On hand', 'Reserved', 'Available', 'Where']}
@@ -38,6 +47,8 @@ export function AvailabilityPage() {
           r.locations.map((l) => `${l.location}: ${qty(l.on_hand)}`).join(', '),
         ])}
       />
+      </>
+      )}
     </section>
   )
 }

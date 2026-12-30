@@ -77,6 +77,27 @@ final class Reservations
     }
 
     /**
+     * The figures of one order's lots, or of general lots when the order is null. Available is what those lots
+     * hold, but never more than is left after what other orders have reserved.
+     *
+     * @return array{on_hand: string, reserved: string, available: string}
+     */
+    public static function scoped(int $materialId, ?int $orderId): array
+    {
+        $onHand = (string) DB::scalar(<<<'SQL'
+            select coalesce(sum(e.quantity), 0)::numeric(20, 4) from stock_entries e join lots l on l.id = e.lot_id
+            where e.material_id = ? and l.order_id is not distinct from ?::bigint
+            SQL, [$materialId, $orderId]);
+        $free = DB::scalar('select greatest(least(?::numeric, ?::numeric - ?::numeric), 0)::numeric(20, 4)', [$onHand, self::onHand($materialId), self::heldForOthers($materialId, $orderId)]);
+
+        return [
+            'on_hand' => $onHand,
+            'reserved' => $orderId === null ? self::heldForOthers($materialId, null) : self::held($orderId, $materialId),
+            'available' => (string) $free,
+        ];
+    }
+
+    /**
      * Reserves for an order out of what its plan needs.
      *
      * @param  array{material_id: int, lot_id?: int|null, quantity: string, note?: string|null}  $data

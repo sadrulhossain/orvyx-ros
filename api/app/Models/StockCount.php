@@ -12,7 +12,7 @@ use Illuminate\Support\Carbon;
 /**
  * @property Carbon $count_date
  */
-#[Fillable(['number', 'division', 'location_id', 'count_date', 'note', 'created_by'])]
+#[Fillable(['number', 'division', 'location_id', 'order_id', 'count_date', 'note', 'created_by'])]
 class StockCount extends Model
 {
     use Auditable;
@@ -27,6 +27,12 @@ class StockCount extends Model
     public function lines(): HasMany
     {
         return $this->hasMany(StockCountLine::class)->orderBy('id');
+    }
+
+    /** @return BelongsTo<Order, $this> */
+    public function order(): BelongsTo
+    {
+        return $this->belongsTo(Order::class);
     }
 
     /** @return BelongsTo<Location, $this> */
