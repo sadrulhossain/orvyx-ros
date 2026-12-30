@@ -98,6 +98,15 @@ it('reports production for a period, on screen and as CSV', function () {
     $this->getJson('/api/v1/floor-reports/fabric')->assertOk()->assertJsonCount(7, 'data.columns');
     $this->getJson('/api/v1/floor-reports/production?from=2026-01-01&to=2026-12-01')->assertUnprocessable();
     $this->getJson('/api/v1/floor-reports/payroll')->assertNotFound();
+    // Narrowed to one order, on screen and in the file.
+    $this->getJson("/api/v1/floor-reports/production?order={$this->order}")->assertOk()->assertJsonCount(1, 'data.rows');
+    $this->getJson('/api/v1/floor-reports/production?order=999999')->assertOk()->assertJsonPath('data.rows', []);
+    $this->getJson('/api/v1/floor-reports/production?order=general')->assertUnprocessable();
+    expect($this->get('/api/v1/floor-reports/production/export?order=999999')->assertOk()->streamedContent())->not->toContain('L1');
+
+    foreach (['quality', 'fabric', 'stations', 'rework'] as $report) {
+        $this->getJson("/api/v1/floor-reports/{$report}?order={$this->order}")->assertOk();
+    }
 
     expect($this->get('/api/v1/floor-reports/production/export')->assertOk()->streamedContent())->toContain('Date,Line,Order', 'L1');
 });

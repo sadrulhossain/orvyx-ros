@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Support\Csv;
 use App\Support\Money;
+use App\Support\OrderOrGeneral;
 use App\Support\Reports;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -25,7 +26,7 @@ class ReportController extends Controller
     /**
      * Stock movement, stock age or valuation
      *
-     * `movement` takes `from` and `to` (the current month by default). `valuation` is in stored money units; each report has its own permission (`reports.stock_movement`, `reports.stock_age`, `reports.valuation`).
+     * `order` (an order id, or `general`) narrows any of them to that stock. `movement` takes `from` and `to` (the current month by default). `valuation` is in stored money units; each report has its own permission (`reports.stock_movement`, `reports.stock_age`, `reports.valuation`).
      *
      * @return array{data: list<array<string, string>>}
      */
@@ -58,17 +59,18 @@ class ReportController extends Controller
     {
         abort_unless(array_key_exists($report, self::COLUMNS), 404);
         $today = now((string) config('inventory.timezone'));
+        $scope = OrderOrGeneral::scope($request);
 
         if ($report === 'valuation') {
-            return Reports::valuation();
+            return Reports::valuation($scope);
         }
 
         if ($report === 'stock-age') {
-            return Reports::stockAge($today->toDateString());
+            return Reports::stockAge($today->toDateString(), $scope);
         }
 
         $dates = $request->validate(['from' => ['nullable', 'date_format:Y-m-d'], 'to' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:from']]);
 
-        return Reports::movement($dates['from'] ?? $today->copy()->startOfMonth()->toDateString(), $dates['to'] ?? $today->toDateString());
+        return Reports::movement($dates['from'] ?? $today->copy()->startOfMonth()->toDateString(), $dates['to'] ?? $today->toDateString(), $scope);
     }
 }

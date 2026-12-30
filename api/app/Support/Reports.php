@@ -4,7 +4,10 @@ namespace App\Support;
 
 use Illuminate\Support\Facades\DB;
 
-/** Stock reports, all summed from the ledger. Quantities come back as exact decimal strings, money in stored units (App\Support\Money). */
+/**
+ * Stock reports, all summed from the ledger. Quantities come back as exact decimal strings, money in stored units (App\Support\Money).
+ * A `$scope` narrows a report to the lots of one order or of general stock (OrderOrGeneral::scope); null is all stock.
+ */
 final class Reports
 {
     /**
@@ -13,7 +16,7 @@ final class Reports
      *
      * @return list<array<string, string>>
      */
-    public static function movement(string $from, string $to): array
+    public static function movement(string $from, string $to, ?string $scope = null): array
     {
         return self::rows(<<<'SQL'
             select m.code, m.name as material, u.code as unit,
@@ -24,10 +27,11 @@ final class Reports
             from stock_entries e
             join materials m on m.id = e.material_id
             join units u on u.id = m.unit_id
-            where e.entry_date <= ?::date
+            join lots l on l.id = e.lot_id
+            where e.entry_date <= ?::date and (not ?::boolean or l.order_id is not distinct from ?::bigint)
             group by m.id, u.code
             order by m.code
-            SQL, [$from, $from, $from, $to]);
+            SQL, [$from, $from, $from, $to, ...self::scoped($scope)]);
     }
 
     /**
@@ -35,7 +39,7 @@ final class Reports
      *
      * @return list<array<string, string>>
      */
-    public static function stockAge(string $today): array
+    public static function stockAge(string $today, ?string $scope = null): array
     {
         return self::rows(<<<'SQL'
             select m.code, m.name as material, u.code as unit,
@@ -48,10 +52,11 @@ final class Reports
             join lots l on l.id = e.lot_id
             join materials m on m.id = e.material_id
             join units u on u.id = m.unit_id
+            where (not ?::boolean or l.order_id is not distinct from ?::bigint)
             group by m.id, u.code
             having sum(e.quantity) <> 0
             order by m.code
-            SQL, [$today, $today, $today, $today]);
+            SQL, [$today, $today, $today, $today, ...self::scoped($scope)]);
     }
 
     /**
@@ -59,7 +64,7 @@ final class Reports
      *
      * @return list<array<string, string>>
      */
-    public static function valuation(): array
+    public static function valuation(?string $scope = null): array
     {
         return self::rows(<<<'SQL'
             select c.division, e.ownership, round(sum(e.quantity * l.unit_price), -2)::bigint as value
@@ -67,14 +72,21 @@ final class Reports
             join lots l on l.id = e.lot_id
             join materials m on m.id = e.material_id
             join material_categories c on c.id = m.material_category_id
+            where (not ?::boolean or l.order_id is not distinct from ?::bigint)
             group by c.division, e.ownership
             having sum(e.quantity) <> 0
             order by c.division, e.ownership
-            SQL);
+            SQL, self::scoped($scope));
+    }
+
+    /** @return array{string, int|null} whether to narrow, and to which order */
+    private static function scoped(?string $scope): array
+    {
+        return [$scope === null ? 'false' : 'true', $scope === null ? null : OrderOrGeneral::orderId($scope)];
     }
 
     /**
-     * @param  list<string>  $bindings
+     * @param  list<string|int|null>  $bindings
      * @return list<array<string, string>>
      */
     private static function rows(string $sql, array $bindings = []): array

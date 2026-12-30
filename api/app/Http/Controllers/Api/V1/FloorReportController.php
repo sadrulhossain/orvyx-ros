@@ -21,7 +21,7 @@ class FloorReportController extends Controller
     /**
      * A report for a period
      *
-     * `report` is `production`, `quality`, `fabric`, `stations` or `rework`; each has its own permission (`floor_reports.<report>`). Without dates: the last 30 days.
+     * `report` is `production`, `quality`, `fabric`, `stations` or `rework`; each has its own permission (`floor_reports.<report>`). Without dates: the last 30 days. `order` (an order id) narrows it to that order.
      */
     public function show(Request $request, string $report): JsonResponse
     {
@@ -29,7 +29,7 @@ class FloorReportController extends Controller
         Gate::authorize("floor_reports.{$report}");
         [$from, $to] = $this->period($request, $report);
 
-        return response()->json(['data' => ['from' => $from, 'to' => $to, ...$this->reports->build($report, $from, $to)]]);
+        return response()->json(['data' => ['from' => $from, 'to' => $to, ...$this->reports->build($report, $from, $to, $this->order($request))]]);
     }
 
     /** The same report as CSV */
@@ -38,9 +38,16 @@ class FloorReportController extends Controller
         abort_unless(in_array($report, FloorReports::NAMES, true), 404);
         Gate::authorize("floor_reports.{$report}");
         [$from, $to] = $this->period($request, $report);
-        $table = $this->reports->build($report, $from, $to);
+        $table = $this->reports->build($report, $from, $to, $this->order($request));
 
         return Csv::download("{$report}-{$from}-{$to}.csv", $table['columns'], $table['rows']);
+    }
+
+    private function order(Request $request): ?int
+    {
+        $data = $request->validate(['order' => ['nullable', 'integer', 'min:1']]);
+
+        return isset($data['order']) ? (int) $data['order'] : null;
     }
 
     /**

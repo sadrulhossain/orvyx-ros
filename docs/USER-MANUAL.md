@@ -6,6 +6,7 @@ Step by step, one operation at a time. Screens and buttons appear according to y
 - **Forms are pages.** New and Edit open on a page of their own (for example Users, New user); Save or Cancel returns to the list.
 - **Documents move forward only.** Each document has a status (draft, submitted, approved ...). You cannot edit a document once it has left draft; cancel it or reverse it and make a new one.
 - **Approvals.** A person who asks cannot approve their own request on a shared store computer. The approver sees the document, then approves or rejects it.
+- **Every entry is for an order or for General stock.** Requisitions, purchase orders, free-issue check-ins, issue requests, store receipts and opening stock rows must say which; a blank is refused.
 - **Stock is a ledger.** Stock is never typed in as a number. It changes only through check-in, issue, return, transfer, adjustment, count, finished goods, scrap and opening stock. Wrong entries are corrected by a new, opposite entry.
 - **Quantities and units.** Fabric is bought, stored and issued in yards (`yd`); trims in pieces (`pcs`). Quantities keep their decimals exactly.
 - **Money.** Amounts are in the document currency with its exchange rate. Totals worked out from unit prices round to 0.01.
@@ -84,12 +85,12 @@ Menu: Lots. A lot is one received quantity of one material at one location.
 5. **Take leftovers back** `[issues.return]`: open the issue, choose **Return**, enter the quantity coming back; it re-enters stock.
 
 ## 8. Finished goods and scrap
-Menu: Finished goods and scrap. **Receive** `[store_receipts.create]`: material, location, order, quantity, date and source (for example Finishing). Scrap is received the same way into a scrap material.
+Menu: Finished goods and scrap. **Receive** `[store_receipts.create]`: material, location, order or General stock, quantity, date and source (for example Finishing). Scrap is received the same way into a scrap material.
 
 ## 9. Keeping stock correct
 - **Adjustment** `[adjustments.create]`: choose the lot, enter the damaged or missing quantity and the reason. A general manager approves or rejects.
-- **Stock count** `[stock_counts.create]`: make a count sheet for a location or division, enter what was counted, submit. The variances go to an approver `[stock_counts.approve]`; approval posts the differences to the ledger.
-- **Availability and ledger**: Stock shows balances per material and location; open the ledger to see every movement with its document. Reports shows movement, age and value `[stock.value]`.
+- **Stock count** `[stock_counts.create]`: choose an order or General stock, make a count sheet of its stock for a location or division, enter what was counted, submit. The variances go to an approver `[stock_counts.approve]`; approval posts the differences to the ledger.
+- **Availability and ledger**: Stock, the ledger and availability first ask for an order or General stock, then show only that stock: its balances, locations and movements (an order's ledger also lists what was issued to it from other stock). The reorder warning is about all the stock of a material. The stock reports and their CSV exports work the same way.
 - **Opening stock** `[stock.import]`: Stock, **Import**, with the columns listed in USER-GUIDE.md. A material that already has history is refused.
 
 ## 10. Money
@@ -128,6 +129,7 @@ These screens need the production licence.
 
 ## 13. Reports and alerts
 - Reports: each report has its own menu entry under Reports and its own permission: stock movement (`reports.stock_movement`), stock age (`reports.stock_age`), stock valuation (`reports.valuation`), and, with the production licence, production, quality, fabric, stations and rework (`floor_reports.<name>`). Give a role only the reports it needs.
+- Choose what to report on first: an order for the production reports, an order or General stock for the stock reports. The CSV export holds the same rows.
 - The planner list is separate; every report can be exported to CSV.
 - Alerts (low stock, overdue invoices) appear under the bell for users who hold the alert permission.
 

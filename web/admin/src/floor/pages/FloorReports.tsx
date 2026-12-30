@@ -1,5 +1,8 @@
 import { useState } from 'react'
 import { FormField } from '../../components/FormField'
+import { OrderPicker } from '../../components/OrderPicker'
+import { useOrderChoice } from '../../lib/orderChoice'
+import { useOptions } from '../../merch/data'
 import { useData } from '../components/fields'
 import { Section, td, th } from '../components/shared'
 import { toast } from '../../components/Toast'
@@ -24,10 +27,13 @@ const TITLES: Record<string, string> = {
 function FloorReportPage({ name }: { name: string }) {
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
+  const order = useOrderChoice((s) => s.order)
+  const orders = useOptions('orders').map((o) => ({ id: Number(o.id), number: o.label }))
   const query: Record<string, string> = {}
+  if (order) query.order = String(order.id)
   if (from) query.from = from
   if (to) query.to = to
-  const report = useData<Report>(['reports', name, from, to], `/v1/floor-reports/${name}`, query)
+  const report = useData<Report>(['reports', name, from, to, order?.id ?? 0], `/v1/floor-reports/${name}`, query, order !== null)
 
   const download = () => {
     void downloadFile(`/v1/floor-reports/${name}/export?${new URLSearchParams(query)}`, `${name}.csv`).catch(() => toast.error('Could not export'))
@@ -36,6 +42,8 @@ function FloorReportPage({ name }: { name: string }) {
   return (
     <section className="space-y-4">
       <h1 className="text-2xl font-semibold">{TITLES[name]}</h1>
+      <OrderPicker orders={orders} />
+      {!order && <p className="text-ink-muted">Choose an order to see its report.</p>}
       <div className="flex flex-wrap items-end gap-3">
         <div className="w-44">
           <FormField label="From" name="from" type="date" value={from || (report.data?.from ?? '')} onChange={(v) => setFrom(String(v))} />
@@ -43,7 +51,7 @@ function FloorReportPage({ name }: { name: string }) {
         <div className="w-44">
           <FormField label="To" name="to" type="date" value={to || (report.data?.to ?? '')} onChange={(v) => setTo(String(v))} />
         </div>
-        <button type="button" className="btn btn-secondary" onClick={download}>
+        <button type="button" className="btn btn-secondary" disabled={!order} onClick={download}>
           Export CSV
         </button>
       </div>
@@ -52,7 +60,7 @@ function FloorReportPage({ name }: { name: string }) {
           Could not load the report. A period can be up to 92 days.
         </p>
       )}
-      {report.data && (
+      {order && report.data && (
         <Section title={TITLES[name]}>
           {report.data.rows.length === 0 ? (
             <p className="text-ink-muted">Nothing in this period.</p>
