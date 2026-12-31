@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Enums\OrderStatus;
 use App\Models\DefectEntry;
 use App\Models\Line;
 use App\Models\LineAllocation;
@@ -43,7 +44,7 @@ class Analytics
         $last = StageCount::query()->toBase()->whereIn('line_id', $ids)->where('work_date', $date)
             ->groupBy('line_id')->selectRaw('line_id, max(created_at) as at')->pluck('at', 'line_id');
         $setups = OrderLineSetup::query()->whereIn('line_id', $ids)->where('start_date', '<=', $date)->where('end_date', '>=', $date)
-            ->whereHas('order', fn ($q) => $q->whereIn('status', ['confirmed', 'planned', 'in_production']))->orderBy('id')->get()->unique('line_id')->keyBy('line_id');
+            ->whereHas('order', fn ($q) => $q->whereIn('status', OrderStatus::OPEN))->orderBy('id')->get()->unique('line_id')->keyBy('line_id');
 
         return $lines->map(function (Line $line) use ($totals, $allocations, $types, $defects, $last, $setups): array {
             $type = $line->section->stage_type;
@@ -133,7 +134,7 @@ class Analytics
     {
         $found = [];
 
-        foreach (Order::query()->where('status', 'in_production')->withSum('lines', 'quantity')->orderBy('delivery_date')->get() as $order) {
+        foreach (Order::query()->where('status', OrderStatus::InProduction->value)->withSum('lines', 'quantity')->orderBy('delivery_date')->get() as $order) {
             $ordered = (int) $order->getAttribute('lines_sum_quantity');
             $stage = collect($this->floor->progress($order))
                 ->map(fn (array $s) => ['label' => $s['label'], 'holding' => (int) $s['waiting'] + $s['wip']])

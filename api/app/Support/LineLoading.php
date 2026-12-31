@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Enums\OrderStatus;
 use App\Models\Line;
 use App\Models\LineAllocation;
 use App\Models\Order;
@@ -21,7 +22,7 @@ class LineLoading
             $order = Order::query()->lockForUpdate()->findOrFail($data['order_id']);
             $line = Line::query()->with(['section', 'machines'])->findOrFail($data['line_id']);
 
-            if (! in_array($order->status, ['planned', 'in_production'], true)) {
+            if (! in_array($order->status, OrderStatus::RUNNING, true)) {
                 $this->refuse('order_id', 'Plan the order before loading it on a line.');
             }
 

@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\OrderStatus;
+use App\Enums\OutsourcedJobStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\OrderStage;
@@ -22,7 +24,7 @@ class OutsourcedJobController extends Controller
     {
         Gate::authorize('outsourced_jobs.view');
 
-        $jobs = OutsourcedJob::query()->with('order')->orderByRaw("status = 'received'")->orderByDesc('id')->limit(200)->get();
+        $jobs = OutsourcedJob::query()->with('order')->orderByRaw("status = '".OutsourcedJobStatus::Received->value."'")->orderByDesc('id')->limit(200)->get();
         $labels = OrderStage::query()->whereIn('order_id', $jobs->pluck('order_id'))->get()
             ->mapWithKeys(fn (OrderStage $s) => ["{$s->order_id}:{$s->key}" => $s->label]);
 
@@ -58,7 +60,7 @@ class OutsourcedJobController extends Controller
 
         $order = Order::query()->findOrFail($data['order_id']);
 
-        if (! in_array($order->status, ['planned', 'in_production'], true)) {
+        if (! in_array($order->status, OrderStatus::RUNNING, true)) {
             throw ValidationException::withMessages(['order_id' => 'Choose a planned order or one in production.']);
         }
 

@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\Api\V1;
 
+use App\Enums\UserState;
 use App\Models\User;
 use App\Services\MediaService;
 use Illuminate\Http\Request;
@@ -30,7 +31,7 @@ class UserResource extends JsonResource
             'address' => $this->address,
             'image' => app(MediaService::class)->describe($this->image),
             'has_pin' => $this->stationPin()->exists(),
-            'status' => $this->isSuspended() ? 'suspended' : 'active',
+            'status' => $this->isSuspended() ? UserState::Suspended->value : UserState::Active->value,
             'suspended_at' => $this->suspended_at,
             'created_at' => $this->created_at,
         ];

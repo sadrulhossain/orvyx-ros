@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Enums\StageType;
 use App\Models\Line;
 use App\Models\Order;
 use App\Models\QcCheck;
@@ -75,7 +76,7 @@ class Stations
                 break;
             }
 
-            if (! in_array($stage->type, ['quality', 'packing'], true)) {
+            if (! in_array($stage->type, [StageType::Quality->value, StageType::Packing->value], true)) {
                 $found[$stage->key] = $stage->label;
             }
         }
@@ -93,7 +94,7 @@ class Stations
             if ($key === config('stations.line_qc')) {
                 $line = Line::query()->with('section')->find($data['line_id'] ?? null);
 
-                if ($line === null || ! $line->active || $line->section->stage_type !== 'sewing') {
+                if ($line === null || ! $line->active || $line->section->stage_type !== StageType::Sewing->value) {
                     $this->refuse('line_id', 'Choose an active sewing line.');
                 }
             }

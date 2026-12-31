@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\OrderStatus;
+use App\Enums\StageType;
 use App\Http\Controllers\Controller;
 use App\Models\BuyerReturn;
 use App\Models\Carton;
@@ -30,7 +32,11 @@ class PackingController extends Controller
     {
         Gate::authorize('cartons.view');
 
-        return response()->json(['data' => DB::select(<<<'SQL'
+        $orderInProduction = OrderStatus::InProduction->value;
+        $orderPacked = OrderStatus::Packed->value;
+        $orderDelivered = OrderStatus::Delivered->value;
+
+        return response()->json(['data' => DB::select(<<<SQL
             select t.*, t.ordered - t.shipped as to_dispatch, (t.ordered > 0 and t.cut = t.ordered and t.packed = t.ordered and t.shipped = t.ordered) as reconciled
             from (
                 select o.id, o.number, o.status, s.code as style_code, o.delivery_date,
@@ -40,9 +46,9 @@ class PackingController extends Controller
                        coalesce((select sum(c.pieces) from cartons c join deliveries_out d on d.packing_list_id = c.packing_list_id where c.order_id = o.id), 0)::int as shipped
                 from orders o
                 join styles s on s.id = o.style_id
-                where o.status in ('in_production', 'packed', 'delivered')
+                where o.status in ('{$orderInProduction}', '{$orderPacked}', '{$orderDelivered}')
             ) t
-            order by t.status = 'delivered', t.delivery_date, t.number
+            order by t.status = '{$orderDelivered}', t.delivery_date, t.number
             SQL)]);
     }
 
@@ -101,7 +107,7 @@ class PackingController extends Controller
                 'ordered' => (int) $l->quantity,
                 'packed' => (int) ($packed->get("{$l->colour_id}:{$l->size_id}")?->sum('quantity') ?? 0),
             ]),
-            'packing_lines' => Line::query()->where('active', true)->whereRelation('section', 'stage_type', 'packing')
+            'packing_lines' => Line::query()->where('active', true)->whereRelation('section', 'stage_type', StageType::Packing->value)
                 ->when($ids !== null, fn ($q) => $q->whereIn('id', $ids))->orderBy('code')->get(['id', 'code', 'name']),
             'cartons' => $cartons->map(fn (Carton $c) => [
                 ...$this->carton($c),

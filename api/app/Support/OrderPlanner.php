@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Enums\OrderStatus;
 use App\Models\Order;
 use App\Models\OrderPlan;
 use Illuminate\Support\Facades\DB;
@@ -22,7 +23,7 @@ final class OrderPlanner
         return DB::transaction(function () use ($order, $data): OrderPlan {
             $order = Order::query()->lockForUpdate()->findOrFail($order->id);
 
-            if (! in_array($order->status, ['confirmed', 'planned'], true)) {
+            if (! in_array($order->status, [OrderStatus::Confirmed->value, OrderStatus::Planned->value], true)) {
                 throw ValidationException::withMessages(['order' => 'Only a confirmed or planned order can be planned.']);
             }
 
@@ -44,7 +45,7 @@ final class OrderPlanner
             $this->batches($order, $size);
             // The floor works through its own copy of the garment's stages.
             $this->templates->copyTo($order);
-            $order->forceFill(['status' => 'planned'])->save();
+            $order->forceFill(['status' => OrderStatus::Planned->value])->save();
 
             return $plan;
         });
@@ -56,7 +57,7 @@ final class OrderPlanner
         DB::transaction(function () use ($order): void {
             $order = Order::query()->lockForUpdate()->findOrFail($order->id);
 
-            if ($order->status !== 'planned') {
+            if ($order->status !== OrderStatus::Planned->value) {
                 throw ValidationException::withMessages(['order' => 'Only a planned order can be unplanned.']);
             }
 
@@ -66,7 +67,7 @@ final class OrderPlanner
             $order->stages->each->delete();
             $order->batches()->delete();
             $order->plan()->first()?->delete();
-            $order->forceFill(['status' => 'confirmed'])->save();
+            $order->forceFill(['status' => OrderStatus::Confirmed->value])->save();
         });
     }
 

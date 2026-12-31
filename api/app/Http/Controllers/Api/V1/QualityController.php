@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\ReworkJobStatus;
 use App\Http\Controllers\Controller;
 use App\Models\DefectCode;
 use App\Models\DefectEntry;
@@ -29,7 +30,7 @@ class QualityController extends Controller
 
         $entries = DefectEntry::query()->with(['order', 'line', 'bundle'])->where('work_date', $data['date'])
             ->when($ids !== null, fn ($q) => $q->whereIn('line_id', $ids))->orderByDesc('id')->limit(200)->get();
-        $jobs = ReworkJob::query()->with(['order', 'line', 'entry'])->where('status', 'open')
+        $jobs = ReworkJob::query()->with(['order', 'line', 'entry'])->where('status', ReworkJobStatus::Open->value)
             ->when($ids !== null, fn ($q) => $q->whereIn('line_id', $ids))->orderBy('id')->limit(200)->get();
 
         $labels = OrderStage::query()->whereIn('order_id', $entries->pluck('order_id')->merge($jobs->pluck('order_id')))->get()

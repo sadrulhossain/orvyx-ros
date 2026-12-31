@@ -2,6 +2,8 @@
 
 namespace App\Support;
 
+use App\Enums\OrderStatus;
+use App\Enums\StageType;
 use App\Models\Carton;
 use App\Models\CartonLine;
 use App\Models\Line;
@@ -25,11 +27,11 @@ class Packing
     public function pack(int $orderId, array $data, int $userId): void
     {
         $this->floor->onOrder($orderId, function (Order $order) use ($data, $userId): void {
-            $stage = collect($this->templates->active($order))->firstWhere('type', 'packing')
+            $stage = collect($this->templates->active($order))->firstWhere('type', StageType::Packing->value)
                 ?? $this->refuse('order', 'This order has no packing stage.');
             $line = Line::query()->with('section')->findOrFail($data['line_id']);
 
-            if (! $line->active || $line->section->stage_type !== 'packing') {
+            if (! $line->active || $line->section->stage_type !== StageType::Packing->value) {
                 $this->refuse('line_id', 'Choose an active packing line.');
             }
 
@@ -107,22 +109,22 @@ class Packing
     public function close(Order $order): void
     {
         $this->onShipping($order->id, function (Order $order): void {
-            if ($order->status !== 'in_production' || $order->cartons()->doesntExist()) {
+            if ($order->status !== OrderStatus::InProduction->value || $order->cartons()->doesntExist()) {
                 $this->refuse('order', 'Only an order in production with cartons can be marked packed.');
             }
 
-            $order->forceFill(['status' => 'packed'])->save();
+            $order->forceFill(['status' => OrderStatus::Packed->value])->save();
         });
     }
 
     public function reopen(Order $order): void
     {
         $this->onShipping($order->id, function (Order $order): void {
-            if ($order->status !== 'packed') {
+            if ($order->status !== OrderStatus::Packed->value) {
                 $this->refuse('order', 'Only a packed order can be reopened.');
             }
 
-            $order->forceFill(['status' => 'in_production'])->save();
+            $order->forceFill(['status' => OrderStatus::InProduction->value])->save();
         });
     }
 
@@ -139,7 +141,7 @@ class Packing
         return DB::transaction(function () use ($orderId, $write): mixed {
             $order = Order::query()->lockForUpdate()->findOrFail($orderId);
 
-            if (! in_array($order->status, ['in_production', 'packed', 'delivered'], true)) {
+            if (! in_array($order->status, [OrderStatus::InProduction->value, OrderStatus::Packed->value, OrderStatus::Delivered->value], true)) {
                 $this->refuse('order', 'Shipping is for orders in production, packed or delivered.');
             }
 
@@ -156,10 +158,10 @@ class Packing
             ->where(fn ($q) => $q->whereNull('packing_list_id')->orWhereNotIn('packing_list_id', $order->packingLists()->whereHas('delivery')->select('id')))
             ->exists();
 
-        if ($order->status === 'packed' && ! $waiting) {
-            $order->forceFill(['status' => 'delivered'])->save();
-        } elseif ($order->status === 'delivered' && $waiting) {
-            $order->forceFill(['status' => 'packed'])->save();
+        if ($order->status === OrderStatus::Packed->value && ! $waiting) {
+            $order->forceFill(['status' => OrderStatus::Delivered->value])->save();
+        } elseif ($order->status === OrderStatus::Delivered->value && $waiting) {
+            $order->forceFill(['status' => OrderStatus::Packed->value])->save();
         }
     }
 

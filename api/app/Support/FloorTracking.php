@@ -2,6 +2,9 @@
 
 namespace App\Support;
 
+use App\Enums\OrderStatus;
+use App\Enums\ReworkJobStatus;
+use App\Enums\StageType;
 use App\Models\Bundle;
 use App\Models\LineHourOutput;
 use App\Models\Order;
@@ -35,15 +38,15 @@ class FloorTracking
         return DB::transaction(function () use ($orderId, $write): mixed {
             $order = Order::query()->lockForUpdate()->findOrFail($orderId);
 
-            if (! in_array($order->status, ['planned', 'in_production'], true)) {
+            if (! in_array($order->status, OrderStatus::RUNNING, true)) {
                 $this->refuse('order_id', 'Floor work is recorded for planned orders and orders in production.');
             }
 
             $result = $write($order);
             $this->check($order);
 
-            if ($order->status === 'planned') {
-                $order->forceFill(['status' => 'in_production'])->save();
+            if ($order->status === OrderStatus::Planned->value) {
+                $order->forceFill(['status' => OrderStatus::InProduction->value])->save();
             }
 
             return $result;
@@ -113,11 +116,11 @@ class FloorTracking
         $sums = StageCount::query()->toBase()->where('order_id', $order->id)->groupBy('stage_key')
             ->selectRaw('stage_key, sum(quantity_in) as i, sum(quantity_out) as o, sum(quantity_rejected) as r, sum(quantity_reworked) as w')
             ->get()->keyBy('stage_key');
-        $rework = ReworkJob::query()->toBase()->where('order_id', $order->id)->where('status', 'open')
+        $rework = ReworkJob::query()->toBase()->where('order_id', $order->id)->where('status', ReworkJobStatus::Open->value)
             ->groupBy('from_stage')->selectRaw('from_stage, sum(quantity) as total')->pluck('total', 'from_stage');
         $cut = (int) $order->bundles()->sum('quantity');
 
-        $passed = fn (OrderStage $s): int => $s->type === 'cutting' ? $cut : (int) ($sums->get($s->key)->o ?? 0);
+        $passed = fn (OrderStage $s): int => $s->type === StageType::Cutting->value ? $cut : (int) ($sums->get($s->key)->o ?? 0);
 
         // The stages that feed a stage, looking through those that are switched off.
         $feeders = function (OrderStage $stage) use (&$feeders, $all): array {
@@ -139,7 +142,7 @@ class FloorTracking
         foreach ($all->where('enabled', true) as $stage) {
             $sum = $sums->get($stage->key);
             $before = array_map($passed, $feeders($stage));
-            $cutting = $stage->type === 'cutting';
+            $cutting = $stage->type === StageType::Cutting->value;
             $in = $cutting ? $cut : (int) ($sum->i ?? 0);
             $out = $passed($stage);
             $rejected = (int) ($sum->r ?? 0);

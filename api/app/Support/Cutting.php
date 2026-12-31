@@ -2,6 +2,9 @@
 
 namespace App\Support;
 
+use App\Enums\LayStatus;
+use App\Enums\OrderStatus;
+use App\Enums\StageType;
 use App\Models\Bundle;
 use App\Models\Lay;
 use App\Models\Order;
@@ -22,7 +25,7 @@ class Cutting
 
             $this->requireCuttable($order);
 
-            if ($lay->status !== 'draft') {
+            if ($lay->status !== LayStatus::Draft->value) {
                 throw ValidationException::withMessages(['lay' => 'This lay is already cut.']);
             }
 
@@ -61,10 +64,10 @@ class Cutting
                 DB::table('bundles')->insert($chunk);
             }
 
-            $lay->update(['status' => 'cut']);
+            $lay->update(['status' => LayStatus::Cut->value]);
 
-            if ($order->status === 'planned') {
-                $order->forceFill(['status' => 'in_production'])->save();
+            if ($order->status === OrderStatus::Planned->value) {
+                $order->forceFill(['status' => OrderStatus::InProduction->value])->save();
             }
 
             // Bulk writes skip model events, so the audit entry is written here.
@@ -81,7 +84,7 @@ class Cutting
 
             $this->requireCuttable($order);
 
-            if ($lay->status !== 'cut') {
+            if ($lay->status !== LayStatus::Cut->value) {
                 throw ValidationException::withMessages(['lay' => 'This lay is not cut.']);
             }
 
@@ -93,7 +96,7 @@ class Cutting
 
             Audit::record('bundles_removed', $lay, ['bundles' => $lay->bundles()->count()], []);
             $lay->bundles()->delete();
-            $lay->update(['status' => 'draft']);
+            $lay->update(['status' => LayStatus::Draft->value]);
             // Later stages may already count on these pieces.
             $this->floor->check($order);
         });
@@ -101,11 +104,11 @@ class Cutting
 
     public function requireCuttable(Order $order): void
     {
-        if (! in_array($order->status, ['planned', 'in_production'], true)) {
+        if (! in_array($order->status, OrderStatus::RUNNING, true)) {
             throw ValidationException::withMessages(['order' => 'Cutting is for planned orders and orders in production.']);
         }
 
-        if (! collect($this->templates->active($order))->contains('type', 'cutting')) {
+        if (! collect($this->templates->active($order))->contains('type', StageType::Cutting->value)) {
             throw ValidationException::withMessages(['order' => 'This order has no cutting stage.']);
         }
     }
@@ -174,7 +177,9 @@ class Cutting
      */
     public function fabric(Order $order): array
     {
-        return DB::select(<<<'SQL'
+        $layCut = LayStatus::Cut->value;
+
+        return DB::select(<<<SQL
             with cut_fabric as (select distinct material_id from lays where order_id = ?),
             allowed as (
                 select b.material_id, sum(b.consumption * u.quantity * (1 + b.wastage_percent / 100)) as quantity
@@ -189,13 +194,13 @@ class Cutting
             used as (
                 select l.material_id, sum(r.fabric_used) as quantity
                 from lays l join lay_rolls r on r.lay_id = l.id
-                where l.order_id = ? and l.status = 'cut'
+                where l.order_id = ? and l.status = '{$layCut}'
                 group by l.material_id
             ),
             cut_length as (
                 select material_id, sum(coalesce(fabric_cut, marker_length * (select sum(plies) from lay_rolls where lay_id = lays.id))) as quantity
                 from lays
-                where order_id = ? and status = 'cut'
+                where order_id = ? and status = '{$layCut}'
                 group by material_id
             ),
             allowance as (

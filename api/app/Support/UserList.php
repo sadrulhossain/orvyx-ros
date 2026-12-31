@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Enums\UserState;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -17,7 +18,7 @@ final class UserList
             $request,
             search: ['name', 'email'],
             sortable: ['name', 'email', 'created_at'],
-            filters: ['status' => fn (Builder $q, string $status) => $status === 'suspended' ? $q->whereNotNull('suspended_at') : $q->whereNull('suspended_at')],
+            filters: ['status' => fn (Builder $q, string $status) => $status === UserState::Suspended->value ? $q->whereNotNull('suspended_at') : $q->whereNull('suspended_at')],
         );
     }
 }

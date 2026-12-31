@@ -2,6 +2,8 @@
 
 namespace App\Support;
 
+use App\Enums\MachineStatus;
+use App\Enums\OrderStatus;
 use App\Models\Machine;
 use App\Models\MachineAssignment;
 use App\Models\Order;
@@ -19,7 +21,7 @@ use Illuminate\Validation\ValidationException;
 class FloorLayout
 {
     /** Orders whose lines are or will be in use. */
-    public const OPEN = ['confirmed', 'planned', 'in_production'];
+    public const OPEN = OrderStatus::OPEN;
 
     public function capacity(OrderLineSetup $setup): int
     {
@@ -60,7 +62,7 @@ class FloorLayout
                 }
 
                 // A machine already in the layout may stay while it is out for repair.
-                if ((! $machine->active || $machine->status !== 'available') && ! in_array($machine->id, $kept, true)) {
+                if ((! $machine->active || $machine->status !== MachineStatus::Available->value) && ! in_array($machine->id, $kept, true)) {
                     $this->refuse("stations.{$i}.machine_id", "{$machine->code} is not available.");
                 }
 
@@ -123,7 +125,7 @@ class FloorLayout
     {
         return MachineAssignment::query()->where('start_date', '<=', $end)->where('end_date', '>=', $start)
             ->whereHas('plan', fn (Builder $q) => $q->where(fn (Builder $w) => $w->where('order_id', '!=', $setup->order_id)->orWhere('line_id', '!=', $setup->line_id))
-                ->whereHas('order', fn (Builder $o) => $o->whereIn('status', ['planned', 'in_production'])));
+                ->whereHas('order', fn (Builder $o) => $o->whereIn('status', OrderStatus::RUNNING)));
     }
 
     /**
@@ -135,7 +137,7 @@ class FloorLayout
     {
         [$start, $end] = [$setup->start_date->format('Y-m-d'), $setup->end_date->format('Y-m-d')];
 
-        return Machine::query()->where('active', true)->where('status', 'available')
+        return Machine::query()->where('active', true)->where('status', MachineStatus::Available->value)
             ->whereNotIn('id', $this->layouts($start, $end)->where('order_line_setup_id', '!=', $setup->id)->select('machine_id'))
             ->whereNotIn('id', $this->assignments($setup, $start, $end)->select('machine_id'));
     }

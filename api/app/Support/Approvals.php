@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Enums\DocumentStatus;
 use App\Models\ApprovalStep;
 use App\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -62,11 +63,11 @@ final class Approvals
             throw new AuthorizationException('Nobody approves their own request.');
         }
 
-        if ($to === 'rejected' && self::reason() === null) {
+        if ($to === DocumentStatus::Rejected->value && self::reason() === null) {
             throw ValidationException::withMessages(['reason' => 'Give the reason for rejecting.']);
         }
 
-        if ($to !== 'approved') {
+        if ($to !== DocumentStatus::Approved->value) {
             return;
         }
 

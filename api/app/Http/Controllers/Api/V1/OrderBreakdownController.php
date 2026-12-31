@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\LayStatus;
+use App\Enums\OrderStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\SaveApprovalRequest;
 use App\Http\Requests\Api\V1\SaveOrderSplitRequest;
@@ -91,7 +93,7 @@ class OrderBreakdownController extends Controller
         /** @var list<array<string, mixed>> $lines */
         $lines = array_values((array) $validator->validate()['lines']);
 
-        if ($lines === [] && $order->status !== 'draft') {
+        if ($lines === [] && $order->status !== OrderStatus::Draft->value) {
             throw ValidationException::withMessages(['lines' => 'A confirmed order needs a bill of materials.']);
         }
 
@@ -141,7 +143,7 @@ class OrderBreakdownController extends Controller
         Gate::authorize('update', $order);
         Orders::assertOpen($order);
 
-        if ($order->lays()->where('status', 'cut')->exists()) {
+        if ($order->lays()->where('status', LayStatus::Cut->value)->exists()) {
             throw ValidationException::withMessages(['order' => 'Fabric of this order is already cut.']);
         }
 
@@ -157,7 +159,7 @@ class OrderBreakdownController extends Controller
         $status = $request->validate(['status' => ['required', Rule::in($order->nextStatuses())]])['status'];
 
         // Closing needs the general manager's approval.
-        if ($status === 'closed') {
+        if ($status === OrderStatus::Closed->value) {
             Gate::authorize('orders.close');
         }
         Orders::setStatus($order, (string) $status);

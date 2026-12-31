@@ -2,6 +2,10 @@
 
 namespace App\Support;
 
+use App\Enums\AdjustmentStatus;
+use App\Enums\IssueRequestStatus;
+use App\Enums\OrderStatus;
+use App\Enums\StockMovement;
 use App\Models\Adjustment;
 use App\Models\Issue;
 use App\Models\IssueLine;
@@ -27,7 +31,7 @@ final class Store
         self::assertDestination($attributes['destination_type'], $attributes['order_id'] ?? null, $attributes['batch_id'] ?? null);
 
         $request = new IssueRequest($attributes);
-        $request->forceFill(['number' => Documents::number('ISR', 'issue_request_numbers'), 'requested_by' => Station::actorId(), 'status' => 'draft'])->save();
+        $request->forceFill(['number' => Documents::number('ISR', 'issue_request_numbers'), 'requested_by' => Station::actorId(), 'status' => IssueRequestStatus::Draft->value])->save();
 
         return $request;
     }
@@ -57,20 +61,20 @@ final class Store
 
     public static function assertDraft(IssueRequest $request): void
     {
-        if ($request->getAttribute('status') !== 'draft') {
+        if ($request->getAttribute('status') !== IssueRequestStatus::Draft->value) {
             throw ValidationException::withMessages(['status' => 'Only a draft can be changed.']);
         }
     }
 
     public static function moveRequest(IssueRequest $request, string $to): void
     {
-        if ($to === 'submitted' && $request->lines()->doesntExist()) {
+        if ($to === IssueRequestStatus::Submitted->value && $request->lines()->doesntExist()) {
             throw ValidationException::withMessages(['status' => 'Add at least one line before submitting.']);
         }
 
-        Documents::move($request, 'issue_request', 'issue_requests', $to, ['submitted', 'approved', 'rejected', 'cancelled']);
+        Documents::move($request, 'issue_request', 'issue_requests', $to, [IssueRequestStatus::Submitted->value, IssueRequestStatus::Approved->value, IssueRequestStatus::Rejected->value, IssueRequestStatus::Cancelled->value]);
 
-        if ($to === 'submitted') {
+        if ($to === IssueRequestStatus::Submitted->value) {
             Documents::askApproval('issue_requests', 'issue_request.submitted', (string) $request->getAttribute('number'), "/issue-requests/{$request->id}");
         }
     }
@@ -152,13 +156,13 @@ final class Store
         return DB::transaction(function () use ($request, $data): Issue {
             $request = IssueRequest::query()->lockForUpdate()->findOrFail($request->id);
 
-            if ($request->getAttribute('status') !== 'approved') {
+            if ($request->getAttribute('status') !== IssueRequestStatus::Approved->value) {
                 throw ValidationException::withMessages(['status' => 'Goods are issued only against an approved request.']);
             }
 
             $order = $request->order?->load('certifications');
 
-            if ($order?->getAttribute('status') === 'cancelled') {
+            if ($order?->getAttribute('status') === OrderStatus::Cancelled->value) {
                 throw ValidationException::withMessages(['status' => 'The order is cancelled.']);
             }
 
@@ -198,7 +202,7 @@ final class Store
                 Reservations::assertIssuable($lot, $order?->id, (string) $line['quantity'], "lines.{$i}.quantity");
 
                 $issue->lines()->create($line);
-                Stock::post('issue', $lot, (int) $line['location_id'], (string) $line['quantity'], $data['issued_date'], $issue, $order?->id);
+                Stock::post(StockMovement::Issue->value, $lot, (int) $line['location_id'], (string) $line['quantity'], $data['issued_date'], $issue, $order?->id);
                 $totals[(int) $lot->material_id][] = (string) $line['quantity'];
             }
 
@@ -225,7 +229,7 @@ final class Store
                 }
             }
 
-            $request->forceFill(['status' => 'issued'])->save();
+            $request->forceFill(['status' => IssueRequestStatus::Issued->value])->save();
 
             return $issue;
         });
@@ -246,7 +250,7 @@ final class Store
             }
 
             $return = $line->returns()->create([...$data, 'number' => Documents::number('RET', 'store_return_numbers'), 'returned_by' => Station::actorId()]);
-            Stock::post('return', $lot, (int) $data['location_id'], (string) $data['quantity'], $data['returned_date'], $return, $line->issue?->getAttribute('order_id'));
+            Stock::post(StockMovement::Return->value, $lot, (int) $data['location_id'], (string) $data['quantity'], $data['returned_date'], $return, $line->issue?->getAttribute('order_id'));
 
             return $return;
         });
@@ -264,8 +268,8 @@ final class Store
             }
 
             $transfer = StockTransfer::query()->create([...$data, 'lot_id' => $lot->id, 'number' => Documents::number('TRF', 'transfer_numbers'), 'transferred_by' => Station::actorId()]);
-            Stock::post('transfer', $lot, (int) $data['from_location_id'], "-{$quantity}", $data['transferred_date'], $transfer);
-            Stock::post('transfer', $lot, (int) $data['to_location_id'], $quantity, $data['transferred_date'], $transfer);
+            Stock::post(StockMovement::Transfer->value, $lot, (int) $data['from_location_id'], "-{$quantity}", $data['transferred_date'], $transfer);
+            Stock::post(StockMovement::Transfer->value, $lot, (int) $data['to_location_id'], $quantity, $data['transferred_date'], $transfer);
 
             return $transfer;
         });
@@ -275,7 +279,7 @@ final class Store
     public static function requestAdjustment(array $data): Adjustment
     {
         $adjustment = new Adjustment([...$data, 'number' => Documents::number('ADJ', 'adjustment_numbers'), 'requested_by' => Station::actorId()]);
-        $adjustment->forceFill(['status' => 'submitted'])->save();
+        $adjustment->forceFill(['status' => AdjustmentStatus::Submitted->value])->save();
         Approvals::requested($adjustment, 'adjustment');
 
         Documents::askApproval('adjustments', 'adjustment.submitted', (string) $adjustment->getAttribute('number'), '/adjustments');
@@ -288,16 +292,16 @@ final class Store
     {
         DB::transaction(function () use ($adjustment, $to): void {
             $locked = Adjustment::query()->lockForUpdate()->findOrFail($adjustment->id);
-            Documents::move($locked, 'adjustment', 'adjustments', $to, ['approved', 'rejected']);
+            Documents::move($locked, 'adjustment', 'adjustments', $to, [AdjustmentStatus::Approved->value, AdjustmentStatus::Rejected->value]);
 
-            if ($to !== 'approved') {
+            if ($to !== AdjustmentStatus::Approved->value) {
                 return;
             }
 
             $lot = Lot::query()->lockForUpdate()->findOrFail($locked->getAttribute('lot_id'));
             $type = (string) $locked->getAttribute('type');
             $quantity = (string) $locked->getAttribute('quantity');
-            $takesOut = $type === 'damage' || str_starts_with($quantity, '-');
+            $takesOut = $type === StockMovement::Damage->value || str_starts_with($quantity, '-');
             $size = ltrim($quantity, '-');
 
             if ($takesOut && ! Stock::holds($lot, (int) $locked->getAttribute('location_id'), $size)) {
@@ -345,7 +349,7 @@ final class Store
                 'note' => $data['note'] ?? null,
                 'received_by' => Station::actorId(),
             ]);
-            Stock::post('receipt', $lot, (int) $data['location_id'], (string) $data['quantity'], $data['received_date'], $receipt);
+            Stock::post(StockMovement::Receipt->value, $lot, (int) $data['location_id'], (string) $data['quantity'], $data['received_date'], $receipt);
 
             return $receipt;
         });
@@ -359,7 +363,7 @@ final class Store
     public static function openingStock(array $attributes, int $locationId, string $quantity): Lot
     {
         $lot = self::newLot($attributes);
-        Stock::post('opening', $lot, $locationId, $quantity, $lot->received_date->toDateString(), $lot);
+        Stock::post(StockMovement::Opening->value, $lot, $locationId, $quantity, $lot->received_date->toDateString(), $lot);
 
         return $lot;
     }

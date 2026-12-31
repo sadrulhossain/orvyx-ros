@@ -2,6 +2,8 @@
 
 namespace App\Support;
 
+use App\Enums\LayStatus;
+use App\Enums\OrderStatus;
 use App\Models\Order;
 use Illuminate\Support\Facades\DB;
 
@@ -80,7 +82,7 @@ class FloorReports
         $keys = array_keys([...config('stations.stations'), ...config('stations.qc_points'), 'packing' => '']);
         $rows = [];
 
-        foreach (Order::query()->where('status', 'in_production')->when($only, fn ($q) => $q->whereKey($only))->orderBy('number')->get() as $order) {
+        foreach (Order::query()->where('status', OrderStatus::InProduction->value)->when($only, fn ($q) => $q->whereKey($only))->orderBy('number')->get() as $order) {
             foreach ($this->floor->progress($order) as $s) {
                 if (in_array($s['key'], $keys, true)) {
                     $rows[] = [(string) $order->getAttribute('number'), $s['label'], $s['in'], $s['out'], $s['rejected'], $s['wip']];
@@ -130,7 +132,7 @@ class FloorReports
      */
     private function fabric(string $from, string $to, ?int $only): array
     {
-        $orders = Order::query()->whereHas('lays', fn ($q) => $q->where('status', 'cut')->whereBetween('lay_date', [$from, $to]))
+        $orders = Order::query()->whereHas('lays', fn ($q) => $q->where('status', LayStatus::Cut->value)->whereBetween('lay_date', [$from, $to]))
             ->when($only, fn ($q) => $q->whereKey($only))->orderBy('number')->get();
         $rows = [];
 

@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\LayStatus;
+use App\Enums\OrderStatus;
+use App\Enums\StageType;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\SaveLayRequest;
 use App\Models\Bundle;
@@ -28,15 +31,20 @@ class CuttingController extends Controller
     {
         Gate::authorize('cutting.view');
 
-        return response()->json(['data' => DB::select(<<<'SQL'
+        $orderPlanned = OrderStatus::Planned->value;
+        $orderInProduction = OrderStatus::InProduction->value;
+
+        $stageTypeCutting = StageType::Cutting->value;
+
+        return response()->json(['data' => DB::select(<<<SQL
             select o.id, o.number, o.status, s.code as style_code, p.cutting_start, o.delivery_date,
                    coalesce((select sum(quantity) from order_lines where order_id = o.id), 0)::int as ordered,
                    coalesce((select sum(quantity) from bundles where order_id = o.id), 0)::int as cut
             from orders o
             join styles s on s.id = o.style_id
             join order_plans p on p.order_id = o.id
-            where o.status in ('planned', 'in_production')
-              and exists (select 1 from order_stages t where t.order_id = o.id and t.type = 'cutting' and t.enabled)
+            where o.status in ('{$orderPlanned}', '{$orderInProduction}')
+              and exists (select 1 from order_stages t where t.order_id = o.id and t.type = '{$stageTypeCutting}' and t.enabled)
             order by p.cutting_start, o.number
             SQL)]);
     }
@@ -63,7 +71,7 @@ class CuttingController extends Controller
                 ->map(fn ($l) => ['id' => $l->material_id, 'code' => $l->material->code, 'name' => $l->material->name, 'unit_code' => $l->material->unit->code]),
             'colours' => $order->lines()->with('colour')->get()->unique('colour_id')->values()->map(fn ($l) => ['id' => $l->colour_id, 'name' => $l->colour->name]),
             'sizes' => $order->lines()->with('size')->get()->unique('size_id')->sortBy('size.sort')->values()->map(fn ($l) => ['id' => $l->size_id, 'code' => $l->size->code]),
-            'tables' => Line::query()->where('active', true)->whereRelation('section', 'stage_type', 'cutting')->orderBy('code')->get(['id', 'code', 'name']),
+            'tables' => Line::query()->where('active', true)->whereRelation('section', 'stage_type', StageType::Cutting->value)->orderBy('code')->get(['id', 'code', 'name']),
             'lays' => $lays->map(fn (Lay $lay) => [
                 'id' => $lay->id,
                 'number' => $lay->number,
@@ -215,7 +223,7 @@ class CuttingController extends Controller
 
     private function requireDraft(Lay $lay): void
     {
-        if ($lay->status !== 'draft') {
+        if ($lay->status !== LayStatus::Draft->value) {
             throw ValidationException::withMessages(['lay' => 'A cut lay cannot be changed. Reopen it first.']);
         }
     }

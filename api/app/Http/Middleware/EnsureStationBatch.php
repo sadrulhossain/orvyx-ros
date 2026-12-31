@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Enums\DocumentStatus;
 use App\Models\User;
 use App\Support\Station;
 use Closure;
@@ -25,7 +26,7 @@ class EnsureStationBatch
         }
 
         $allowed = $request->is(...array_map(fn (string $path) => "api/v1/{$path}", (array) config('inventory.station.writes')));
-        abort_unless($allowed && ! in_array($request->input('status'), ['approved', 'rejected'], true), 403, 'A shared computer cannot do this.');
+        abort_unless($allowed && ! in_array($request->input('status'), [DocumentStatus::Approved->value, DocumentStatus::Rejected->value], true), 403, 'A shared computer cannot do this.');
 
         $staff = Station::resolve($user, $request->header(Station::HEADER));
 

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\OrderStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\StoreOrderRequest;
 use App\Http\Requests\Api\V1\UpdateOrderRequest;
@@ -72,7 +73,7 @@ class OrderController extends Controller
     {
         Gate::authorize('delete', $order);
 
-        if (! in_array($order->status, ['draft', 'cancelled'], true)) {
+        if (! in_array($order->status, [OrderStatus::Draft->value, OrderStatus::Cancelled->value], true)) {
             throw ValidationException::withMessages(['status' => 'Only a draft or cancelled order can be deleted.']);
         }
 

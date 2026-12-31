@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\OutsourcedJobStatus;
 use App\Models\Concerns\Auditable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
@@ -19,7 +20,7 @@ class OutsourcedJob extends Model
     use Auditable;
 
     /** @var array<string, mixed> */
-    protected $attributes = ['status' => 'draft', 'received' => 0, 'rejected' => 0];
+    protected $attributes = ['status' => OutsourcedJobStatus::Draft->value, 'received' => 0, 'rejected' => 0];
 
     /** @return array<string, string> */
     protected function casts(): array

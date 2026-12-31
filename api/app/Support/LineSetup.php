@@ -2,6 +2,8 @@
 
 namespace App\Support;
 
+use App\Enums\MachineStatus;
+use App\Enums\OrderStatus;
 use App\Models\Line;
 use App\Models\LinePlan;
 use App\Models\LinePlanOperation;
@@ -25,7 +27,7 @@ use Illuminate\Validation\ValidationException;
 class LineSetup
 {
     /** Orders whose lines are still in use. */
-    private const ACTIVE = ['planned', 'in_production'];
+    private const ACTIVE = OrderStatus::RUNNING;
 
     public function __construct(private readonly ProcessTemplates $templates, private readonly FloorLayout $floorLayout) {}
 
@@ -119,7 +121,7 @@ class LineSetup
         }
 
         $types = collect($needs)->map(function (int $required, string $type) use ($start, $end): array {
-            $pool = Machine::query()->where('machine_type', $type)->where('active', true)->where('status', 'available');
+            $pool = Machine::query()->where('machine_type', $type)->where('active', true)->where('status', MachineStatus::Available->value);
             $busy = MachineAssignment::query()->whereIn('machine_id', (clone $pool)->select('id'))->tap(fn (Builder $q) => $this->overlapping($q, $start, $end))
                 ->distinct()->count('machine_id');
             $free = (clone $pool)->count() - $busy;
@@ -244,7 +246,7 @@ class LineSetup
                 $this->refuse('machine_id', 'This operation is done by hand and uses no machine.');
             }
 
-            if (! $machine->active || $machine->status !== 'available') {
+            if (! $machine->active || $machine->status !== MachineStatus::Available->value) {
                 $this->refuse('machine_id', 'This machine is not available.');
             }
 
@@ -318,7 +320,7 @@ class LineSetup
         $busyOperators = OperatorAssignment::query()->whereHas('plan', fn (Builder $q) => $this->planOverlap($q, $start, $end))->select('operator_id');
 
         return [
-            'machines' => $op->machine_type === null ? new Collection : Machine::query()->where('machine_type', $op->machine_type)->where('active', true)->where('status', 'available')
+            'machines' => $op->machine_type === null ? new Collection : Machine::query()->where('machine_type', $op->machine_type)->where('active', true)->where('status', MachineStatus::Available->value)
                 ->whereNotIn('id', $busyMachines)->whereNotIn('id', $placed)->orderBy('code')->limit(200)->get(),
             'operators' => Operator::query()->where('active', true)->whereNotIn('id', $busyOperators)->orderBy('name')->limit(200)->get(),
         ];

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Api\V1;
 
+use App\Enums\StageType;
 use App\Models\Section;
 use Brick\Math\BigDecimal;
 use Illuminate\Foundation\Http\FormRequest;
@@ -29,7 +30,7 @@ class SaveLayRequest extends FormRequest
 
         return [
             // The cutting table.
-            'line_id' => ['required', 'integer', Rule::exists('lines', 'id')->where('active', true)->whereIn('section_id', Section::query()->where('stage_type', 'cutting')->pluck('id')->all())],
+            'line_id' => ['required', 'integer', Rule::exists('lines', 'id')->where('active', true)->whereIn('section_id', Section::query()->where('stage_type', StageType::Cutting->value)->pluck('id')->all())],
             // Left out: marker length x plies.
             'fabric_cut' => ['nullable', 'numeric', 'gt:0', 'lt:1000000000', 'decimal:0,4'],
             'material_id' => ['required', 'integer', $on('order_bom_lines', 'material_id')],

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\StockCountStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Api\V1\StockCountResource;
 use App\Models\StockCount;
@@ -82,11 +83,11 @@ class StockCountController extends Controller
             'reasons.*' => ['nullable', 'string', 'max:500'],
         ]);
 
-        if ($data['status'] === 'approved') {
+        if ($data['status'] === StockCountStatus::Approved->value) {
             Gate::authorize('stock_counts.approve');
             StockCounts::approve($stockCount, $data['reasons'] ?? []);
         } else {
-            if (in_array($data['status'], ['submitted', 'cancelled'], true)) {
+            if (in_array($data['status'], [StockCountStatus::Submitted->value, StockCountStatus::Cancelled->value], true)) {
                 Gate::authorize('stock_counts.create');
             }
 

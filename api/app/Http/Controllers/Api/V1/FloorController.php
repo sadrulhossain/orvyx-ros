@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\OrderStatus;
+use App\Enums\StageType;
 use App\Http\Controllers\Controller;
 use App\Models\DefectCode;
 use App\Models\Line;
@@ -37,7 +39,7 @@ class FloorController extends Controller
                 ->when($ids !== null, fn ($q) => $q->whereIn('id', $ids))->orderBy('code')->get()
                 ->map(fn (Line $l) => ['id' => $l->id, 'code' => $l->code, 'name' => $l->name, 'stage_type' => $l->section->stage_type]),
             'orders' => Order::query()->with(['style', 'stages' => fn ($q) => $q->where('enabled', true)->orderBy('sort')])
-                ->whereIn('status', ['planned', 'in_production'])->orderBy('number')->get()
+                ->whereIn('status', OrderStatus::RUNNING)->orderBy('number')->get()
                 ->map(fn (Order $o) => [
                     'id' => $o->id,
                     'number' => $o->number,
@@ -118,12 +120,14 @@ class FloorController extends Controller
     {
         Gate::authorize('floor_tracking.view');
 
-        return response()->json(['data' => DB::select(<<<'SQL'
+        $orderInProduction = OrderStatus::InProduction->value;
+
+        return response()->json(['data' => DB::select(<<<SQL
             select o.id, o.number, s.code as style_code, o.delivery_date,
                    coalesce((select sum(quantity) from order_lines where order_id = o.id), 0)::int as ordered
             from orders o
             join styles s on s.id = o.style_id
-            where o.status = 'in_production'
+            where o.status = '{$orderInProduction}'
             order by o.delivery_date, o.number
             SQL)]);
     }
@@ -170,11 +174,11 @@ class FloorController extends Controller
         $count = $this->floor->onOrder((int) $data['order_id'], function (Order $order) use ($request, $data, $in, $out): StageCount {
             $stage = $this->floor->stage($order, $data['stage_key']);
 
-            if ($stage->type === 'cutting') {
+            if ($stage->type === StageType::Cutting->value) {
                 throw ValidationException::withMessages(['stage_key' => 'Cutting is counted from the lays that are cut.']);
             }
 
-            if ($stage->type === 'packing') {
+            if ($stage->type === StageType::Packing->value) {
                 throw ValidationException::withMessages(['stage_key' => 'Packing is counted from the cartons.']);
             }
 

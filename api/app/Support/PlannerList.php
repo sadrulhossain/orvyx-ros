@@ -2,6 +2,10 @@
 
 namespace App\Support;
 
+use App\Enums\InspectionStatus;
+use App\Enums\OrderStatus;
+use App\Enums\OutsourcedJobStatus;
+use App\Enums\StageType;
 use Illuminate\Support\Facades\DB;
 
 /** What a planner has to act on, the urgent first. */
@@ -20,6 +24,9 @@ class PlannerList
 
         $issued = OrderIssues::sql();
 
+        $orderPlanned = OrderStatus::Planned->value;
+        $orderInProduction = OrderStatus::InProduction->value;
+
         return DB::select(<<<SQL
             select o.id as order_id, o.number as order_number, m.id as material_id, m.code as material, u.code as unit,
                    (p.required_quantity - coalesce(r.total, 0))::numeric(18,4) as short, op.material_need_by as need_by
@@ -30,7 +37,7 @@ class PlannerList
             join units u on u.id = m.unit_id
             left join ({$issued}) r
                 on r.order_id = o.id and r.material_id = p.material_id
-            where o.status in ('planned', 'in_production') and p.required_quantity > coalesce(r.total, 0) and op.material_need_by <= ?
+            where o.status in ('{$orderPlanned}', '{$orderInProduction}') and p.required_quantity > coalesce(r.total, 0) and op.material_need_by <= ?
             order by op.material_need_by, o.number, m.code
             SQL, [$until]);
     }
@@ -43,11 +50,11 @@ class PlannerList
             $items[] = ['kind' => $kind, 'label' => $label, 'urgent' => $urgent, 'order_id' => (int) $row->order_id, 'order_number' => (string) $row->order_number, 'detail' => $detail, 'date' => $date];
         };
 
-        foreach (DB::select("select id as order_id, number as order_number, delivery_date from orders where status = 'confirmed'") as $row) {
+        foreach (DB::select("select id as order_id, number as order_number, delivery_date from orders where status = '".OrderStatus::Confirmed->value."'") as $row) {
             $add('plan', 'Order to plan', false, $row, 'Confirmed and not yet planned.', $row->delivery_date);
         }
 
-        foreach (DB::select("select id as order_id, number as order_number, delivery_date from orders where status in ('confirmed', 'planned', 'in_production', 'packed') and delivery_date < ?", [$today]) as $row) {
+        foreach (DB::select("select id as order_id, number as order_number, delivery_date from orders where status in ('".OrderStatus::Confirmed->value."', '".OrderStatus::Planned->value."', '".OrderStatus::InProduction->value."', 'packed') and delivery_date < ?", [$today]) as $row) {
             $add('late', 'Delivery date passed', true, $row, 'Not all of it has left.', $row->delivery_date);
         }
 
@@ -55,40 +62,47 @@ class PlannerList
             $add('shortage', 'Material short', $row->need_by < $today, $row, "{$row->material}: {$row->short} {$row->unit} still to come.", $row->need_by);
         }
 
+        $orderPlanned = OrderStatus::Planned->value;
+        $orderInProduction = OrderStatus::InProduction->value;
+        $stageTypeSewing = StageType::Sewing->value;
         // Sewing stages are what keeps lines busy, so they are the ones to load.
-        foreach (DB::select(<<<'SQL'
+        foreach (DB::select(<<<SQL
             select o.id as order_id, o.number as order_number, o.delivery_date, s.label,
                    coalesce((select sum(quantity) from order_lines where order_id = o.id), 0)
                  - coalesce((select sum(quantity) from line_allocations where order_id = o.id and stage_key = s.key), 0) as unloaded
             from orders o
-            join order_stages s on s.order_id = o.id and s.enabled and not s.outsourced and s.type = 'sewing'
-            where o.status in ('planned', 'in_production')
+            join order_stages s on s.order_id = o.id and s.enabled and not s.outsourced and s.type = '{$stageTypeSewing}'
+            where o.status in ('{$orderPlanned}', '{$orderInProduction}')
             SQL) as $row) {
             if ($row->unloaded > 0) {
                 $add('loading', 'Not loaded on a line', false, $row, "{$row->label}: {$row->unloaded} pieces.", $row->delivery_date);
             }
         }
 
-        foreach (DB::select(<<<'SQL'
+        $orderPlanned = OrderStatus::Planned->value;
+        $orderInProduction = OrderStatus::InProduction->value;
+        foreach (DB::select(<<<SQL
             select o.id as order_id, o.number as order_number, o.delivery_date, l.code, max(a.end_date) as ends
             from line_allocations a
             join orders o on o.id = a.order_id
             join lines l on l.id = a.line_id
-            where o.status in ('planned', 'in_production') and a.end_date > o.delivery_date
+            where o.status in ('{$orderPlanned}', '{$orderInProduction}') and a.end_date > o.delivery_date
             group by o.id, l.code
             SQL) as $row) {
             $add('overrun', 'Loading ends after delivery', true, $row, "Line {$row->code} finishes {$row->ends}.", $row->delivery_date);
         }
 
-        foreach (DB::select(<<<'SQL'
+        $outsourcedJobSent = OutsourcedJobStatus::Sent->value;
+        $outsourcedJobPartlyReceived = OutsourcedJobStatus::PartlyReceived->value;
+        foreach (DB::select(<<<SQL
             select o.id as order_id, o.number as order_number, j.vendor, j.due_date, j.quantity - j.received - j.rejected as outstanding
             from outsourced_jobs j join orders o on o.id = j.order_id
-            where j.status in ('sent', 'partly_received') and j.due_date < ?
+            where j.status in ('{$outsourcedJobSent}', '{$outsourcedJobPartlyReceived}') and j.due_date < ?
             SQL, [$today]) as $row) {
             $add('outsourced', 'Outsourced work overdue', true, $row, "{$row->vendor}: {$row->outstanding} pieces.", $row->due_date);
         }
 
-        foreach (DB::select("select o.id as order_id, o.number as order_number, i.inspection_date from final_inspections i join orders o on o.id = i.order_id where i.status = 'failed' and o.status in ('in_production', 'packed')") as $row) {
+        foreach (DB::select("select o.id as order_id, o.number as order_number, i.inspection_date from final_inspections i join orders o on o.id = i.order_id where i.status = '".InspectionStatus::Failed->value."' and o.status in ('".OrderStatus::InProduction->value."', '".OrderStatus::Packed->value."')") as $row) {
             $add('inspection', 'Final inspection failed', true, $row, 'The lot has to be inspected again.', $row->inspection_date);
         }
 

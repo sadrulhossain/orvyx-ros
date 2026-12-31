@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\QuotationStatus;
 use App\Models\Concerns\Auditable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
@@ -29,7 +30,7 @@ class Quotation extends Model
     use Auditable;
 
     /** @var array<string, mixed> */
-    protected $attributes = ['status' => 'draft', 'currency' => 'USD'];
+    protected $attributes = ['status' => QuotationStatus::Draft->value, 'currency' => 'USD'];
 
     /** @return array<string, string> */
     protected function casts(): array
@@ -68,6 +69,6 @@ class Quotation extends Model
 
     public function isDraft(): bool
     {
-        return $this->status === 'draft';
+        return $this->status === QuotationStatus::Draft->value;
     }
 }

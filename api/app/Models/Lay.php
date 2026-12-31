@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\LayStatus;
 use App\Models\Concerns\Auditable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
@@ -19,7 +20,7 @@ class Lay extends Model
     use Auditable;
 
     /** @var array<string, mixed> */
-    protected $attributes = ['status' => 'draft'];
+    protected $attributes = ['status' => LayStatus::Draft->value];
 
     /** @return array<string, string> */
     protected function casts(): array

@@ -2,6 +2,9 @@
 
 namespace App\Support;
 
+use App\Enums\DeliveryStatus;
+use App\Enums\PurchaseOrderStatus;
+use App\Enums\StockMovement;
 use App\Models\Delivery;
 use App\Models\DeliveryLine;
 use App\Models\Inspection;
@@ -45,7 +48,7 @@ final class Receiving
                 'received_date' => $data['received_date'],
                 'note' => $data['note'] ?? null,
             ]);
-            $delivery->forceFill(['number' => Documents::number('GRN', 'delivery_numbers'), 'status' => 'pending', 'received_by' => Station::actorId()])->save();
+            $delivery->forceFill(['number' => Documents::number('GRN', 'delivery_numbers'), 'status' => DeliveryStatus::Pending->value, 'received_by' => Station::actorId()])->save();
 
             foreach ($lines as $line) {
                 $delivery->lines()->create($line);
@@ -64,13 +67,13 @@ final class Receiving
             $delivery = Delivery::query()->lockForUpdate()->findOrFail($delivery->id);
             $order = $delivery->purchase_order_id === null ? null : PurchaseOrder::query()->lockForUpdate()->findOrFail($delivery->purchase_order_id);
 
-            if ($to === 'approved' && $order !== null) {
+            if ($to === DeliveryStatus::Approved->value && $order !== null) {
                 self::assertReceivable($order);
             }
 
-            Documents::move($delivery, 'delivery', 'deliveries', $to, ['approved', 'rejected']);
+            Documents::move($delivery, 'delivery', 'deliveries', $to, [DeliveryStatus::Approved->value, DeliveryStatus::Rejected->value]);
 
-            if ($to !== 'approved') {
+            if ($to !== DeliveryStatus::Approved->value) {
                 return;
             }
 
@@ -110,7 +113,7 @@ final class Receiving
             }
 
             $return = $lot->returns()->create([...$data, 'number' => Documents::number('RTS', 'return_numbers'), 'returned_by' => Station::actorId()]);
-            Stock::post('supplier_return', $lot, (int) $data['location_id'], $data['quantity'], $data['returned_date'], $return);
+            Stock::post(StockMovement::SupplierReturn->value, $lot, (int) $data['location_id'], $data['quantity'], $data['returned_date'], $return);
             Stock::warnIfLow($lot->material_id, $data['quantity']);
 
             $order = $lot->deliveryLine?->delivery?->purchaseOrder;
@@ -125,7 +128,7 @@ final class Receiving
 
     private static function assertReceivable(PurchaseOrder $order): void
     {
-        if (! in_array($order->getAttribute('status'), ['approved', 'partly_received'], true)) {
+        if (! in_array($order->getAttribute('status'), [PurchaseOrderStatus::Approved->value, PurchaseOrderStatus::PartlyReceived->value], true)) {
             throw ValidationException::withMessages(['purchase_order_id' => 'Goods can be received only against an approved purchase order.']);
         }
     }
@@ -221,6 +224,6 @@ final class Receiving
             'received_date' => $delivery->received_date->toDateString(),
         ]);
 
-        Stock::post('receipt', $lot, (int) $line->location_id, (string) $line->quantity, $delivery->received_date->toDateString(), $delivery);
+        Stock::post(StockMovement::Receipt->value, $lot, (int) $line->location_id, (string) $line->quantity, $delivery->received_date->toDateString(), $delivery);
     }
 }

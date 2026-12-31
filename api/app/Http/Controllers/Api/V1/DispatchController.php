@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\InspectionStatus;
 use App\Http\Controllers\Controller;
 use App\Models\BuyerReturn;
 use App\Models\DeliveryOut;
@@ -40,7 +41,7 @@ class DispatchController extends Controller
                 $this->refuse('list', 'This list has already left.');
             }
 
-            if (FinalInspection::query()->where('order_id', $list->order_id)->where('status', '!=', 'passed')->exists()) {
+            if (FinalInspection::query()->where('order_id', $list->order_id)->where('status', '!=', InspectionStatus::Passed->value)->exists()) {
                 $this->refuse('list', 'A final inspection of this order is pending or failed.');
             }
 

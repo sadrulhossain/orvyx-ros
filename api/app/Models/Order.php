@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Contracts\Attachable;
+use App\Enums\OrderStatus;
 use App\Models\Concerns\Auditable;
 use App\Models\Concerns\HasAttachments;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -25,7 +26,7 @@ class Order extends Model implements Attachable
     use HasAttachments;
 
     /** @var array<string, mixed> */
-    protected $attributes = ['status' => 'draft', 'currency' => 'BDT'];
+    protected $attributes = ['status' => OrderStatus::Draft->value, 'currency' => 'BDT'];
 
     /** @return array<string, string> */
     protected function casts(): array

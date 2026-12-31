@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\DeliveryStatus;
+use App\Enums\PurchaseOrderStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Api\V1\DeliveryResource;
 use App\Models\Buyer;
@@ -39,7 +41,7 @@ class DeliveryController extends Controller
     public function openOrders(): JsonResponse
     {
         Gate::authorize('create', Delivery::class);
-        $orders = PurchaseOrder::query()->whereIn('status', ['approved', 'partly_received'])->with(['supplier', 'lines.material.unit'])->orderBy('number')->get();
+        $orders = PurchaseOrder::query()->whereIn('status', [PurchaseOrderStatus::Approved->value, PurchaseOrderStatus::PartlyReceived->value])->with(['supplier', 'lines.material.unit'])->orderBy('number')->get();
 
         return response()->json(['data' => $orders->map(function (PurchaseOrder $order) {
             $progress = Purchasing::progress($order);
@@ -123,7 +125,7 @@ class DeliveryController extends Controller
     {
         Gate::authorize('delete', $delivery);
 
-        if ($delivery->getAttribute('status') !== 'pending') {
+        if ($delivery->getAttribute('status') !== DeliveryStatus::Pending->value) {
             throw ValidationException::withMessages(['status' => 'Only a pending check-in can be deleted.']);
         }
 

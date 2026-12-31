@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\StockMovement;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Api\V1\AdjustmentResource;
 use App\Models\Adjustment;
@@ -37,10 +38,10 @@ class AdjustmentController extends Controller
     {
         Gate::authorize('create', Adjustment::class);
         $data = $request->validate([
-            'type' => ['required', Rule::in(['adjustment', 'damage'])],
+            'type' => ['required', Rule::in([StockMovement::Adjustment->value, StockMovement::Damage->value])],
             'lot_id' => ['required', 'integer', 'exists:lots,id'],
             'location_id' => ['required', 'integer', 'exists:locations,id'],
-            'quantity' => ['required', 'numeric', 'decimal:0,4', 'between:-99999999,99999999', 'regex:/[1-9]/', ...($request->input('type') === 'damage' ? ['gt:0'] : [])],
+            'quantity' => ['required', 'numeric', 'decimal:0,4', 'between:-99999999,99999999', 'regex:/[1-9]/', ...($request->input('type') === StockMovement::Damage->value ? ['gt:0'] : [])],
             'adjusted_date' => ['required', 'date_format:Y-m-d'],
             'reason' => ['required', 'string', 'max:500'],
         ]);

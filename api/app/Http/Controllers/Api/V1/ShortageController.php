@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\OrderStatus;
 use App\Http\Controllers\Controller;
 use App\Support\OrderIssues;
 use Illuminate\Http\JsonResponse;
@@ -32,7 +33,7 @@ class ShortageController extends Controller
             ->join('materials as m', 'm.id', '=', 'p.material_id')
             ->join('units as u', 'u.id', '=', 'm.unit_id')
             ->leftJoinSub($received, 'r', fn ($join) => $join->on('r.order_id', '=', 'o.id')->on('r.material_id', '=', 'p.material_id'))
-            ->whereIn('o.status', ['planned', 'in_production'])
+            ->whereIn('o.status', OrderStatus::RUNNING)
             ->whereRaw('p.required_quantity > coalesce(r.total, 0)')
             ->when($term !== '', function ($q) use ($term): void {
                 $like = '%'.addcslashes($term, '%_\\').'%';
