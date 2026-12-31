@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Api\V1;
 
+use App\Enums\UserState;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -15,6 +16,6 @@ class UpdateUserStatusRequest extends FormRequest
     /** @return array<string, mixed> */
     public function rules(): array
     {
-        return ['status' => ['required', Rule::in(['active', 'suspended'])]];
+        return ['status' => ['required', Rule::in([UserState::Active->value, UserState::Suspended->value])]];
     }
 }

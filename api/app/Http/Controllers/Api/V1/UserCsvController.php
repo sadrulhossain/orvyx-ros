@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\UserState;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Support\Csv;
@@ -23,7 +24,7 @@ class UserCsvController extends Controller
         return Csv::download('users.csv', ['name', 'email', 'status', 'roles'], $query->lazy()->map(fn (User $user) => [
             $user->name,
             $user->email,
-            $user->isSuspended() ? 'suspended' : 'active',
+            $user->isSuspended() ? UserState::Suspended->value : UserState::Active->value,
             $user->roles->pluck('name')->implode(', '),
         ]));
     }

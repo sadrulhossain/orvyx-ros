@@ -2,6 +2,8 @@
 
 namespace App\Support;
 
+use App\Enums\StockCountStatus;
+use App\Enums\StockMovement;
 use App\Models\Lot;
 use App\Models\StockCount;
 use App\Models\StockCountLine;
@@ -48,7 +50,7 @@ final class StockCounts
             }
 
             $count = new StockCount([...$data, 'number' => Documents::number('SC', 'stock_count_numbers'), 'created_by' => Station::actorId()]);
-            $count->forceFill(['status' => 'open', 'snapshot_entry_id' => $snapshot, 'by_order' => $byOrder])->save();
+            $count->forceFill(['status' => StockCountStatus::Open->value, 'snapshot_entry_id' => $snapshot, 'by_order' => $byOrder])->save();
 
             foreach ($rows as $row) {
                 $count->lines()->create([
@@ -64,7 +66,7 @@ final class StockCounts
     /** @param  list<array{id: int, counted_quantity: string}>  $entries */
     public static function enter(StockCount $count, array $entries): void
     {
-        if ($count->getAttribute('status') !== 'open') {
+        if ($count->getAttribute('status') !== StockCountStatus::Open->value) {
             throw ValidationException::withMessages(['status' => 'Only an open count can be changed.']);
         }
 
@@ -83,13 +85,13 @@ final class StockCounts
 
     public static function move(StockCount $count, string $to): void
     {
-        if ($to === 'submitted' && $count->lines()->whereNull('counted_quantity')->exists()) {
+        if ($to === StockCountStatus::Submitted->value && $count->lines()->whereNull('counted_quantity')->exists()) {
             throw ValidationException::withMessages(['status' => 'Enter a count for every line before submitting. Enter 0 where nothing was found.']);
         }
 
-        Documents::move($count, 'stock_count', 'stock_counts', $to, ['submitted', 'approved', 'rejected', 'cancelled']);
+        Documents::move($count, 'stock_count', 'stock_counts', $to, [StockCountStatus::Submitted->value, StockCountStatus::Approved->value, StockCountStatus::Rejected->value, StockCountStatus::Cancelled->value]);
 
-        if ($to === 'submitted') {
+        if ($to === StockCountStatus::Submitted->value) {
             Documents::askApproval('stock_counts', 'stock_count.submitted', (string) $count->getAttribute('number'), "/stock-counts/{$count->id}");
         }
     }
@@ -128,7 +130,7 @@ final class StockCounts
                 throw ValidationException::withMessages($missing);
             }
 
-            Documents::move($locked, 'stock_count', 'stock_counts', 'approved', ['approved']);
+            Documents::move($locked, 'stock_count', 'stock_counts', StockCountStatus::Approved->value, [StockCountStatus::Approved->value]);
 
             // In id order, so two approvals touching the same lots cannot deadlock.
             $lots = Lot::query()->whereIn('id', $lines->pluck('lot_id'))->orderBy('id')->lockForUpdate()->get()->keyBy('id');
@@ -147,7 +149,7 @@ final class StockCounts
                 }
 
                 $line->forceFill(['reason' => trim($reasons[$line->id])])->save();
-                Stock::post('adjustment', $lot, $line->location_id, $variance, $locked->count_date->toDateString(), $line);
+                Stock::post(StockMovement::Adjustment->value, $lot, $line->location_id, $variance, $locked->count_date->toDateString(), $line);
             }
         });
     }

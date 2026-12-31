@@ -2,6 +2,8 @@
 
 namespace App\Support;
 
+use App\Enums\ReservationStatus;
+use App\Enums\StockMovement;
 use App\Models\Lot;
 use App\Models\Material;
 use App\Models\Order;
@@ -19,10 +21,15 @@ final class Reservations
     /** Held for one order and material now. */
     public static function held(int $orderId, int $materialId): string
     {
-        return (string) DB::scalar(<<<'SQL'
+        $reservationActive = ReservationStatus::Active->value;
+
+        $stockMovementIssue = StockMovement::Issue->value;
+        $stockMovementReturn = StockMovement::Return->value;
+
+        return (string) DB::scalar(<<<SQL
             select greatest(
-                coalesce((select sum(quantity) from reservations where order_id = ? and material_id = ? and status = 'active'), 0)
-                - coalesce((select -sum(quantity) from stock_entries where order_id = ? and material_id = ? and type in ('issue', 'return')), 0),
+                coalesce((select sum(quantity) from reservations where order_id = ? and material_id = ? and status = '{$reservationActive}'), 0)
+                - coalesce((select -sum(quantity) from stock_entries where order_id = ? and material_id = ? and type in ('{$stockMovementIssue}', '{$stockMovementReturn}')), 0),
                 0
             )::numeric(20, 4)
             SQL, [$orderId, $materialId, $orderId, $materialId]);
@@ -31,14 +38,19 @@ final class Reservations
     /** Held for every order except one, for a material. Pass null to count all orders. */
     public static function heldForOthers(int $materialId, ?int $exceptOrderId): string
     {
-        return (string) DB::scalar(<<<'SQL'
+        $reservationActive = ReservationStatus::Active->value;
+
+        $stockMovementIssue = StockMovement::Issue->value;
+        $stockMovementReturn = StockMovement::Return->value;
+
+        return (string) DB::scalar(<<<SQL
             select coalesce(sum(held), 0)::numeric(20, 4) from (
                 select greatest(
-                    sum(r.quantity) - coalesce((select -sum(e.quantity) from stock_entries e where e.order_id = r.order_id and e.material_id = r.material_id and e.type in ('issue', 'return')), 0),
+                    sum(r.quantity) - coalesce((select -sum(e.quantity) from stock_entries e where e.order_id = r.order_id and e.material_id = r.material_id and e.type in ('{$stockMovementIssue}', '{$stockMovementReturn}')), 0),
                     0
                 ) as held
                 from reservations r
-                where r.material_id = ? and r.status = 'active' and (?::bigint is null or r.order_id <> ?::bigint)
+                where r.material_id = ? and r.status = '{$reservationActive}' and (?::bigint is null or r.order_id <> ?::bigint)
                 group by r.order_id, r.material_id
             ) t
             SQL, [$materialId, $exceptOrderId, $exceptOrderId]);
@@ -47,14 +59,19 @@ final class Reservations
     /** Held on one lot for every order except one: reservations that name the lot. */
     public static function heldOnLotForOthers(int $lotId, ?int $exceptOrderId): string
     {
-        return (string) DB::scalar(<<<'SQL'
+        $reservationActive = ReservationStatus::Active->value;
+
+        $stockMovementIssue = StockMovement::Issue->value;
+        $stockMovementReturn = StockMovement::Return->value;
+
+        return (string) DB::scalar(<<<SQL
             select coalesce(sum(held), 0)::numeric(20, 4) from (
                 select greatest(
-                    sum(r.quantity) - coalesce((select -sum(e.quantity) from stock_entries e where e.order_id = r.order_id and e.lot_id = r.lot_id and e.type in ('issue', 'return')), 0),
+                    sum(r.quantity) - coalesce((select -sum(e.quantity) from stock_entries e where e.order_id = r.order_id and e.lot_id = r.lot_id and e.type in ('{$stockMovementIssue}', '{$stockMovementReturn}')), 0),
                     0
                 ) as held
                 from reservations r
-                where r.lot_id = ? and r.status = 'active' and (?::bigint is null or r.order_id <> ?::bigint)
+                where r.lot_id = ? and r.status = '{$reservationActive}' and (?::bigint is null or r.order_id <> ?::bigint)
                 group by r.order_id, r.lot_id
             ) t
             SQL, [$lotId, $exceptOrderId, $exceptOrderId]);
@@ -117,7 +134,7 @@ final class Reservations
             }
 
             $quantity = ltrim((string) $data['quantity'], '+');
-            $already = (string) DB::scalar("select coalesce(sum(quantity), 0)::numeric(20, 4) from reservations where order_id = ? and material_id = ? and status = 'active'", [$order->id, $data['material_id']]);
+            $already = (string) DB::scalar("select coalesce(sum(quantity), 0)::numeric(20, 4) from reservations where order_id = ? and material_id = ? and status = '".ReservationStatus::Active->value."'", [$order->id, $data['material_id']]);
 
             if (self::exceeds(self::add($already, $quantity), $required['required'])) {
                 throw ValidationException::withMessages(['quantity' => "The plan needs {$required['required']}; {$already} is already reserved."]);
@@ -154,17 +171,17 @@ final class Reservations
 
     public static function release(Reservation $reservation): void
     {
-        if ($reservation->getAttribute('status') !== 'active') {
+        if ($reservation->getAttribute('status') !== ReservationStatus::Active->value) {
             throw ValidationException::withMessages(['status' => 'This reservation is already released.']);
         }
 
-        $reservation->forceFill(['status' => 'released', 'released_at' => now()])->save();
+        $reservation->forceFill(['status' => ReservationStatus::Released->value, 'released_at' => now()])->save();
     }
 
     /** Whatever the order did not use goes back to everyone when it closes or is cancelled. */
     public static function releaseFor(Order $order): void
     {
-        Reservation::query()->where('order_id', $order->id)->where('status', 'active')->get()->each(fn (Reservation $r) => self::release($r));
+        Reservation::query()->where('order_id', $order->id)->where('status', ReservationStatus::Active->value)->get()->each(fn (Reservation $r) => self::release($r));
     }
 
     /**

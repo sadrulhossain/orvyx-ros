@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Enums\OrderStatus;
 use App\Models\HourlyCount;
 use App\Models\Line;
 use App\Models\MachineAssignment;
@@ -22,7 +23,7 @@ use Illuminate\Validation\ValidationException;
  */
 class HourlyReport
 {
-    private const OPEN = ['confirmed', 'planned', 'in_production'];
+    private const OPEN = OrderStatus::OPEN;
 
     /**
      * The hours of a day as columns: regular, break or overtime.

@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\OrderStatus;
+use App\Enums\StageType;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\OrderStage;
@@ -41,7 +43,7 @@ class OrderStageController extends Controller
 
         $data = $request->validate(['enabled' => ['sometimes', 'boolean'], 'outsourced' => ['sometimes', 'boolean']]);
 
-        if (! in_array($order->status, ['planned', 'in_production'], true)) {
+        if (! in_array($order->status, OrderStatus::RUNNING, true)) {
             throw ValidationException::withMessages(['stage' => 'Stages change only while the order is planned or in production.']);
         }
 
@@ -55,7 +57,7 @@ class OrderStageController extends Controller
 
         $stage->fill($data);
 
-        if ($stage->isDirty() && ($order->allocations()->where('stage_key', $stage->key)->exists() || ($stage->type === 'cutting' && $order->lays()->exists()))) {
+        if ($stage->isDirty() && ($order->allocations()->where('stage_key', $stage->key)->exists() || ($stage->type === StageType::Cutting->value && $order->lays()->exists()))) {
             throw ValidationException::withMessages(['stage' => 'Remove the line loading or lays of this stage first.']);
         }
 

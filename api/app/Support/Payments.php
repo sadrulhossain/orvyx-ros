@@ -2,6 +2,8 @@
 
 namespace App\Support;
 
+use App\Enums\InvoiceStatus;
+use App\Enums\PaymentStatus;
 use App\Models\BuyerInvoice;
 use App\Models\Invoice;
 use App\Models\Payment;
@@ -49,14 +51,14 @@ final class Payments
         $key = $query->getModel() instanceof BuyerInvoice ? 'buyer_invoice_id' : 'invoice_id';
 
         return $query->select("{$table}.*")->selectRaw(
-            "coalesce((select sum(a.amount) from payment_allocations a join payments p on p.id = a.payment_id where a.{$key} = {$table}.id and p.status = 'approved'), 0)::bigint as paid",
+            "coalesce((select sum(a.amount) from payment_allocations a join payments p on p.id = a.payment_id where a.{$key} = {$table}.id and p.status = '".PaymentStatus::Approved->value."'), 0)::bigint as paid",
         );
     }
 
     /** @return string one of inventory.payments.invoice_statuses */
     public static function status(int $amount, int $paid): string
     {
-        return $paid <= 0 ? 'unpaid' : ($paid >= $amount ? 'paid' : 'partly_paid');
+        return $paid <= 0 ? InvoiceStatus::Unpaid->value : ($paid >= $amount ? InvoiceStatus::Paid->value : InvoiceStatus::PartlyPaid->value);
     }
 
     /** What is already allocated to an invoice, counting payments still waiting for approval. */
@@ -65,7 +67,7 @@ final class Payments
         $key = $invoice instanceof BuyerInvoice ? 'buyer_invoice_id' : 'invoice_id';
 
         return (int) DB::table('payment_allocations as a')->join('payments as p', 'p.id', '=', 'a.payment_id')
-            ->where("a.{$key}", $invoice->id)->whereIn('p.status', ['submitted', 'approved'])->sum('a.amount');
+            ->where("a.{$key}", $invoice->id)->whereIn('p.status', [PaymentStatus::Submitted->value, PaymentStatus::Approved->value])->sum('a.amount');
     }
 
     /**
@@ -76,10 +78,12 @@ final class Payments
     public static function openInvoices(string $direction, int $partyId, string $currency = 'BDT'): array
     {
         $side = self::side($direction);
+        $paymentSubmitted = PaymentStatus::Submitted->value;
+        $paymentApproved = PaymentStatus::Approved->value;
         $rows = DB::select(<<<SQL
             select i.id, i.number, i.invoice_date, i.due_date, i.amount,
                    i.amount - coalesce((select sum(a.amount) from payment_allocations a join payments p on p.id = a.payment_id
-                                        where a.{$side['key']} = i.id and p.status in ('submitted', 'approved')), 0) as open
+                                        where a.{$side['key']} = i.id and p.status in ('{$paymentSubmitted}', '{$paymentApproved}')), 0) as open
             from {$side['invoices']} i
             where i.{$side['party']} = ? and i.currency = ?
             order by coalesce(i.due_date, i.invoice_date), i.id
@@ -118,7 +122,7 @@ final class Payments
                 'note' => $data['note'] ?? null,
                 'recorded_by' => Auth::id(),
             ]);
-            $payment->forceFill(['status' => 'submitted'])->save();
+            $payment->forceFill(['status' => PaymentStatus::Submitted->value])->save();
 
             self::addAllocations($payment, $data['allocations'] ?? []);
             Documents::askApproval('payments', 'payment.submitted', (string) $payment->getAttribute('number'), "/payments/{$payment->id}");
@@ -137,7 +141,7 @@ final class Payments
         DB::transaction(function () use ($payment, $allocations): void {
             $payment = Payment::query()->lockForUpdate()->findOrFail($payment->id);
 
-            if ($payment->getAttribute('status') === 'rejected' || $payment->getAttribute('reverses_id') !== null || $payment->reversal()->exists()) {
+            if ($payment->getAttribute('status') === PaymentStatus::Rejected->value || $payment->getAttribute('reverses_id') !== null || $payment->reversal()->exists()) {
                 throw ValidationException::withMessages(['allocations' => 'This payment cannot be allocated.']);
             }
 
@@ -149,7 +153,7 @@ final class Payments
     {
         DB::transaction(function () use ($payment, $to): void {
             $locked = Payment::query()->lockForUpdate()->findOrFail($payment->id);
-            Documents::move($locked, 'payment', 'payments', $to, ['approved', 'rejected']);
+            Documents::move($locked, 'payment', 'payments', $to, [PaymentStatus::Approved->value, PaymentStatus::Rejected->value]);
         });
     }
 
@@ -159,7 +163,7 @@ final class Payments
         return DB::transaction(function () use ($payment, $date, $reason): Payment {
             $payment = Payment::query()->lockForUpdate()->findOrFail($payment->id);
 
-            if ($payment->getAttribute('status') !== 'approved' || $payment->getAttribute('reverses_id') !== null || $payment->reversal()->exists()) {
+            if ($payment->getAttribute('status') !== PaymentStatus::Approved->value || $payment->getAttribute('reverses_id') !== null || $payment->reversal()->exists()) {
                 throw ValidationException::withMessages(['status' => 'Only an approved payment that was not reversed can be reversed.']);
             }
 
@@ -172,7 +176,7 @@ final class Payments
                 'reverses_id' => $payment->id,
                 'recorded_by' => Auth::id(),
             ]);
-            $reversal->forceFill(['status' => 'approved', 'decided_by' => Auth::id(), 'decided_at' => now()])->save();
+            $reversal->forceFill(['status' => PaymentStatus::Approved->value, 'decided_by' => Auth::id(), 'decided_at' => now()])->save();
 
             foreach ($payment->allocations()->get() as $allocation) {
                 $reversal->allocations()->create([
@@ -196,20 +200,22 @@ final class Payments
     public static function statement(string $direction, int $partyId, ?string $from, ?string $to, ?string $currency = null): array
     {
         $side = self::side($direction);
+        $paymentApproved = PaymentStatus::Approved->value;
         $currencies = array_map(fn (object $r) => (string) $r->currency, DB::select(<<<SQL
             select i.currency from {$side['invoices']} i where i.{$side['party']} = ?
             union
-            select p.currency from payments p where p.{$side['party']} = ? and p.status = 'approved'
+            select p.currency from payments p where p.{$side['party']} = ? and p.status = '{$paymentApproved}'
             order by currency
             SQL, [$partyId, $partyId]));
         $currency ??= $currencies === [] || in_array('BDT', $currencies, true) ? 'BDT' : $currencies[0];
+        $paymentApproved = PaymentStatus::Approved->value;
         $rows = DB::select(<<<SQL
             select * from (
                 select i.invoice_date as date, 'invoice' as kind, i.number as reference, i.amount as charge, 0 as paid, i.id
                 from {$side['invoices']} i where i.{$side['party']} = ? and i.currency = ?
                 union all
                 select p.payment_date, case when p.reverses_id is null then 'payment' else 'reversal' end, p.number, 0, p.amount, p.id
-                from payments p where p.{$side['party']} = ? and p.status = 'approved' and p.currency = ?
+                from payments p where p.{$side['party']} = ? and p.status = '{$paymentApproved}' and p.currency = ?
             ) s order by date, kind, id
             SQL, [$partyId, $currency, $partyId, $currency]);
 
@@ -245,11 +251,12 @@ final class Payments
     {
         $side = self::side($direction);
         $today = self::today();
+        $paymentApproved = PaymentStatus::Approved->value;
         $rows = DB::select(<<<SQL
             with due as (
                 select i.{$side['party']} as party_id, i.currency, ?::date - coalesce(i.due_date, i.invoice_date) as days,
                        i.amount - coalesce((select sum(a.amount) from payment_allocations a join payments p on p.id = a.payment_id
-                                            where a.{$side['key']} = i.id and p.status = 'approved'), 0) as open
+                                            where a.{$side['key']} = i.id and p.status = '{$paymentApproved}'), 0) as open
                 from {$side['invoices']} i
             ), buckets as (
                 select party_id, currency,
@@ -262,7 +269,7 @@ final class Payments
             ), advances as (
                 select p.{$side['party']} as party_id, p.currency,
                        sum(p.amount - coalesce((select sum(a.amount) from payment_allocations a where a.payment_id = p.id), 0)) as advance
-                from payments p where p.{$side['party']} is not null and p.status = 'approved'
+                from payments p where p.{$side['party']} is not null and p.status = '{$paymentApproved}'
                 group by p.{$side['party']}, p.currency
             ), k as (
                 select party_id, currency from buckets
@@ -345,7 +352,7 @@ final class Payments
         }
 
         $taken = Payment::query()->where('payment_method_id', $method->id)->whereRaw('lower(transaction_number) = ?', [mb_strtolower($number)])
-            ->where('status', '!=', 'rejected')->whereDoesntHave('reversal')->exists();
+            ->where('status', '!=', PaymentStatus::Rejected->value)->whereDoesntHave('reversal')->exists();
 
         if ($taken) {
             throw ValidationException::withMessages(['transaction_number' => 'A payment with this number is already recorded.']);

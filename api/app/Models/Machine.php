@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\MachineStatus;
 use App\Models\Concerns\Auditable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
@@ -13,7 +14,7 @@ class Machine extends Model
     use Auditable;
 
     /** @var array<string, mixed> */
-    protected $attributes = ['active' => true, 'status' => 'available'];
+    protected $attributes = ['active' => true, 'status' => MachineStatus::Available->value];
 
     /** @return array<string, string> */
     protected function casts(): array

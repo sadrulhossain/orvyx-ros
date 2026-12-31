@@ -2,6 +2,10 @@
 
 namespace App\Support;
 
+use App\Enums\DeliveryStatus;
+use App\Enums\DocumentStatus;
+use App\Enums\PurchaseOrderStatus;
+use App\Enums\RequisitionStatus;
 use App\Models\Order;
 use App\Models\PurchaseOrder;
 use App\Models\Requisition;
@@ -19,7 +23,7 @@ final class Purchasing
     {
         return DB::transaction(function () use ($attributes, $fromOrder): Requisition {
             $requisition = new Requisition($attributes);
-            $requisition->forceFill(['number' => Documents::number('REQ', 'requisition_numbers'), 'requested_by' => Station::actorId(), 'status' => 'draft'])->save();
+            $requisition->forceFill(['number' => Documents::number('REQ', 'requisition_numbers'), 'requested_by' => Station::actorId(), 'status' => RequisitionStatus::Draft->value])->save();
 
             if ($fromOrder) {
                 $plan = Order::query()->findOrFail($requisition->order_id)->plan()->first();
@@ -54,20 +58,20 @@ final class Purchasing
 
     public static function assertDraft(Requisition|PurchaseOrder $document): void
     {
-        if ($document->getAttribute('status') !== 'draft') {
+        if ($document->getAttribute('status') !== DocumentStatus::Draft->value) {
             throw ValidationException::withMessages(['status' => 'Only a draft can be changed.']);
         }
     }
 
     public static function moveRequisition(Requisition $requisition, string $to): void
     {
-        if ($to === 'submitted' && $requisition->lines()->doesntExist()) {
+        if ($to === RequisitionStatus::Submitted->value && $requisition->lines()->doesntExist()) {
             throw ValidationException::withMessages(['status' => 'Add at least one line before submitting.']);
         }
 
-        Documents::move($requisition, 'requisition', 'requisitions', $to, ['submitted', 'approved', 'rejected', 'cancelled']);
+        Documents::move($requisition, 'requisition', 'requisitions', $to, [RequisitionStatus::Submitted->value, RequisitionStatus::Approved->value, RequisitionStatus::Rejected->value, RequisitionStatus::Cancelled->value]);
 
-        if ($to === 'submitted') {
+        if ($to === RequisitionStatus::Submitted->value) {
             Documents::askApproval('requisitions', 'requisition.submitted', (string) $requisition->getAttribute('number'), "/requisitions/{$requisition->id}");
         }
     }
@@ -83,14 +87,14 @@ final class Purchasing
         return DB::transaction(function () use ($attributes): PurchaseOrder {
             $requisition = isset($attributes['requisition_id']) ? Requisition::query()->lockForUpdate()->findOrFail($attributes['requisition_id']) : null;
 
-            if ($requisition !== null && ! in_array($requisition->getAttribute('status'), ['approved', 'ordered'], true)) {
+            if ($requisition !== null && ! in_array($requisition->getAttribute('status'), [RequisitionStatus::Approved->value, RequisitionStatus::Ordered->value], true)) {
                 throw ValidationException::withMessages(['requisition_id' => 'The requisition is not approved.']);
             }
 
             $order = new PurchaseOrder($attributes);
             $order->forceFill([
                 'number' => Documents::number('PO', 'purchase_order_numbers'),
-                'status' => 'draft',
+                'status' => PurchaseOrderStatus::Draft->value,
                 'order_id' => array_key_exists('order_id', $attributes) ? $attributes['order_id'] : $requisition?->order_id,
             ])->save();
 
@@ -99,7 +103,7 @@ final class Purchasing
                     $order->lines()->create(['material_id' => $line->material_id, 'quantity' => $line->quantity, 'unit_price' => 0]);
                 }
 
-                $requisition->forceFill(['status' => 'ordered'])->save();
+                $requisition->forceFill(['status' => RequisitionStatus::Ordered->value])->save();
             }
 
             return $order->refresh();
@@ -108,17 +112,17 @@ final class Purchasing
 
     public static function moveOrder(PurchaseOrder $order, string $to): void
     {
-        if ($to === 'submitted' && $order->lines()->doesntExist()) {
+        if ($to === PurchaseOrderStatus::Submitted->value && $order->lines()->doesntExist()) {
             throw ValidationException::withMessages(['status' => 'Add at least one line before submitting.']);
         }
 
-        if ($to === 'cancelled' && $order->deliveries()->where('status', '!=', 'rejected')->exists()) {
+        if ($to === PurchaseOrderStatus::Cancelled->value && $order->deliveries()->where('status', '!=', DeliveryStatus::Rejected->value)->exists()) {
             throw ValidationException::withMessages(['status' => 'Goods were already checked in against this order. Close it instead.']);
         }
 
-        Documents::move($order, 'purchase_order', 'purchase_orders', $to, ['draft', 'submitted', 'approved', 'cancelled', 'closed']);
+        Documents::move($order, 'purchase_order', 'purchase_orders', $to, [PurchaseOrderStatus::Draft->value, PurchaseOrderStatus::Submitted->value, PurchaseOrderStatus::Approved->value, PurchaseOrderStatus::Cancelled->value, PurchaseOrderStatus::Closed->value]);
 
-        if ($to === 'submitted') {
+        if ($to === PurchaseOrderStatus::Submitted->value) {
             Documents::askApproval('purchase_orders', 'purchase_order.submitted', (string) $order->getAttribute('number'), "/purchase-orders/{$order->id}");
         }
     }
@@ -131,7 +135,9 @@ final class Purchasing
      */
     public static function progress(PurchaseOrder $order): array
     {
-        $rows = DB::select(<<<'SQL'
+        $deliveryApproved = DeliveryStatus::Approved->value;
+        $deliveryPending = DeliveryStatus::Pending->value;
+        $rows = DB::select(<<<SQL
             select p.id,
                    p.quantity as ordered,
                    (coalesce(d.received, 0) - coalesce(r.returned, 0))::numeric(20, 4) as received,
@@ -141,8 +147,8 @@ final class Purchasing
                    round(p.quantity * p.unit_price, -2)::bigint as amount
             from purchase_order_lines p
             left join lateral (
-                select sum(dl.quantity) filter (where dv.status = 'approved') as received,
-                       sum(dl.quantity) filter (where dv.status = 'pending') as pending
+                select sum(dl.quantity) filter (where dv.status = '{$deliveryApproved}') as received,
+                       sum(dl.quantity) filter (where dv.status = '{$deliveryPending}') as pending
                 from delivery_lines dl join deliveries dv on dv.id = dl.delivery_id
                 where dl.purchase_order_line_id = p.id
             ) d on true
@@ -175,14 +181,14 @@ final class Purchasing
     /** Sets approved / partly received / received from what actually arrived. A closed order stays closed. */
     public static function refreshStatus(PurchaseOrder $order): void
     {
-        if (! in_array($order->getAttribute('status'), ['approved', 'partly_received', 'received'], true)) {
+        if (! in_array($order->getAttribute('status'), [PurchaseOrderStatus::Approved->value, PurchaseOrderStatus::PartlyReceived->value, PurchaseOrderStatus::Received->value], true)) {
             return;
         }
 
         $progress = self::progress($order);
         $complete = array_filter($progress, fn (array $p) => $p['outstanding'] !== '0.0000') === [];
         $started = array_filter($progress, fn (array $p) => $p['received'] !== '0.0000') !== [];
-        $status = $complete ? 'received' : ($started ? 'partly_received' : 'approved');
+        $status = $complete ? PurchaseOrderStatus::Received->value : ($started ? PurchaseOrderStatus::PartlyReceived->value : PurchaseOrderStatus::Approved->value);
 
         if ($status !== $order->getAttribute('status')) {
             $order->forceFill(['status' => $status])->save();

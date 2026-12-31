@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Enums\DocumentStatus;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
@@ -38,7 +39,7 @@ final class Documents
             throw ValidationException::withMessages(['status' => "A {$from} document cannot be moved to {$to}."]);
         }
 
-        $decision = in_array($to, ['approved', 'rejected'], true);
+        $decision = in_array($to, [DocumentStatus::Approved->value, DocumentStatus::Rejected->value], true);
         $governed = Approvals::governs($flow);
 
         if ($decision) {
@@ -53,7 +54,7 @@ final class Documents
 
         $document->forceFill(['status' => $to])->save();
 
-        if ($governed && $to === 'submitted') {
+        if ($governed && $to === DocumentStatus::Submitted->value) {
             Approvals::requested($document, $flow);
         } elseif ($governed && $decision) {
             Approvals::decided($document, $flow, $to);

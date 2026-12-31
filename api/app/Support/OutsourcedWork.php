@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Enums\OutsourcedJobStatus;
 use App\Models\Order;
 use App\Models\OutsourcedJob;
 use App\Models\StageCount;
@@ -16,10 +17,10 @@ class OutsourcedWork
     {
         $this->floor->onOrder($job->order_id, function (Order $order) use ($job, $date, $userId): void {
             $job->refresh();
-            $this->requireStatus($job, ['draft'], 'This job is already sent.');
+            $this->requireStatus($job, [OutsourcedJobStatus::Draft->value], 'This job is already sent.');
             $this->requireOutside($order, $job->stage_key);
 
-            $job->update(['status' => 'sent', 'sent_date' => $date]);
+            $job->update(['status' => OutsourcedJobStatus::Sent->value, 'sent_date' => $date]);
             $this->count($job, $date, ['quantity_in' => $job->quantity], $userId);
         });
     }
@@ -28,7 +29,7 @@ class OutsourcedWork
     {
         $this->floor->onOrder($job->order_id, function () use ($job, $received, $rejected, $date, $userId): void {
             $job->refresh();
-            $this->requireStatus($job, ['sent', 'partly_received'], 'Only a job that is out can be received.');
+            $this->requireStatus($job, [OutsourcedJobStatus::Sent->value, OutsourcedJobStatus::PartlyReceived->value], 'Only a job that is out can be received.');
             $outstanding = $job->quantity - $job->received - $job->rejected;
 
             if ($received + $rejected < 1 || $received + $rejected > $outstanding) {
@@ -38,7 +39,7 @@ class OutsourcedWork
             $job->update([
                 'received' => $job->received + $received,
                 'rejected' => $job->rejected + $rejected,
-                'status' => $received + $rejected === $outstanding ? 'received' : 'partly_received',
+                'status' => $received + $rejected === $outstanding ? OutsourcedJobStatus::Received->value : OutsourcedJobStatus::PartlyReceived->value,
             ]);
             $this->count($job, $date, ['quantity_out' => $received, 'quantity_rejected' => $rejected], $userId);
         });
@@ -47,7 +48,7 @@ class OutsourcedWork
     /** Takes back a job entered by mistake, with everything counted from it. */
     public function remove(OutsourcedJob $job): void
     {
-        if ($job->status === 'draft') {
+        if ($job->status === OutsourcedJobStatus::Draft->value) {
             $job->delete();
 
             return;

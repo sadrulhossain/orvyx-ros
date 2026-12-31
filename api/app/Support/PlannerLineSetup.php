@@ -2,6 +2,8 @@
 
 namespace App\Support;
 
+use App\Enums\MachineStatus;
+use App\Enums\OrderStatus;
 use App\Models\GarmentProcess;
 use App\Models\Line;
 use App\Models\LineSetupTemplate;
@@ -27,7 +29,7 @@ class PlannerLineSetup
     public function __construct(private readonly FloorLayout $floorLayout) {}
 
     /** Orders whose lines are or will be in use. */
-    private const OPEN = ['confirmed', 'planned', 'in_production'];
+    private const OPEN = OrderStatus::OPEN;
 
     /**
      * The ordered processes of a garment type: the planner's list when there is one, else the defaults.
@@ -319,7 +321,7 @@ class PlannerLineSetup
     /** Machines of a type in the pool, less those held by other open orders' setups and by RP8 assignments on those dates. */
     public function free(string $type, string $start, string $end, ?int $exceptSetup = null): int
     {
-        $pool = Machine::query()->where('machine_type', $type)->where('active', true)->where('status', 'available');
+        $pool = Machine::query()->where('machine_type', $type)->where('active', true)->where('status', MachineStatus::Available->value);
         $held = (int) DB::table('order_line_setup_machines as m')
             ->join('order_line_setup_processes as p', 'p.id', '=', 'm.order_line_setup_process_id')
             ->join('order_line_setups as s', 's.id', '=', 'p.order_line_setup_id')
@@ -330,7 +332,7 @@ class PlannerLineSetup
             ->sum('m.quantity');
         $assigned = MachineAssignment::query()->whereIn('machine_id', (clone $pool)->select('id'))
             ->where('start_date', '<=', $end)->where('end_date', '>=', $start)
-            ->whereHas('plan.order', fn (Builder $q) => $q->whereIn('status', ['planned', 'in_production']))->distinct()->count('machine_id');
+            ->whereHas('plan.order', fn (Builder $q) => $q->whereIn('status', OrderStatus::RUNNING))->distinct()->count('machine_id');
 
         return max(0, (clone $pool)->count() - $held - $assigned);
     }

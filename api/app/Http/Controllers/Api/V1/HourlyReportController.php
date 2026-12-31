@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\OrderStatus;
 use App\Http\Controllers\Controller;
 use App\Models\HourlyCount;
 use App\Models\Order;
@@ -29,7 +30,7 @@ class HourlyReportController extends Controller
         Gate::authorize('floor_tracking.view');
         $ids = LineScope::ids($request->user());
 
-        $setups = OrderLineSetup::query()->with(['order', 'line'])->whereHas('order', fn ($q) => $q->whereIn('status', ['confirmed', 'planned', 'in_production']))
+        $setups = OrderLineSetup::query()->with(['order', 'line'])->whereHas('order', fn ($q) => $q->whereIn('status', OrderStatus::OPEN))
             ->when($ids !== null, fn ($q) => $q->whereIn('line_id', $ids))->orderBy('start_date')->orderBy('id')->limit(500)->get();
 
         return response()->json(['data' => [
@@ -99,7 +100,7 @@ class HourlyReportController extends Controller
         Gate::authorize('update', $order);
         $data = $request->validate(['is_abnormal' => ['required', 'boolean']]);
 
-        if (! in_array($order->status, ['packed', 'delivered', 'closed'], true)) {
+        if (! in_array($order->status, [OrderStatus::Packed->value, OrderStatus::Delivered->value, OrderStatus::Closed->value], true)) {
             throw ValidationException::withMessages(['order' => 'Only a finished order can be marked abnormal.']);
         }
 

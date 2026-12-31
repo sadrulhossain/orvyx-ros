@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Enums\StockMovement;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -18,11 +19,13 @@ final class Reports
      */
     public static function movement(string $from, string $to, ?string $scope = null): array
     {
-        return self::rows(<<<'SQL'
+        $stockMovementTransfer = StockMovement::Transfer->value;
+
+        return self::rows(<<<SQL
             select m.code, m.name as material, u.code as unit,
                    coalesce(sum(e.quantity) filter (where e.entry_date < ?::date), 0)::numeric(20, 4) as opening,
-                   coalesce(sum(e.quantity) filter (where e.entry_date >= ?::date and e.type <> 'transfer' and e.quantity > 0), 0)::numeric(20, 4) as received,
-                   coalesce(-sum(e.quantity) filter (where e.entry_date >= ?::date and e.type <> 'transfer' and e.quantity < 0), 0)::numeric(20, 4) as issued,
+                   coalesce(sum(e.quantity) filter (where e.entry_date >= ?::date and e.type <> '{$stockMovementTransfer}' and e.quantity > 0), 0)::numeric(20, 4) as received,
+                   coalesce(-sum(e.quantity) filter (where e.entry_date >= ?::date and e.type <> '{$stockMovementTransfer}' and e.quantity < 0), 0)::numeric(20, 4) as issued,
                    sum(e.quantity)::numeric(20, 4) as closing
             from stock_entries e
             join materials m on m.id = e.material_id

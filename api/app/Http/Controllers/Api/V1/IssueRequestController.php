@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\IssueRequestStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Api\V1\IssueRequestResource;
 use App\Http\Resources\Api\V1\IssueResource;
@@ -75,7 +76,7 @@ class IssueRequestController extends Controller
     {
         $status = (string) $request->validate(['status' => ['required', 'string']])['status'];
         // Approvers need not be able to edit: approving and rejecting have their own permission.
-        in_array($status, ['approved', 'rejected'], true) ? Gate::authorize('issue_requests.approve') : Gate::authorize('update', $issueRequest);
+        in_array($status, [IssueRequestStatus::Approved->value, IssueRequestStatus::Rejected->value], true) ? Gate::authorize('issue_requests.approve') : Gate::authorize('update', $issueRequest);
         Store::moveRequest($issueRequest, $status);
 
         return new IssueRequestResource($issueRequest->load(self::DETAIL));

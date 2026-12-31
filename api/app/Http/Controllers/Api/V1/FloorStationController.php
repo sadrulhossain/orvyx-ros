@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\OrderStatus;
+use App\Enums\StageType;
 use App\Http\Controllers\Controller;
 use App\Models\FaultyPart;
 use App\Models\Line;
@@ -43,13 +45,13 @@ class FloorStationController extends Controller
                 'user_name' => isset($owners[$key]) ? $names[$owners[$key]] ?? null : null,
             ])->values(),
             'orders' => Order::query()->with(['stages' => fn ($q) => $q->where('enabled', true)->orderBy('sort')])
-                ->whereIn('status', ['planned', 'in_production'])->orderBy('number')->get()
+                ->whereIn('status', OrderStatus::RUNNING)->orderBy('number')->get()
                 ->map(fn (Order $o) => [
                     'id' => $o->id,
                     'number' => $o->number,
                     'stations' => $o->stages->map(fn (OrderStage $s) => $s->key)->filter(fn (string $k) => isset($all[$k]))->values(),
                 ]),
-            'lines' => Line::query()->where('active', true)->whereRelation('section', 'stage_type', 'sewing')
+            'lines' => Line::query()->where('active', true)->whereRelation('section', 'stage_type', StageType::Sewing->value)
                 ->when($ids !== null, fn ($q) => $q->whereIn('id', $ids))->orderBy('code')->get(['id', 'code', 'name']),
             'users' => $request->user()->can('stations.assign') ? User::query()->whereNull('suspended_at')->orderBy('name')->get(['id', 'name']) : [],
         ]]);

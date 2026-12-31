@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\InspectionStatus;
+use App\Enums\OrderStatus;
 use App\Http\Controllers\Controller;
 use App\Models\FinalInspection;
 use App\Models\Order;
@@ -46,7 +48,7 @@ class InspectionController extends Controller
             'notes' => ['nullable', 'string', 'max:500'],
         ]);
 
-        if (! in_array(Order::query()->findOrFail($data['order_id'])->status, ['in_production', 'packed'], true)) {
+        if (! in_array(Order::query()->findOrFail($data['order_id'])->status, [OrderStatus::InProduction->value, OrderStatus::Packed->value], true)) {
             throw ValidationException::withMessages(['order_id' => 'Only an order in production or packed can be inspected.']);
         }
 
@@ -59,7 +61,7 @@ class InspectionController extends Controller
         Gate::authorize('inspections.update');
         $data = $request->validate(['defective' => ['required', 'integer', 'min:0', "max:{$inspection->sample_size}"]]);
 
-        $status = (int) $data['defective'] <= $inspection->accept_limit ? 'passed' : 'failed';
+        $status = (int) $data['defective'] <= $inspection->accept_limit ? InspectionStatus::Passed->value : InspectionStatus::Failed->value;
         $this->move($inspection, $status, ['defective' => $data['defective'], 'user_id' => $request->user()->id]);
 
         return response()->json(['data' => ['id' => $inspection->id, 'status' => $status]]);
@@ -69,9 +71,9 @@ class InspectionController extends Controller
     public function reopen(FinalInspection $inspection): JsonResponse
     {
         Gate::authorize('inspections.update');
-        $this->move($inspection, 'pending', ['defective' => null]);
+        $this->move($inspection, InspectionStatus::Pending->value, ['defective' => null]);
 
-        return response()->json(['data' => ['id' => $inspection->id, 'status' => 'pending']]);
+        return response()->json(['data' => ['id' => $inspection->id, 'status' => InspectionStatus::Pending->value]]);
     }
 
     /** Delete an inspection that has no result */
@@ -79,7 +81,7 @@ class InspectionController extends Controller
     {
         Gate::authorize('inspections.delete');
 
-        if ($inspection->status !== 'pending') {
+        if ($inspection->status !== InspectionStatus::Pending->value) {
             throw ValidationException::withMessages(['inspection' => 'An inspection with a result is kept.']);
         }
 

@@ -2,6 +2,9 @@
 
 namespace App\Support;
 
+use App\Enums\DefectAction;
+use App\Enums\ReworkJobStatus;
+use App\Enums\StageType;
 use App\Models\DefectCode;
 use App\Models\DefectEntry;
 use App\Models\Line;
@@ -21,7 +24,7 @@ class QualityControl
         return $this->floor->onOrder((int) $data['order_id'], function (Order $order) use ($data, $userId): DefectEntry {
             $stage = $this->floor->stage($order, $data['stage_key']);
 
-            if ($stage->type === 'cutting') {
+            if ($stage->type === StageType::Cutting->value) {
                 $this->refuse('stage_key', 'Faulty panels are replaced on the cutting screen.');
             }
 
@@ -33,14 +36,14 @@ class QualityControl
 
             $entry = DefectEntry::query()->create([
                 ...collect($data)->only(['order_id', 'stage_key', 'line_id', 'defect_code', 'operation_id', 'operator_ref', 'quantity', 'action', 'work_date', 'hour'])->all(),
-                'reject_grade' => $data['action'] === 'rejected' ? $data['reject_grade'] : null,
+                'reject_grade' => $data['action'] === DefectAction::Rejected->value ? $data['reject_grade'] : null,
                 'severity' => DefectCode::query()->where('code', $data['defect_code'])->value('severity'),
                 'bundle_id' => $bundle?->id,
                 'piece_numbers' => Cutting::pieceNumbers($bundle, $data['piece_numbers'] ?? null, (int) $data['quantity']),
                 'user_id' => $userId,
             ]);
 
-            if ($data['action'] === 'rework') {
+            if ($data['action'] === DefectAction::Rework->value) {
                 $back = $stage->rework_to;
                 $to = $back !== null && $order->stages()->where('key', $back)->where('enabled', true)->exists() ? $back : $stage->key;
 
@@ -51,7 +54,7 @@ class QualityControl
                 $this->count($entry, ['quantity_reworked' => $entry->quantity]);
             }
 
-            if ($data['action'] === 'rejected') {
+            if ($data['action'] === DefectAction::Rejected->value) {
                 $this->count($entry, ['quantity_rejected' => $entry->quantity]);
 
                 if ($bundle !== null) {
@@ -75,7 +78,7 @@ class QualityControl
             $passed = (int) $data['passed'];
             $rejected = (int) $data['rejected'];
 
-            if ($job->status !== 'open') {
+            if ($job->status !== ReworkJobStatus::Open->value) {
                 $this->refuse('passed', 'This rework is already finished.');
             }
 
@@ -83,7 +86,7 @@ class QualityControl
                 $this->refuse('passed', "Passed and rejected must add up to {$job->quantity}.");
             }
 
-            $job->update(['status' => 'done', 'passed' => $passed, 'rejected' => $rejected, 'reject_grade' => $rejected > 0 ? $data['reject_grade'] : null]);
+            $job->update(['status' => ReworkJobStatus::Done->value, 'passed' => $passed, 'rejected' => $rejected, 'reject_grade' => $rejected > 0 ? $data['reject_grade'] : null]);
 
             foreach ($data['parts'] ?? [] as $part) {
                 $job->parts()->create(['part' => $part['part'], 'quantity' => $part['quantity']]);

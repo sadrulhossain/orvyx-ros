@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Enums\OrderStatus;
 use App\Models\Order;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -85,7 +86,7 @@ final class Orders
             $wanted[$key] = $line;
         }
 
-        if ($wanted === [] && $order->status !== 'draft') {
+        if ($wanted === [] && $order->status !== OrderStatus::Draft->value) {
             throw ValidationException::withMessages(['lines' => 'A confirmed order needs at least one quantity.']);
         }
 
@@ -102,11 +103,11 @@ final class Orders
 
     public static function setStatus(Order $order, string $status): void
     {
-        if ($status === 'confirmed' && ($order->lines()->doesntExist() || $order->bomLines()->doesntExist())) {
+        if ($status === OrderStatus::Confirmed->value && ($order->lines()->doesntExist() || $order->bomLines()->doesntExist())) {
             throw ValidationException::withMessages(['status' => 'Enter the quantities and the bill of materials before confirming.']);
         }
 
-        if ($status === 'cancelled' && $order->packingLists()->whereHas('delivery')->exists()) {
+        if ($status === OrderStatus::Cancelled->value && $order->packingLists()->whereHas('delivery')->exists()) {
             throw ValidationException::withMessages(['status' => 'Goods of this order have left the factory, so it cannot be cancelled.']);
         }
 
@@ -114,7 +115,7 @@ final class Orders
             $order->forceFill(['status' => $status])->save();
 
             // What the order did not use goes back to every other order.
-            if (in_array($status, ['closed', 'cancelled'], true)) {
+            if (in_array($status, [OrderStatus::Closed->value, OrderStatus::Cancelled->value], true)) {
                 Reservations::releaseFor($order);
             }
         });

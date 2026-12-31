@@ -34,3 +34,6 @@ Stored on a volume shared by php, php-queue and nginx, with random server-side n
 
 ## 011 — One order model
 2026-12-17 (merge into ROS). The order owns its bill of materials (`order_bom_lines`). Saving the order plan works out what each material requires (`App\Support\Requirements`), cuts the quantities into batches of one colour (12 pieces by default) and marks the order `planned`; quantities, materials and certifications are then fixed until the plan is removed. Purchasing and reservations read the saved requirements, so they exist only for a planned order. The migration `merge_orders_and_plans` moves existing materials onto their order, works out their requirements with the old formula, keeps batches and shade lots, and marks those orders `planned`. It cannot be rolled back.
+
+## 012 — Enums for fixed keys
+2026-12-31. Statuses and other repeated keys are backed enums in `app/Enums`. Models keep plain string columns without enum casts, so comparisons, API responses and stored data are unchanged. Config keeps the labels and flows.

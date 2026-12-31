@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\OrderStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Line;
 use App\Models\LinePlan;
@@ -43,7 +44,7 @@ class LinePlanController extends Controller
             'plans' => $plans->map(fn (LinePlan $p) => $this->summary($p)),
             'lines' => Line::query()->with('section')->where('active', true)->orderBy('code')->get()
                 ->map(fn (Line $l) => ['id' => $l->id, 'code' => $l->code, 'name' => $l->name, 'stage_type' => $l->section->stage_type]),
-            'orders' => Order::query()->with(['stages' => fn ($q) => $q->orderBy('sort')])->whereIn('status', ['planned', 'in_production'])->orderBy('delivery_date')->get()
+            'orders' => Order::query()->with(['stages' => fn ($q) => $q->orderBy('sort')])->whereIn('status', OrderStatus::RUNNING)->orderBy('delivery_date')->get()
                 ->map(fn (Order $o) => [
                     'id' => $o->id,
                     'number' => $o->number,

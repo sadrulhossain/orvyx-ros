@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\Api\V1;
 
+use App\Enums\StockCountStatus;
 use App\Models\StockCount;
 use App\Models\StockCountLine;
 use App\Support\StockCounts;
@@ -18,7 +19,7 @@ class StockCountResource extends JsonResource
     /** @return array<string, mixed> */
     public function toArray(Request $request): array
     {
-        $blind = $this->getAttribute('status') === 'open';
+        $blind = $this->getAttribute('status') === StockCountStatus::Open->value;
 
         return [
             'id' => $this->id,

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\ReservationStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Material;
 use App\Models\Order;
@@ -32,7 +33,7 @@ class ReservationController extends Controller
         foreach ($order->plan ? Requirements::totals($order->plan) : [] as $r) {
             $requirements[] = [
                 ...$r,
-                'reserved' => (string) DB::scalar("select coalesce(sum(quantity), 0)::numeric(20, 4) from reservations where order_id = ? and material_id = ? and status = 'active'", [$order->id, $r['material_id']]),
+                'reserved' => (string) DB::scalar("select coalesce(sum(quantity), 0)::numeric(20, 4) from reservations where order_id = ? and material_id = ? and status = '".ReservationStatus::Active->value."'", [$order->id, $r['material_id']]),
                 'held' => Reservations::held($order->id, $r['material_id']),
                 'available' => Reservations::available($r['material_id']),
             ];
@@ -81,7 +82,7 @@ class ReservationController extends Controller
     {
         Reservations::release($reservation);
 
-        return response()->json(['data' => ['id' => $reservation->id, 'status' => 'released']]);
+        return response()->json(['data' => ['id' => $reservation->id, 'status' => ReservationStatus::Released->value]]);
     }
 
     /**

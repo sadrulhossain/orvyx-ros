@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\OrderStatus;
+use App\Enums\QuotationStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\ConfirmQuotationRequest;
 use App\Http\Requests\Api\V1\SaveQuotationSheetRequest;
@@ -196,12 +198,12 @@ class QuotationController extends Controller
                 'size_ratio' => $locked->size_ratio,
                 'notes' => $locked->notes,
             ]);
-            $order->forceFill(['status' => 'confirmed', 'unit_price' => $totals['quoted_unit_price'], 'production_days' => $locked->production_days])->save();
+            $order->forceFill(['status' => OrderStatus::Confirmed->value, 'unit_price' => $totals['quoted_unit_price'], 'production_days' => $locked->production_days])->save();
             SyncLines::sync($order->lines(), $breakdown, ['colour_id', 'size_id']);
             Orders::copyBom($order);
 
             $locked->update([
-                'status' => 'confirmed',
+                'status' => QuotationStatus::Confirmed->value,
                 'batch_price' => $totals['batch_price'],
                 'unit_price' => $totals['quoted_unit_price'],
                 'order_id' => $order->id,

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\PurchaseOrderStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Api\V1\PurchaseOrderResource;
 use App\Models\PurchaseOrder;
@@ -91,7 +92,7 @@ class PurchaseOrderController extends Controller
     {
         $status = (string) $request->validate(['status' => ['required', 'string']])['status'];
         // An approver may also send a submitted order back to draft.
-        $approving = $status === 'approved' || ($status === 'draft' && Gate::allows('purchase_orders.approve'));
+        $approving = $status === PurchaseOrderStatus::Approved->value || ($status === PurchaseOrderStatus::Draft->value && Gate::allows('purchase_orders.approve'));
         $approving ? Gate::authorize('purchase_orders.approve') : Gate::authorize('update', $purchaseOrder);
         Purchasing::moveOrder($purchaseOrder, $status);
 

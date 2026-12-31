@@ -46,5 +46,6 @@ Tick a phase only when it is finished and committed. Each phase has its own bran
 | [x] | RS26 | The stock and production reports and their exports per order, user manual | 1 | `feature/phase-rs26-reports-per-order` |
 | [x] | RS27 | A floor layout per order, copied from the master lines, machines and stations; a machine is still not booked twice | 2 | `feature/phase-rs27-floor-layout-per-order` |
 | [x] | RS28 | Security fix: bump nesbot/carbon to 3.17.0 so `composer audit` passes | 0.1 | `feature/phase-rs28-carbon-security-bump` |
+| [x] | RS29 | Backed enums in the API for statuses and other repeated keys | 1 | `feature/phase-rs29-enums` |
 
 Before RI2: collect blank factory forms (requisition slip, challan, GRN, invoice).

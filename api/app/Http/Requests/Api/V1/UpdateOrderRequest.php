@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Api\V1;
 
+use App\Enums\OrderStatus;
 use App\Models\Order;
 use Brick\Math\BigDecimal;
 use Illuminate\Foundation\Http\FormRequest;
@@ -45,7 +46,7 @@ class UpdateOrderRequest extends FormRequest
 
             if ($order->isLocked()) {
                 $validator->errors()->add('status', "A {$order->status} order cannot be changed.");
-            } elseif ($order->status !== 'draft' && $this->has('style_id') && $this->integer('style_id') !== $order->style_id) {
+            } elseif ($order->status !== OrderStatus::Draft->value && $this->has('style_id') && $this->integer('style_id') !== $order->style_id) {
                 $validator->errors()->add('style_id', 'The style can be changed only while the order is a draft.');
             } elseif (! $order->isEditable() && $this->has('certification_ids')) {
                 $current = $order->certifications()->pluck('certifications.id')->sort()->values()->all();

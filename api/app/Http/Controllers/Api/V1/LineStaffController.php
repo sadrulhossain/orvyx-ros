@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\StageType;
 use App\Http\Controllers\Controller;
 use App\Models\Line;
 use App\Models\LineStaff;
@@ -42,7 +43,7 @@ class LineStaffController extends Controller
             'user_ids.*' => ['integer', 'distinct', 'exists:users,id'],
         ]);
 
-        if ($line->section->stage_type === 'cutting' && count($data['user_ids']) > 1) {
+        if ($line->section->stage_type === StageType::Cutting->value && count($data['user_ids']) > 1) {
             throw ValidationException::withMessages(['user_ids' => 'A cutting table has one cutting user.']);
         }
 

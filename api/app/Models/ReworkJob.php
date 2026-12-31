@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\ReworkJobStatus;
 use App\Models\Concerns\Auditable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
@@ -14,7 +15,7 @@ class ReworkJob extends Model
     use Auditable;
 
     /** @var array<string, mixed> */
-    protected $attributes = ['status' => 'open', 'passed' => 0, 'rejected' => 0];
+    protected $attributes = ['status' => ReworkJobStatus::Open->value, 'passed' => 0, 'rejected' => 0];
 
     /** @return array<string, string> */
     protected function casts(): array

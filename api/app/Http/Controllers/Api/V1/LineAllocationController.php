@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\OrderStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Line;
 use App\Models\LineAllocation;
@@ -31,7 +32,7 @@ class LineAllocationController extends Controller
             ->with(['order.stages', 'order.style'])
             ->where('end_date', '>=', $from)
             // A cancelled or finished order no longer occupies its lines.
-            ->whereRelation('order', fn ($q) => $q->whereIn('status', ['planned', 'in_production']))
+            ->whereRelation('order', fn ($q) => $q->whereIn('status', OrderStatus::RUNNING))
             ->orderBy('start_date')->orderBy('id')
             ->get()
             ->groupBy('line_id');
@@ -49,7 +50,7 @@ class LineAllocationController extends Controller
                 'allocations' => $this->rows($allocations->get($line->id, collect())->all()),
             ]),
             'orders' => Order::query()->with(['stages' => fn ($q) => $q->orderBy('sort')])->withSum('lines', 'quantity')
-                ->whereIn('status', ['planned', 'in_production'])->orderBy('delivery_date')->get()->map(fn (Order $o) => [
+                ->whereIn('status', OrderStatus::RUNNING)->orderBy('delivery_date')->get()->map(fn (Order $o) => [
                     'id' => $o->id,
                     'number' => $o->number,
                     'delivery_date' => $o->delivery_date->format('Y-m-d'),

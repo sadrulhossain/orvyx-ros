@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\RequisitionStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Api\V1\RequisitionResource;
 use App\Models\Requisition;
@@ -85,7 +86,7 @@ class RequisitionController extends Controller
     {
         $status = (string) $request->validate(['status' => ['required', 'string']])['status'];
         // Approvers need not be able to edit: approving and rejecting have their own permission.
-        in_array($status, ['approved', 'rejected'], true) ? Gate::authorize('requisitions.approve') : Gate::authorize('update', $requisition);
+        in_array($status, [RequisitionStatus::Approved->value, RequisitionStatus::Rejected->value], true) ? Gate::authorize('requisitions.approve') : Gate::authorize('update', $requisition);
         Purchasing::moveRequisition($requisition, $status);
 
         return new RequisitionResource($requisition->load(self::DETAIL));

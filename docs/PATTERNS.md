@@ -21,6 +21,10 @@ singleton reference: Settings. Paths below are relative to `api/app` unless note
 8. **Tests** `tests/Feature/<Module>/`: 401 anonymous, 403 missing permission, happy path, 422 validation
    (assert the field keys), seeder idempotence. Authenticate with `actingAsRole($role, [$perms])` (`tests/Pest.php`).
 
+## Repeated values
+- Statuses, movement types, stage types and other fixed keys are backed enums in `app/Enums`; write `OrderStatus::Planned->value`, never the string. Lists used in several places are constants on the enum (`OrderStatus::OPEN`).
+- Labels and flows stay in config, keyed by the same strings; `tests/Feature/EnumsMatchConfigTest.php` fails when the two drift. Raw SQL takes the value through a local variable or concatenation.
+
 ## Uploads
 - `Services/MediaService`: `store($file, '<dir>')` returns the path kept in the model's `image` column;
   `describe($path)` goes in the Resource; `delete($old)` on replace or remove.
