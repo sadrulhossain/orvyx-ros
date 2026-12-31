@@ -24,6 +24,8 @@ use Illuminate\Validation\ValidationException;
  */
 class PlannerLineSetup
 {
+    public function __construct(private readonly FloorLayout $floorLayout) {}
+
     /** Orders whose lines are or will be in use. */
     private const OPEN = ['confirmed', 'planned', 'in_production'];
 
@@ -146,10 +148,15 @@ class PlannerLineSetup
 
             $this->checkMachines($rows, $line, $start, $end, $setup?->id);
 
+            if ($setup !== null) {
+                $this->floorLayout->assertDatesFit($setup, $start, $end);
+            }
+
             $before = $setup === null ? null : $this->allocation($setup);
 
             if ($setup === null) {
                 $setup = OrderLineSetup::query()->create(['order_id' => $order->id, 'line_id' => $line->id, 'start_date' => $start, 'end_date' => $end, 'target_override' => $data['target_override'] ?? null]);
+                $this->floorLayout->copy($setup);
             } else {
                 $setup->update(['start_date' => $start, 'end_date' => $end, 'target_override' => $data['target_override'] ?? null]);
                 $setup->processes()->get()->each->delete();

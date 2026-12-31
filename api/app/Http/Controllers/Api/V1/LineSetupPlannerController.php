@@ -7,6 +7,7 @@ use App\Http\Requests\Api\V1\SaveLineSetupRequest;
 use App\Models\LineSetupTemplate;
 use App\Models\Order;
 use App\Models\OrderLineSetup;
+use App\Support\FloorLayout;
 use App\Support\PlannerLineSetup;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -58,6 +59,51 @@ class LineSetupPlannerController extends Controller
         $this->planner->remove($setup);
 
         return response()->noContent();
+    }
+
+    /**
+     * The floor layout of an order on a line
+     *
+     * The machines at their numbered positions, the positions the line has, and the machines that could be placed.
+     */
+    public function layout(OrderLineSetup $setup, FloorLayout $layout): JsonResponse
+    {
+        Gate::authorize('line_plans.view');
+
+        return $this->layoutAnswer($setup, $layout);
+    }
+
+    /** Save the floor layout of an order on a line. The line's own machines stay as they are. */
+    public function saveLayout(Request $request, OrderLineSetup $setup, FloorLayout $layout): JsonResponse
+    {
+        Gate::authorize('line_plans.update');
+        $data = $request->validate([
+            'stations' => ['present', 'array', 'max:500'],
+            'stations.*.position' => ['required', 'integer', 'min:1', 'distinct'],
+            'stations.*.machine_id' => ['required', 'integer', 'distinct'],
+        ]);
+
+        $layout->save($setup, array_values($data['stations']));
+
+        return $this->layoutAnswer($setup, $layout);
+    }
+
+    /** Start the floor layout again from the machines of the line */
+    public function copyLayout(OrderLineSetup $setup, FloorLayout $layout): JsonResponse
+    {
+        Gate::authorize('line_plans.update');
+        $layout->copy($setup);
+
+        return $this->layoutAnswer($setup, $layout);
+    }
+
+    private function layoutAnswer(OrderLineSetup $setup, FloorLayout $layout): JsonResponse
+    {
+        return response()->json(['data' => [
+            'capacity' => $layout->capacity($setup),
+            'stations' => $layout->stations($setup)->values(),
+            'machines' => $layout->usable($setup)->orderBy('code')->get(['id', 'code', 'tag_number', 'machine_type']),
+        ]]);
     }
 
     /** Keep a setup as a template for its garment type */

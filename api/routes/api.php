@@ -396,6 +396,9 @@ Route::prefix('v1')->group(function (): void {
         Route::put('orders/{order}/line-setup', [LineSetupPlannerController::class, 'save']);
         Route::get('orders/{order}/line-setup/available-lines', [LineSetupPlannerController::class, 'availableLines']);
         Route::delete('line-setups/{setup}', [LineSetupPlannerController::class, 'destroy']);
+        Route::get('line-setups/{setup}/layout', [LineSetupPlannerController::class, 'layout']);
+        Route::put('line-setups/{setup}/layout', [LineSetupPlannerController::class, 'saveLayout']);
+        Route::post('line-setups/{setup}/layout/copy', [LineSetupPlannerController::class, 'copyLayout']);
         Route::post('line-setups/{setup}/template', [LineSetupPlannerController::class, 'template']);
         Route::delete('line-setup-templates/{template}', [LineSetupPlannerController::class, 'destroyTemplate']);
         Route::get('garment-processes', [LineSetupPlannerController::class, 'processes']);
