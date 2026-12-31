@@ -9,6 +9,7 @@ use App\Models\Delivery;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseOrderLine;
 use App\Support\ListQuery;
+use App\Support\OrderOrGeneral;
 use App\Support\Purchasing;
 use App\Support\Receiving;
 use Illuminate\Database\Eloquent\Builder;
@@ -21,7 +22,7 @@ use Illuminate\Validation\ValidationException;
 
 class DeliveryController extends Controller
 {
-    private const DETAIL = ['supplier', 'buyer', 'purchaseOrder', 'invoice', 'receiver', 'decider', 'lines.material.unit', 'lines.location', 'lines.certification', 'lines.lot'];
+    private const DETAIL = ['order', 'supplier', 'buyer', 'purchaseOrder', 'invoice', 'receiver', 'decider', 'lines.material.unit', 'lines.location', 'lines.certification', 'lines.lot'];
 
     /** List check-ins */
     public function index(Request $request): AnonymousResourceCollection
@@ -76,7 +77,9 @@ class DeliveryController extends Controller
     {
         Gate::authorize('create', Delivery::class);
         $quantity = ['numeric', 'decimal:0,4', 'gte:0', 'lt:100000000'];
-        $data = $request->validate([
+        $data = OrderOrGeneral::apply($request->validate([
+            // A purchase order brings its own order; free-issue goods have to say.
+            ...($request->filled('purchase_order_id') ? [] : OrderOrGeneral::rules($request)),
             'purchase_order_id' => ['nullable', 'integer', 'exists:purchase_orders,id'],
             'buyer_id' => ['nullable', 'integer', 'exists:buyers,id'],
             'challan_number' => ['nullable', 'string', 'max:60'],
@@ -94,7 +97,7 @@ class DeliveryController extends Controller
             'lines.*.shade_lot' => ['nullable', 'string', 'max:40'],
             'lines.*.certification_id' => ['nullable', 'integer', 'exists:certifications,id'],
             'lines.*.certificate_number' => ['nullable', 'string', 'max:80'],
-        ]);
+        ]));
 
         foreach ($data['lines'] as $i => $line) {
             if (! preg_match('/[1-9]/', $line['quantity'].($line['damaged_quantity'] ?? ''))) {

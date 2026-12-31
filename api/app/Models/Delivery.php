@@ -13,8 +13,9 @@ use Illuminate\Support\Carbon;
 
 /**
  * @property Carbon $received_date
+ * @property int|null $order_id
  */
-#[Fillable(['purchase_order_id', 'supplier_id', 'buyer_id', 'invoice_id', 'challan_number', 'received_date', 'note'])]
+#[Fillable(['purchase_order_id', 'supplier_id', 'buyer_id', 'order_id', 'invoice_id', 'challan_number', 'received_date', 'note'])]
 class Delivery extends Model implements Attachable
 {
     use Auditable;
@@ -42,6 +43,14 @@ class Delivery extends Model implements Attachable
     public function buyer(): BelongsTo
     {
         return $this->belongsTo(Buyer::class);
+    }
+
+    /** The order free-issue goods are for. A purchase order's goods take its order instead.
+     *
+     * @return BelongsTo<Order, $this> */
+    public function order(): BelongsTo
+    {
+        return $this->belongsTo(Order::class);
     }
 
     /** @return BelongsTo<Invoice, $this> */

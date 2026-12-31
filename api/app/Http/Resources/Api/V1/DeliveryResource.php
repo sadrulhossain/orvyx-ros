@@ -18,6 +18,7 @@ class DeliveryResource extends JsonResource
             'number' => $this->getAttribute('number'),
             'purchase_order_id' => $this->purchase_order_id,
             'purchase_order' => $this->purchaseOrder?->getAttribute('number'),
+            'order' => $this->order?->number,
             'supplier' => $this->supplier?->name,
             'buyer' => $this->buyer?->name,
             'invoice' => $this->whenLoaded('invoice', fn () => $this->invoice?->number),

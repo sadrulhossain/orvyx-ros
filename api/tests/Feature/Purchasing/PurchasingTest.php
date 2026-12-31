@@ -33,7 +33,7 @@ beforeEach(function (): void {
     /** An approved purchase order for $quantity metres at 1.25 taka. */
     $this->approvedOrder = function (string $quantity = '100'): array {
         ($this->as)('purchase_officer');
-        $id = $this->postJson('/api/v1/purchase-orders', ['supplier_id' => $this->supplier->id, 'order_date' => '2026-12-07'])->assertCreated()->json('data.id');
+        $id = $this->postJson('/api/v1/purchase-orders', ['supplier_id' => $this->supplier->id, 'order_date' => '2026-12-07', 'general' => true])->assertCreated()->json('data.id');
         $line = $this->putJson("/api/v1/purchase-orders/{$id}/lines", ['lines' => [['material_id' => $this->material->id, 'quantity' => $quantity, 'unit_price' => 12500]]])->assertOk()->json('data.lines.0.id');
         $this->patchJson("/api/v1/purchase-orders/{$id}/status", ['status' => 'submitted'])->assertOk();
         ($this->as)('general_manager');
@@ -50,7 +50,7 @@ beforeEach(function (): void {
 
 it('keeps a purchase order from being approved by the person who only writes it', function (): void {
     ($this->as)('purchase_officer');
-    $id = $this->postJson('/api/v1/purchase-orders', ['supplier_id' => $this->supplier->id, 'order_date' => '2026-12-07'])->json('data.id');
+    $id = $this->postJson('/api/v1/purchase-orders', ['supplier_id' => $this->supplier->id, 'order_date' => '2026-12-07', 'general' => true])->json('data.id');
     $this->patchJson("/api/v1/purchase-orders/{$id}/status", ['status' => 'submitted'])->assertUnprocessable();
     $this->putJson("/api/v1/purchase-orders/{$id}/lines", ['lines' => [['material_id' => $this->material->id, 'quantity' => '10', 'unit_price' => 10000]]])->assertOk()->assertJsonPath('data.total_amount', 100000);
     $this->patchJson("/api/v1/purchase-orders/{$id}/status", ['status' => 'submitted'])->assertOk();
@@ -117,7 +117,7 @@ it('returns goods to the supplier and lets them be received again', function ():
 it('checks in free-issue goods for a buyer without a purchase order', function (): void {
     $buyer = Buyer::query()->create(['code' => 'BUY-1', 'name' => 'Buyer']);
     ($this->as)('store_manager');
-    $delivery = $this->postJson('/api/v1/deliveries', ['buyer_id' => $buyer->id, 'received_date' => '2026-12-07', 'lines' => [['material_id' => $this->material->id, 'location_id' => $this->location->id, 'quantity' => '7']]])->assertCreated()->json('data.id');
+    $delivery = $this->postJson('/api/v1/deliveries', ['buyer_id' => $buyer->id, 'general' => true, 'received_date' => '2026-12-07', 'lines' => [['material_id' => $this->material->id, 'location_id' => $this->location->id, 'quantity' => '7']]])->assertCreated()->json('data.id');
     $this->patchJson("/api/v1/deliveries/{$delivery}/status", ['status' => 'approved'])->assertOk();
 
     expect(Lot::query()->firstOrFail()->ownership)->toBe('free_issue');
@@ -136,7 +136,7 @@ it('never changes the stock ledger', function (): void {
 
 it('asks for an exchange rate on a foreign-currency order and stores stock in BDT', function (): void {
     ($this->as)('purchase_officer');
-    $base = ['supplier_id' => $this->supplier->id, 'order_date' => '2026-12-07', 'currency' => 'USD'];
+    $base = ['supplier_id' => $this->supplier->id, 'order_date' => '2026-12-07', 'currency' => 'USD', 'general' => true];
     $this->postJson('/api/v1/purchase-orders', $base)->assertUnprocessable()->assertJsonStructure(['error' => ['details' => ['exchange_rate']]]);
 
     $id = $this->postJson('/api/v1/purchase-orders', [...$base, 'exchange_rate' => '120'])->assertCreated()->json('data.id');

@@ -136,7 +136,7 @@ export function IssueRequestPage() {
         }
       >
         {`${labelOf(DESTINATIONS, r.destination_type)}: ${r.destination}`}
-        {r.order ? ` · order ${r.order}` : ''}
+        {r.order ? ` · order ${r.order}` : ' · general stock'}
         {r.needed_by ? ` · needed by ${r.needed_by}` : ''} · requested by {r.requested_by ?? '-'}
         {r.decided_by ? ` · decided by ${r.decided_by}` : ''} · <strong>{labelOf(ISSUE_REQUEST_STATUSES, r.status)}</strong>
         {r.note ? ` · ${r.note}` : ''}

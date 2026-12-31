@@ -7,6 +7,7 @@ use App\Http\Resources\Api\V1\IssueRequestResource;
 use App\Http\Resources\Api\V1\IssueResource;
 use App\Models\IssueRequest;
 use App\Support\ListQuery;
+use App\Support\OrderOrGeneral;
 use App\Support\Store;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -43,14 +44,14 @@ class IssueRequestController extends Controller
     {
         Gate::authorize('create', IssueRequest::class);
 
-        return new IssueRequestResource(Store::createRequest($request->validate($this->rules('required')))->load(self::DETAIL));
+        return new IssueRequestResource(Store::createRequest(OrderOrGeneral::apply($request->validate($this->rules($request, 'required'))))->load(self::DETAIL));
     }
 
     /** Update a draft issue request */
     public function update(Request $request, IssueRequest $issueRequest): IssueRequestResource
     {
         Gate::authorize('update', $issueRequest);
-        Store::updateRequest($issueRequest, $request->validate($this->rules('sometimes')));
+        Store::updateRequest($issueRequest, OrderOrGeneral::apply($request->validate($this->rules($request, 'sometimes'))));
 
         return new IssueRequestResource($issueRequest->load(self::DETAIL));
     }
@@ -123,10 +124,10 @@ class IssueRequestController extends Controller
     }
 
     /** @return array<string, list<mixed>> */
-    private function rules(string $presence): array
+    private function rules(Request $request, string $presence): array
     {
         return [
-            'order_id' => ['sometimes', 'nullable', 'integer', 'exists:orders,id'],
+            ...OrderOrGeneral::rules($request, $presence === 'required'),
             'batch_id' => ['sometimes', 'nullable', 'integer', 'exists:batches,id'],
             'destination_type' => [$presence, Rule::in(array_keys((array) config('inventory.issue_destinations')))],
             'destination' => [$presence, 'string', 'max:80'],

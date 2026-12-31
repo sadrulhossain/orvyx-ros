@@ -20,6 +20,7 @@ import { LabelSheet, PrintDialog, type Label } from './Print'
 import { ListToolbar, type ListFilter } from './ListToolbar'
 import { downloadFile } from '../lib/download'
 import { IconButton } from './IconButton'
+import { GENERAL, GENERAL_OPTION, orderChoice } from '../lib/orderOrGeneral'
 
 export type Row = Record<string, unknown> & { id: number }
 
@@ -50,6 +51,8 @@ export interface CrudField {
   when?: (values: Record<string, unknown>, row: Row | null) => boolean
   /** A number field that may be emptied: a blank value is sent as null instead of being left out. */
   clearable?: boolean
+  /** An order field that must be answered: an order, or General stock (sent as `general: true`, no order). */
+  orGeneral?: boolean
   /** Starting value on create. */
   initial?: unknown
 }
@@ -288,12 +291,20 @@ export function CrudPage({ config }: { config: CrudConfig }) {
 
 export function CrudForm({ config, row, onDone, onCancel }: { config: CrudConfig; row: Row | null; onDone: () => void; onCancel: () => void }) {
   const queryClient = useQueryClient()
-  const [values, setValues] = useState<Record<string, unknown>>(() => ({ ...blank(config.fields), ...(row ? (config.toForm?.(row) ?? row) : {}) }))
+  const [values, setValues] = useState<Record<string, unknown>>(() => {
+    const start: Record<string, unknown> = { ...blank(config.fields), ...(row ? (config.toForm?.(row) ?? row) : {}) }
+    for (const f of config.fields) if (f.orGeneral && row && row[f.name] === null) start[f.name] = GENERAL
+    return start
+  })
   const [errors, setErrors] = useState<Record<string, string>>({})
   const set = (name: string, value: unknown) => setValues((v) => ({ ...v, [name]: value }))
   const visible = config.fields.filter((f) => !f.when || f.when(values, row))
 
-  const body = () => (config.toPayload ?? ((b: Record<string, unknown>) => b))(payload(visible, values))
+  const body = () => {
+    const sent: Record<string, unknown> = payload(visible, values)
+    for (const f of visible) if (f.orGeneral) Object.assign(sent, orderChoice(f.name, values[f.name]))
+    return (config.toPayload ?? ((b: Record<string, unknown>) => b))(sent)
+  }
   const save = useMutation({
     mutationFn: () =>
       row
@@ -357,7 +368,7 @@ function OptionsField({ field, value, error, onChange }: { field: CrudField; val
       type={field.type}
       required={field.required}
       hint={field.hint}
-      options={remote ? options.data : field.options}
+      options={field.orGeneral ? [GENERAL_OPTION, ...(options.data ?? [])] : remote ? options.data : field.options}
       value={value}
       error={error}
       onChange={onChange}

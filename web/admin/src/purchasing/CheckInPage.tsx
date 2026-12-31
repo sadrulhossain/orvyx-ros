@@ -7,6 +7,7 @@ import { IconButton } from '../components/IconButton'
 import { toast } from '../components/Toast'
 import { showError, today, useOptions, type Option } from '../merch/data'
 import { qty, toMoney } from './data'
+import { GENERAL, GENERAL_OPTION, orderChoice } from '../lib/orderOrGeneral'
 
 interface OpenOrder {
   id: number
@@ -29,6 +30,7 @@ export function CheckInPage() {
   const locations = useOptions('locations')
   const materials = useOptions('materials')
   const certifications = useOptions('certifications')
+  const forOrders = useOptions('orders')
   const [freeIssue, setFreeIssue] = useState(false)
   const [header, setHeader] = useState<Line>({ received_date: today() })
   const [lines, setLines] = useState<Line[]>([])
@@ -46,6 +48,7 @@ export function CheckInPage() {
     const body = {
       ...Object.fromEntries(Object.entries(header).filter(([, v]) => v !== '')),
       ...(header.invoice_amount ? { invoice_amount: toMoney(header.invoice_amount) } : {}),
+      ...(freeIssue ? orderChoice('order_id', header.order_id) : {}),
       lines: lines.map((l) => ({ ...Object.fromEntries(Object.entries(l).filter(([, v]) => v !== '')), quantity: l.quantity || '0' })),
     }
     try {
@@ -150,6 +153,21 @@ export function CheckInPage() {
                 </option>
               ))}
             </select>
+          </label>
+        )}
+        {freeIssue && (
+          <label>
+            <span className="text-sm text-ink-muted">For order</span>
+            <select className="field" value={header.order_id ?? ''} onChange={(e) => setField('order_id', e.target.value)}>
+              <option value="">Choose...</option>
+              <option value={GENERAL}>{GENERAL_OPTION.label}</option>
+              {forOrders.map((o) => (
+                <option key={o.id} value={o.id}>
+                  {o.label}
+                </option>
+              ))}
+            </select>
+            {errors.order_id && <p className="text-sm text-danger">{errors.order_id[0]}</p>}
           </label>
         )}
         {input('received_date', 'Received on', 'date')}

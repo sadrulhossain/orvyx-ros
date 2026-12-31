@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\Api\V1\RequisitionResource;
 use App\Models\Requisition;
 use App\Support\ListQuery;
+use App\Support\OrderOrGeneral;
 use App\Support\Purchasing;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -44,7 +45,7 @@ class RequisitionController extends Controller
     public function store(Request $request): RequisitionResource
     {
         Gate::authorize('create', Requisition::class);
-        $data = $request->validate([...$this->rules(), 'from_order' => ['sometimes', 'boolean']]);
+        $data = OrderOrGeneral::apply($request->validate([...$this->rules($request), 'from_order' => ['sometimes', 'boolean']]));
         $fromOrder = (bool) ($data['from_order'] ?? false);
         unset($data['from_order']);
 
@@ -60,7 +61,7 @@ class RequisitionController extends Controller
     {
         Gate::authorize('update', $requisition);
         Purchasing::assertDraft($requisition);
-        $requisition->update($request->validate($this->rules()));
+        $requisition->update(OrderOrGeneral::apply($request->validate($this->rules($request, false))));
 
         return new RequisitionResource($requisition->load(self::DETAIL));
     }
@@ -101,10 +102,10 @@ class RequisitionController extends Controller
     }
 
     /** @return array<string, list<mixed>> */
-    private function rules(): array
+    private function rules(Request $request, bool $creating = true): array
     {
         return [
-            'order_id' => ['sometimes', 'nullable', 'integer', 'exists:orders,id'],
+            ...OrderOrGeneral::rules($request, $creating),
             'needed_by' => ['sometimes', 'nullable', 'date_format:Y-m-d'],
             'note' => ['sometimes', 'nullable', 'string', 'max:500'],
         ];

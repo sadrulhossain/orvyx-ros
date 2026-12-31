@@ -65,7 +65,7 @@ beforeEach(function (): void {
         ($this->as)('store_manager');
         $this->post('/api/v1/stock/import', ['file' => UploadedFile::fake()->createWithContent(
             'opening.csv',
-            "material,location,quantity,unit_price,date,ownership,order,shade_lot,certification,certificate_number\nFAB-1,F-01,100,1.25,2026-12-01,,,S1,,",
+            "material,location,quantity,unit_price,date,ownership,order,shade_lot,certification,certificate_number\nFAB-1,F-01,100,1.25,2026-12-01,,GENERAL,S1,,",
         )], ['Accept' => 'application/json'])->assertOk();
 
         return Lot::query()->latest('id')->firstOrFail();

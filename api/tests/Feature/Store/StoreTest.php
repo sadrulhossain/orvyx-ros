@@ -43,7 +43,7 @@ beforeEach(function (): void {
     /** A lot of 100 metres at 1.25 taka in F-01. */
     $this->stock = function (): Lot {
         ($this->as)('store_manager');
-        ($this->import)('FAB-1,F-01,100,1.25,2026-12-01,,,S1,,')->assertOk();
+        ($this->import)('FAB-1,F-01,100,1.25,2026-12-01,,GENERAL,S1,,')->assertOk();
 
         return Lot::query()->latest('id')->firstOrFail();
     };
@@ -69,7 +69,7 @@ beforeEach(function (): void {
 
 it('loads opening stock once and reports stock and value', function (): void {
     ($this->stock)();
-    ($this->import)('FAB-1,F-01,100,1.25,2026-12-01,,,,,')->assertUnprocessable();
+    ($this->import)('FAB-1,F-01,100,1.25,2026-12-01,,GENERAL,,,')->assertUnprocessable();
 
     $this->getJson('/api/v1/stock?search=FAB')->assertOk()->assertJsonPath('data.0.balance', '100.0000')->assertJsonPath('data.0.value', 1250000)->assertJsonPath('data.0.low', false);
     $this->getJson('/api/v1/stock-entries?type=opening')->assertOk()->assertJsonCount(1, 'data');
@@ -77,7 +77,7 @@ it('loads opening stock once and reports stock and value', function (): void {
 
     ($this->as)('storekeeper');
     $this->getJson('/api/v1/stock')->assertOk()->assertJsonMissingPath('data.0.value');
-    ($this->import)('FAB-1,F-01,1,,2026-12-01,,,,,')->assertForbidden();
+    ($this->import)('FAB-1,F-01,1,,2026-12-01,,GENERAL,,,')->assertForbidden();
 });
 
 it('issues only an approved request, within it and within stock, and takes returns back', function (): void {
@@ -113,7 +113,7 @@ it('tells stock watchers once when a material falls below its reorder level', fu
 it('needs an order for a section and refuses lots that do not meet its certification or failed inspection', function (): void {
     $lot = ($this->stock)();
     ($this->as)('storekeeper');
-    $this->postJson('/api/v1/issue-requests', ['destination_type' => 'section', 'destination' => 'Cutting'])->assertUnprocessable();
+    $this->postJson('/api/v1/issue-requests', ['destination_type' => 'section', 'destination' => 'Cutting', 'general' => true])->assertUnprocessable();
 
     $gots = Certification::query()->firstOrFail();
     $this->order->certifications()->attach($gots->id);
@@ -156,7 +156,7 @@ it('receives finished goods and scrap but not bought materials', function (): vo
     $receipt = ['location_id' => $this->location->id, 'quantity' => '3.5', 'received_date' => '2026-12-08', 'source' => 'Cutting'];
 
     ($this->as)('storekeeper');
-    $this->postJson('/api/v1/store-receipts', [...$receipt, 'material_id' => $this->material->id])->assertUnprocessable();
+    $this->postJson('/api/v1/store-receipts', [...$receipt, 'material_id' => $this->material->id, 'general' => true])->assertUnprocessable()->assertJsonStructure(['error' => ['details' => ['material_id']]]);
     $this->postJson('/api/v1/store-receipts', [...$receipt, 'material_id' => $scrap->id, 'order_id' => $this->order->id])->assertCreated()->assertJsonPath('data.order', 'O-1');
 
     expect(DB::table('stock_entries')->where('material_id', $scrap->id)->sum('quantity'))->toBe('3.5000');
