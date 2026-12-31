@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Cache, sessions and queue moved to Redis. Before upgrading, add `REDIS_VERSION`, `PHPREDIS_VERSION` and `REDIS_PASSWORD` to `.env.prod`; see docs/UPGRADE.md.
 - Project base: Laravel API and React admin with users, roles, permissions, menus, settings and audit log.
 - Default roles for the store and purchasing office; inventory catalogs in `config/inventory.php`.
 - Master data with CSV import; orders, styles, bills of materials and order plan.
