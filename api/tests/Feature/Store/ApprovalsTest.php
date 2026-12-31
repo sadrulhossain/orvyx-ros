@@ -105,7 +105,7 @@ it('keeps every step with its reason and wants a reason to reject', function ():
 it('applies the same rules to requisitions, purchase orders and count variances', function (): void {
     ($this->lot)();
     ($this->as)('store_manager');
-    $sheet = $this->postJson('/api/v1/stock-counts', ['division' => 'fabric', 'count_date' => '2026-12-10'])->assertCreated();
+    $sheet = $this->postJson('/api/v1/stock-counts', ['division' => 'fabric', 'general' => true, 'count_date' => '2026-12-10'])->assertCreated();
     [$id, $line] = [$sheet->json('data.id'), $sheet->json('data.lines.0.id')];
     $this->putJson("/api/v1/stock-counts/{$id}/lines", ['lines' => [['id' => $line, 'counted_quantity' => '90']]])->assertOk();
     $this->patchJson("/api/v1/stock-counts/{$id}/status", ['status' => 'submitted'])->assertOk();

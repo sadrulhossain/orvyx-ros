@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -24,6 +25,26 @@ final class OrderOrGeneral
             'general' => ['sometimes', 'boolean'],
             'order_id' => [Rule::requiredIf($required), Rule::prohibitedIf($general), 'nullable', 'integer', 'exists:orders,id'],
         ];
+    }
+
+    /** `?order=<id>|general` on a stock screen or export. Null when it is not sent: all stock. */
+    public static function scope(Request $request): ?string
+    {
+        $scope = $request->validate(['order' => ['sometimes', 'nullable', 'regex:/^(general|\d{1,18})$/']])['order'] ?? null;
+
+        return $scope === null || $scope === '' ? null : (string) $scope;
+    }
+
+    /** The order id of a scope; null is general stock. */
+    public static function orderId(string $scope): ?int
+    {
+        return $scope === 'general' ? null : (int) $scope;
+    }
+
+    /** Narrows a query to a scope: `where col is null` for general stock. */
+    public static function constrain(Builder $query, string $column, string $scope): void
+    {
+        $query->where($column, self::orderId($scope));
     }
 
     /**

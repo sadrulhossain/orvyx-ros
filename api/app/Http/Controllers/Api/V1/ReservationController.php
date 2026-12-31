@@ -7,6 +7,7 @@ use App\Models\Material;
 use App\Models\Order;
 use App\Models\Reservation;
 use App\Support\ListQuery;
+use App\Support\OrderOrGeneral;
 use App\Support\Requirements;
 use App\Support\Reservations;
 use Illuminate\Http\JsonResponse;
@@ -88,12 +89,29 @@ class ReservationController extends Controller
      *
      * A reservation belongs to a material (and a lot when it names one), not to a shelf, so the reserved and
      * available figures are the material's, repeated on each of its locations.
+     *
+     * With `?order=<id>|general`, on hand and locations are of that order's (or general) lots, reserved is what is
+     * held for the order (for general stock: for all orders), and available is what of those lots can still go out.
      */
     public function availability(Request $request): JsonResponse
     {
+        $scope = OrderOrGeneral::scope($request);
         $search = trim((string) $request->query('search', ''));
         $materials = Material::query()->with('unit')
-            ->whereExists(fn ($q) => $q->select(DB::raw(1))->from('stock_entries as e')->whereColumn('e.material_id', 'materials.id'))
+            ->where(function ($w) use ($scope): void {
+                $w->whereExists(function ($q) use ($scope): void {
+                    $q->select(DB::raw(1))->from('stock_entries as e')->join('lots as s', 's.id', '=', 'e.lot_id')->whereColumn('e.material_id', 'materials.id');
+
+                    if ($scope !== null) {
+                        OrderOrGeneral::constrain($q, 's.order_id', $scope);
+                    }
+                });
+
+                // An order may hold a reservation on stock that is not its own.
+                if ($scope !== null && $scope !== 'general') {
+                    $w->orWhereExists(fn ($q) => $q->select(DB::raw(1))->from('reservations as r')->whereColumn('r.material_id', 'materials.id')->where('r.order_id', (int) $scope)->where('r.status', 'active'));
+                }
+            })
             ->when($search !== '', fn ($q) => $q->where(fn ($w) => $w->where('code', 'ilike', "%{$search}%")->orWhere('name', 'ilike', "%{$search}%")))
             ->orderBy('code')
             ->paginate(ListQuery::perPage($request));
@@ -102,6 +120,8 @@ class ReservationController extends Controller
         $where = [];
 
         $places = DB::table('stock_entries as e')->join('locations as l', 'l.id', '=', 'e.location_id')
+            ->join('lots as s', 's.id', '=', 'e.lot_id')
+            ->when($scope !== null, fn ($q) => OrderOrGeneral::constrain($q, 's.order_id', (string) $scope))
             ->whereIn('e.material_id', $materials->pluck('id'))
             ->groupBy('e.material_id', 'l.id', 'l.code')->havingRaw('sum(e.quantity) <> 0')->orderBy('l.code')
             ->selectRaw('e.material_id, l.code as location, sum(e.quantity)::numeric(20, 4) as on_hand')->get();
@@ -113,14 +133,16 @@ class ReservationController extends Controller
         $rows = [];
 
         foreach ($materials->items() as $m) {
+            $figures = $scope === null
+                ? ['on_hand' => Reservations::onHand($m->id), 'reserved' => Reservations::heldForOthers($m->id, null), 'available' => Reservations::available($m->id)]
+                : Reservations::scoped($m->id, OrderOrGeneral::orderId($scope));
+
             $rows[] = [
                 'material_id' => $m->id,
                 'code' => $m->code,
                 'name' => $m->name,
                 'unit' => $m->unit?->getAttribute('code'),
-                'on_hand' => Reservations::onHand($m->id),
-                'reserved' => Reservations::heldForOthers($m->id, null),
-                'available' => Reservations::available($m->id),
+                ...$figures,
                 'locations' => $where[$m->id] ?? [],
             ];
         }

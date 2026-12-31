@@ -92,7 +92,7 @@ beforeEach(function (): void {
     $this->sheet = function () {
         ($this->as)('storekeeper');
 
-        return $this->postJson('/api/v1/stock-counts', ['division' => 'fabric', 'count_date' => '2026-12-10']);
+        return $this->postJson('/api/v1/stock-counts', ['division' => 'fabric', 'general' => true, 'count_date' => '2026-12-10']);
     };
 });
 
@@ -112,7 +112,7 @@ it('keeps counts and reservations behind their permissions', function (): void {
 
 it('runs a count from sheet to approved variance', function (): void {
     $lot = ($this->stock)();
-    $this->postJson('/api/v1/stock-counts', ['count_date' => '2026-12-10'])->assertUnprocessable()->assertJsonValidationErrorsIn(['division']);
+    $this->postJson('/api/v1/stock-counts', ['general' => true, 'count_date' => '2026-12-10'])->assertUnprocessable()->assertJsonValidationErrorsIn(['division']);
 
     $sheet = ($this->sheet)()->assertCreated()->assertJsonPath('data.status', 'open')->assertJsonCount(1, 'data.lines');
     $id = $sheet->json('data.id');

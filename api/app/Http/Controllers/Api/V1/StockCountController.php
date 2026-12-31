@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\Api\V1\StockCountResource;
 use App\Models\StockCount;
 use App\Support\ListQuery;
+use App\Support\OrderOrGeneral;
 use App\Support\StockCounts;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -16,7 +17,7 @@ use Illuminate\Validation\Rule;
 /** Routes are gated with `can:stock_counts.*` in routes/api.php. */
 class StockCountController extends Controller
 {
-    private const DETAIL = ['location', 'creator', 'decider'];
+    private const DETAIL = ['order', 'location', 'creator', 'decider'];
 
     private const LINES = ['lines.material.unit', 'lines.lot', 'lines.location'];
 
@@ -39,16 +40,18 @@ class StockCountController extends Controller
     /**
      * Make a count sheet
      *
-     * Lists every lot and location that holds stock in the chosen division and/or location, as the ledger stands now.
+     * Lists every lot and location that holds stock of the chosen order (or general stock) in the chosen division
+     * and/or location, as the ledger stands now.
      */
     public function store(Request $request): StockCountResource
     {
-        $data = $request->validate([
+        $data = OrderOrGeneral::apply($request->validate([
+            ...OrderOrGeneral::rules($request),
             'division' => ['nullable', 'string', Rule::in(array_keys((array) config('inventory.store_divisions')))],
             'location_id' => ['nullable', 'integer', 'exists:locations,id'],
             'count_date' => ['required', 'date_format:Y-m-d'],
             'note' => ['nullable', 'string', 'max:500'],
-        ]);
+        ]));
 
         return new StockCountResource(StockCounts::create($data)->load([...self::DETAIL, ...self::LINES]));
     }

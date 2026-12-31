@@ -21,6 +21,8 @@ import { ListToolbar, type ListFilter } from './ListToolbar'
 import { downloadFile } from '../lib/download'
 import { IconButton } from './IconButton'
 import { GENERAL, GENERAL_OPTION, orderChoice } from '../lib/orderOrGeneral'
+import { useStockScope } from '../lib/orderChoice'
+import { StockOrderPicker } from './StockOrderPicker'
 
 export type Row = Record<string, unknown> & { id: number }
 
@@ -87,6 +89,8 @@ export interface CrudConfig {
   /** The rows have an image at `${endpoint}/${id}/image` (POST to replace, DELETE to remove); shown in the edit form. */
   image?: boolean
   reorder?: { endpoint: string; group?: (row: Row) => unknown }
+  /** Nothing is listed until an order or General stock is chosen; the API gets it as `?order=`. */
+  byOrder?: boolean
   /** The API accepts `?search=` on this list. */
   search?: boolean
   filters?: ListFilter[]
@@ -121,11 +125,22 @@ export function CrudPage({ config }: { config: CrudConfig }) {
   const canUpdate = can(`${config.key}.update`)
   const canDelete = config.canDelete !== false && can(`${config.key}.delete`)
 
-  const listKey = ['crud', config.endpoint, page, query]
-  const params = Object.fromEntries(Object.entries(query).filter(([, v]) => v !== ''))
+  const scope = useStockScope()
+  const order = config.byOrder ? scope : ''
+  const waiting = config.byOrder === true && order === ''
+  // Another order starts at the first page.
+  const [shownOrder, setShownOrder] = useState(order)
+  if (shownOrder !== order) {
+    setShownOrder(order)
+    setPage(1)
+  }
+  const listKey = ['crud', config.endpoint, page, query, order]
+  const params = Object.fromEntries(Object.entries({ ...query, order }).filter(([, v]) => v !== ''))
   const list = useQuery({
     queryKey: listKey,
-    placeholderData: keepPreviousData,
+    enabled: !waiting,
+    // The last page stays up while the next loads, but never another order's rows.
+    placeholderData: (previous, last) => (last?.queryKey[4] === order ? keepPreviousData(previous) : undefined),
     queryFn: async () => (await api.request('GET', config.endpoint, { query: { page, ...params } })) as Listing<Row>,
   })
 
@@ -209,6 +224,12 @@ export function CrudPage({ config }: { config: CrudConfig }) {
         )}
       </header>
 
+      {config.byOrder && <StockOrderPicker />}
+
+      {waiting ? (
+        <p className="text-ink-muted">Choose an order or General stock to see it.</p>
+      ) : (
+      <>
       <ListToolbar
         search={config.search ?? false}
         filters={config.filters}
@@ -244,6 +265,9 @@ export function CrudPage({ config }: { config: CrudConfig }) {
           </span>
           <IconButton variant="secondary" icon="chevron-right" label="Next" disabled={page >= meta.last_page} onClick={() => setPage(page + 1)} />
         </nav>
+      )}
+
+      </>
       )}
 
       {config.csv?.import && (

@@ -14,33 +14,41 @@ use Illuminate\Validation\ValidationException;
  */
 final class StockCounts
 {
-    /** @param  array{division?: string|null, location_id?: int|null, count_date: string, note?: string|null}  $data */
+    /**
+     * With `order_id` in the data the sheet covers one order's lots, or general lots when it is null.
+     *
+     * @param  array{division?: string|null, location_id?: int|null, order_id?: int|null, count_date: string, note?: string|null}  $data
+     */
     public static function create(array $data): StockCount
     {
         if (empty($data['division']) && empty($data['location_id'])) {
             throw ValidationException::withMessages(['division' => 'Choose a store division or a location to count.']);
         }
 
-        return DB::transaction(function () use ($data): StockCount {
+        $byOrder = array_key_exists('order_id', $data);
+
+        return DB::transaction(function () use ($data, $byOrder): StockCount {
             // The snapshot is taken first and the balances stop at it, so the sheet is one consistent moment.
             $snapshot = (int) DB::scalar('select coalesce(max(id), 0) from stock_entries');
             $rows = DB::select(<<<'SQL'
                 select e.lot_id, e.location_id, e.material_id, sum(e.quantity)::numeric(20, 4) as quantity
                 from stock_entries e
                 join materials m on m.id = e.material_id
+                join lots l on l.id = e.lot_id
                 join material_categories c on c.id = m.material_category_id
                 where e.id <= ? and (?::text is null or c.division = ?::text) and (?::bigint is null or e.location_id = ?::bigint)
+                    and (not ?::boolean or l.order_id is not distinct from ?::bigint)
                 group by e.lot_id, e.location_id, e.material_id
                 having sum(e.quantity) > 0
                 order by e.material_id, e.lot_id, e.location_id
-                SQL, [$snapshot, $data['division'] ?? null, $data['division'] ?? null, $data['location_id'] ?? null, $data['location_id'] ?? null]);
+                SQL, [$snapshot, $data['division'] ?? null, $data['division'] ?? null, $data['location_id'] ?? null, $data['location_id'] ?? null, $byOrder ? 'true' : 'false', $data['order_id'] ?? null]);
 
             if ($rows === []) {
                 throw ValidationException::withMessages(['division' => 'There is no stock there to count.']);
             }
 
             $count = new StockCount([...$data, 'number' => Documents::number('SC', 'stock_count_numbers'), 'created_by' => Station::actorId()]);
-            $count->forceFill(['status' => 'open', 'snapshot_entry_id' => $snapshot])->save();
+            $count->forceFill(['status' => 'open', 'snapshot_entry_id' => $snapshot, 'by_order' => $byOrder])->save();
 
             foreach ($rows as $row) {
                 $count->lines()->create([

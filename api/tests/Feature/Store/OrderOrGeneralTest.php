@@ -84,3 +84,32 @@ it('loads opening stock against an order', function (): void {
 
     expect(Lot::query()->firstOrFail()->order_id)->toBe($this->order->id);
 });
+
+it('shows stock, the ledger and availability for one order or for general stock', function (): void {
+    ($this->import)('O-1')->assertOk();
+    $general = Material::query()->create(['code' => 'FAB-2', 'name' => 'Rib', 'material_category_id' => $this->material->material_category_id, 'unit_id' => $this->material->unit_id]);
+    $this->post('/api/v1/stock/import', ['file' => UploadedFile::fake()->createWithContent(
+        'general.csv',
+        "material,location,quantity,unit_price,date,ownership,order,shade_lot,certification,certificate_number\nFAB-2,F-01,4,1,2026-12-01,,GENERAL,,,",
+    )], ['Accept' => 'application/json'])->assertOk();
+
+    foreach ([(string) $this->order->id => ['FAB-1', '10.0000'], 'general' => ['FAB-2', '4.0000']] as $scope => [$code, $quantity]) {
+        $this->getJson("/api/v1/stock?order={$scope}")->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.code', $code)->assertJsonPath('data.0.balance', $quantity);
+        $this->getJson("/api/v1/stock-entries?order={$scope}")->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.material_code', $code);
+        $this->getJson("/api/v1/stock/availability?order={$scope}")->assertOk()->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.on_hand', $quantity)->assertJsonPath('data.0.available', $quantity)->assertJsonPath('data.0.locations.0.on_hand', $quantity);
+    }
+
+    $this->getJson('/api/v1/stock')->assertOk()->assertJsonCount(2, 'data');
+    $this->getJson('/api/v1/stock?order=nothing')->assertUnprocessable();
+});
+
+it('counts the stock of one order or of general stock', function (): void {
+    ($this->import)('O-1')->assertOk();
+    $body = ['division' => 'fabric', 'count_date' => '2026-12-10'];
+
+    $this->postJson('/api/v1/stock-counts', $body)->assertUnprocessable()->assertJsonStructure(['error' => ['details' => ['order_id']]]);
+    // Nothing is general stock yet.
+    $this->postJson('/api/v1/stock-counts', [...$body, 'general' => true])->assertUnprocessable()->assertJsonStructure(['error' => ['details' => ['division']]]);
+    $this->postJson('/api/v1/stock-counts', [...$body, 'order_id' => $this->order->id])->assertCreated()->assertJsonPath('data.stock_of', 'O-1')->assertJsonCount(1, 'data.lines');
+});
