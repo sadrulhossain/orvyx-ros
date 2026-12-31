@@ -5942,6 +5942,15 @@
                             "schema": {
                                 "type": "object",
                                 "properties": {
+                                    "general": {
+                                        "type": "boolean"
+                                    },
+                                    "order_id": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ]
+                                    },
                                     "purchase_order_id": {
                                         "type": [
                                             "integer",
@@ -7995,7 +8004,7 @@
         "/v1/floor-reports/{report}": {
             "get": {
                 "operationId": "floorReport.show",
-                "description": "`report` is `production`, `quality`, `fabric`, `stations` or `rework`; each has its own permission (`floor_reports.<report>`). Without dates: the last 30 days.",
+                "description": "`report` is `production`, `quality`, `fabric`, `stations` or `rework`; each has its own permission (`floor_reports.<report>`). Without dates: the last 30 days. `order` (an order id) narrows it to that order.",
                 "summary": "A report for a period",
                 "tags": [
                     "FloorReport"
@@ -8939,6 +8948,13 @@
                         "schema": {
                             "type": "string",
                             "format": "date"
+                        }
+                    },
+                    {
+                        "name": "order_id",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer"
                         }
                     }
                 ],
@@ -10787,6 +10803,9 @@
                             "schema": {
                                 "type": "object",
                                 "properties": {
+                                    "general": {
+                                        "type": "boolean"
+                                    },
                                     "order_id": {
                                         "type": [
                                             "integer",
@@ -10960,6 +10979,9 @@
                             "schema": {
                                 "type": "object",
                                 "properties": {
+                                    "general": {
+                                        "type": "boolean"
+                                    },
                                     "order_id": {
                                         "type": [
                                             "integer",
@@ -16321,6 +16343,347 @@
                 }
             }
         },
+        "/v1/line-setups/{setup}/layout": {
+            "get": {
+                "operationId": "lineSetupPlanner.layout",
+                "description": "The machines at their numbered positions, the positions the line has, and the machines that could be placed.",
+                "summary": "The floor layout of an order on a line",
+                "tags": [
+                    "LineSetupPlanner"
+                ],
+                "parameters": [
+                    {
+                        "name": "setup",
+                        "in": "path",
+                        "required": true,
+                        "description": "The setup ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "capacity": {
+                                                    "type": "integer"
+                                                },
+                                                "stations": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "position": {
+                                                                "type": "integer"
+                                                            },
+                                                            "machine_id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "code": {
+                                                                "type": "string"
+                                                            },
+                                                            "tag_number": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "machine_type": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "position",
+                                                            "machine_id",
+                                                            "code",
+                                                            "tag_number",
+                                                            "machine_type"
+                                                        ]
+                                                    }
+                                                },
+                                                "machines": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/Machine"
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "capacity",
+                                                "stations",
+                                                "machines"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "put": {
+                "operationId": "lineSetupPlanner.saveLayout",
+                "summary": "Save the floor layout of an order on a line. The line's own machines stay as they are",
+                "tags": [
+                    "LineSetupPlanner"
+                ],
+                "parameters": [
+                    {
+                        "name": "setup",
+                        "in": "path",
+                        "required": true,
+                        "description": "The setup ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "stations": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "object",
+                                            "properties": {
+                                                "position": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "machine_id": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "position",
+                                                "machine_id"
+                                            ]
+                                        },
+                                        "maxItems": 500,
+                                        "uniqueItems": true
+                                    }
+                                },
+                                "required": [
+                                    "stations"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "capacity": {
+                                                    "type": "integer"
+                                                },
+                                                "stations": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "position": {
+                                                                "type": "integer"
+                                                            },
+                                                            "machine_id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "code": {
+                                                                "type": "string"
+                                                            },
+                                                            "tag_number": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "machine_type": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "position",
+                                                            "machine_id",
+                                                            "code",
+                                                            "tag_number",
+                                                            "machine_type"
+                                                        ]
+                                                    }
+                                                },
+                                                "machines": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/Machine"
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "capacity",
+                                                "stations",
+                                                "machines"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/line-setups/{setup}/layout/copy": {
+            "post": {
+                "operationId": "lineSetupPlanner.copyLayout",
+                "summary": "Start the floor layout again from the machines of the line",
+                "tags": [
+                    "LineSetupPlanner"
+                ],
+                "parameters": [
+                    {
+                        "name": "setup",
+                        "in": "path",
+                        "required": true,
+                        "description": "The setup ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "capacity": {
+                                                    "type": "integer"
+                                                },
+                                                "stations": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "position": {
+                                                                "type": "integer"
+                                                            },
+                                                            "machine_id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "code": {
+                                                                "type": "string"
+                                                            },
+                                                            "tag_number": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "machine_type": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "position",
+                                                            "machine_id",
+                                                            "code",
+                                                            "tag_number",
+                                                            "machine_type"
+                                                        ]
+                                                    }
+                                                },
+                                                "machines": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/Machine"
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "capacity",
+                                                "stations",
+                                                "machines"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/v1/line-setups/{setup}/template": {
             "post": {
                 "operationId": "lineSetupPlanner.template",
@@ -20219,7 +20582,7 @@
         "/v1/stock/import": {
             "post": {
                 "operationId": "v1.openingStock",
-                "description": "Columns `material` (code), `location` (code), `quantity`, `unit_price` (taka), `date`, `ownership`, `order`,\n`shade_lot`, `certification`, `certificate_number`. Each line becomes one lot. A material that already has\nstock history is refused, so a file cannot be loaded twice. All or nothing.",
+                "description": "Columns `material` (code), `location` (code), `quantity`, `unit_price` (taka), `date`, `ownership`, `order`,\n`shade_lot`, `certification`, `certificate_number`. Each line becomes one lot. `order` is an order number, or\n`GENERAL` for general stock; it cannot be left blank. A material that already has\nstock history is refused, so a file cannot be loaded twice. All or nothing.",
                 "summary": "Load opening stock from CSV",
                 "tags": [
                     "OpeningStock"
@@ -27528,12 +27891,6 @@
                                     "supplier_id": {
                                         "type": "integer"
                                     },
-                                    "order_id": {
-                                        "type": [
-                                            "integer",
-                                            "null"
-                                        ]
-                                    },
                                     "order_date": {
                                         "type": "string",
                                         "format": "date"
@@ -27583,6 +27940,15 @@
                                         ],
                                         "minimum": 0,
                                         "maximum": 365
+                                    },
+                                    "general": {
+                                        "type": "boolean"
+                                    },
+                                    "order_id": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ]
                                     },
                                     "requisition_id": {
                                         "type": [
@@ -27732,12 +28098,6 @@
                                     "supplier_id": {
                                         "type": "integer"
                                     },
-                                    "order_id": {
-                                        "type": [
-                                            "integer",
-                                            "null"
-                                        ]
-                                    },
                                     "order_date": {
                                         "type": "string",
                                         "format": "date"
@@ -27787,6 +28147,15 @@
                                         ],
                                         "minimum": 0,
                                         "maximum": 365
+                                    },
+                                    "general": {
+                                        "type": "boolean"
+                                    },
+                                    "order_id": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ]
                                     }
                                 }
                             }
@@ -29069,7 +29438,7 @@
         "/v1/reports/{report}": {
             "get": {
                 "operationId": "report.show",
-                "description": "`movement` takes `from` and `to` (the current month by default). `valuation` is in stored money units; each report has its own permission (`reports.stock_movement`, `reports.stock_age`, `reports.valuation`).",
+                "description": "`order` (an order id, or `general`) narrows any of them to that stock. `movement` takes `from` and `to` (the current month by default). `valuation` is in stored money units; each report has its own permission (`reports.stock_movement`, `reports.stock_age`, `reports.valuation`).",
                 "summary": "Stock movement, stock age or valuation",
                 "tags": [
                     "Report"
@@ -29341,6 +29710,9 @@
                             "schema": {
                                 "type": "object",
                                 "properties": {
+                                    "general": {
+                                        "type": "boolean"
+                                    },
                                     "order_id": {
                                         "type": [
                                             "integer",
@@ -29493,6 +29865,9 @@
                             "schema": {
                                 "type": "object",
                                 "properties": {
+                                    "general": {
+                                        "type": "boolean"
+                                    },
                                     "order_id": {
                                         "type": [
                                             "integer",
@@ -29777,7 +30152,7 @@
         "/v1/stock/availability": {
             "get": {
                 "operationId": "reservation.availability",
-                "description": "A reservation belongs to a material (and a lot when it names one), not to a shelf, so the reserved and\navailable figures are the material's, repeated on each of its locations.",
+                "description": "A reservation belongs to a material (and a lot when it names one), not to a shelf, so the reserved and\navailable figures are the material's, repeated on each of its locations.\n\nWith `?order=<id>|general`, on hand and locations are of that order's (or general) lots, reserved is what is\nheld for the order (for general stock: for all orders), and available is what of those lots can still go out.",
                 "summary": "On hand, reserved and available, per material and location",
                 "tags": [
                     "Reservation"
@@ -32159,7 +32534,7 @@
             },
             "post": {
                 "operationId": "stockCount.store",
-                "description": "Lists every lot and location that holds stock in the chosen division and/or location, as the ledger stands now.",
+                "description": "Lists every lot and location that holds stock of the chosen order (or general stock) in the chosen division\nand/or location, as the ledger stands now.",
                 "summary": "Make a count sheet",
                 "tags": [
                     "StockCount"
@@ -32171,6 +32546,15 @@
                             "schema": {
                                 "type": "object",
                                 "properties": {
+                                    "general": {
+                                        "type": "boolean"
+                                    },
+                                    "order_id": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ]
+                                    },
                                     "division": {
                                         "type": [
                                             "string",
@@ -32675,6 +33059,9 @@
                                     },
                                     "location_id": {
                                         "type": "integer"
+                                    },
+                                    "general": {
+                                        "type": "boolean"
                                     },
                                     "order_id": {
                                         "type": [
@@ -37153,6 +37540,12 @@
                         ]
                     },
                     "purchase_order": {},
+                    "order": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
                     "supplier": {
                         "type": [
                             "string",
@@ -37211,6 +37604,7 @@
                     "number",
                     "purchase_order_id",
                     "purchase_order",
+                    "order",
                     "supplier",
                     "buyer",
                     "challan_number",
@@ -37753,6 +38147,78 @@
                     "balance"
                 ],
                 "title": "LotResource"
+            },
+            "Machine": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "code": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "machine_type": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "line_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "active": {
+                        "type": "boolean"
+                    },
+                    "created_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "updated_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "tag_number": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "building_floor_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "status": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "code",
+                    "name",
+                    "machine_type",
+                    "line_id",
+                    "active",
+                    "created_at",
+                    "updated_at",
+                    "tag_number",
+                    "building_floor_id",
+                    "status"
+                ],
+                "title": "Machine"
             },
             "MachineResource": {
                 "type": "object",
@@ -39794,6 +40260,10 @@
                     "division": {},
                     "location_id": {},
                     "location": {},
+                    "stock_of": {
+                        "type": "string",
+                        "description": "Sheets made before counts were per order cover all the stock there."
+                    },
                     "count_date": {
                         "type": "string"
                     },
@@ -39824,6 +40294,7 @@
                     "division",
                     "location_id",
                     "location",
+                    "stock_of",
                     "count_date",
                     "status",
                     "note",

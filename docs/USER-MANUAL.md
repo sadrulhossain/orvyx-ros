@@ -112,6 +112,7 @@ These screens need the production licence.
 - **Process templates, operations, lines, machines**: set up how a garment type is sewn and which lines exist. Process templates opens with a list of garment types; **Template** opens that type's stages, **Back to the list** returns.
 - **Line loading**: put an order on a line with a daily target; take it off when finished.
 - **Line setup**: assign machines and operators to the operations of an order on a line.
+- **Floor layout**: in an order's line setup, **Floor layout** shows which machine stands at which numbered position of that line, for this order only. It starts as a copy of the line's machines that are free on the dates. Change the positions or machines and **Save layout**; **Copy the line's machines again** starts over. The line itself does not change, and a machine cannot be in two layouts on the same days.
 - **Shortages**: lists material still missing against each order's plan.
 - **Cutting**: plan lays for an order, **Cut** them, record the pieces; bundle tickets print from the order. A damaged panel is replaced from the lay.
 - **Floor**: record stage counts (cut, sewn, finished) per line and hour; remove a wrong count. Hourly shows output against target; Live and the wall board show the same on a big screen.

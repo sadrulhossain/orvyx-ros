@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { api } from '../../api'
 import { IconButton } from '../../components/IconButton'
 import { Section, td, th, useAll, useSave } from './shared'
+import { FloorLayout } from './FloorLayout'
 import { OrderSuggestions } from './Suggestions'
 
 interface Process {
@@ -63,6 +64,7 @@ export function LineSetupPlanner({ orderId, editable }: { orderId: number; edita
   const [effective, setEffective] = useState('')
   const [reason, setReason] = useState('')
   const [name, setName] = useState('')
+  const [layoutOf, setLayoutOf] = useState<number | null>(null)
 
   const view = useQuery({
     queryKey: ['line-setup', orderId],
@@ -136,6 +138,8 @@ export function LineSetupPlanner({ orderId, editable }: { orderId: number; edita
               </span>
             )}
           </div>
+          <IconButton showText variant="secondary" icon="list" label={layoutOf === s.id ? `Close floor layout of ${s.line_code}` : `Floor layout of ${s.line_code}`} onClick={() => setLayoutOf(layoutOf === s.id ? null : s.id)} />
+          {layoutOf === s.id && <FloorLayout setupId={s.id} lineCode={s.line_code} editable={editable} />}
           <table className="w-full">
             <thead>
               <tr>

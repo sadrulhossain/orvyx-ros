@@ -1089,7 +1089,7 @@ export interface paths {
         };
         /**
          * A report for a period
-         * @description `report` is `production`, `quality`, `fabric`, `stations` or `rework`; each has its own permission (`floor_reports.<report>`). Without dates: the last 30 days.
+         * @description `report` is `production`, `quality`, `fabric`, `stations` or `rework`; each has its own permission (`floor_reports.<report>`). Without dates: the last 30 days. `order` (an order id) narrows it to that order.
          */
         get: operations["floorReport.show"];
         put?: never;
@@ -2003,6 +2003,44 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/line-setups/{setup}/layout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The floor layout of an order on a line
+         * @description The machines at their numbered positions, the positions the line has, and the machines that could be placed.
+         */
+        get: operations["lineSetupPlanner.layout"];
+        /** Save the floor layout of an order on a line. The line's own machines stay as they are */
+        put: operations["lineSetupPlanner.saveLayout"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/line-setups/{setup}/layout/copy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start the floor layout again from the machines of the line */
+        post: operations["lineSetupPlanner.copyLayout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/line-setups/{setup}/template": {
         parameters: {
             query?: never;
@@ -2766,7 +2804,8 @@ export interface paths {
         /**
          * Load opening stock from CSV
          * @description Columns `material` (code), `location` (code), `quantity`, `unit_price` (taka), `date`, `ownership`, `order`,
-         *     `shade_lot`, `certification`, `certificate_number`. Each line becomes one lot. A material that already has
+         *     `shade_lot`, `certification`, `certificate_number`. Each line becomes one lot. `order` is an order number, or
+         *     `GENERAL` for general stock; it cannot be left blank. A material that already has
          *     stock history is refused, so a file cannot be loaded twice. All or nothing.
          */
         post: operations["v1.openingStock"];
@@ -4032,7 +4071,7 @@ export interface paths {
         };
         /**
          * Stock movement, stock age or valuation
-         * @description `movement` takes `from` and `to` (the current month by default). `valuation` is in stored money units; each report has its own permission (`reports.stock_movement`, `reports.stock_age`, `reports.valuation`).
+         * @description `order` (an order id, or `general`) narrows any of them to that stock. `movement` takes `from` and `to` (the current month by default). `valuation` is in stored money units; each report has its own permission (`reports.stock_movement`, `reports.stock_age`, `reports.valuation`).
          */
         get: operations["report.show"];
         put?: never;
@@ -4145,6 +4184,9 @@ export interface paths {
          * On hand, reserved and available, per material and location
          * @description A reservation belongs to a material (and a lot when it names one), not to a shelf, so the reserved and
          *     available figures are the material's, repeated on each of its locations.
+         *
+         *     With `?order=<id>|general`, on hand and locations are of that order's (or general) lots, reserved is what is
+         *     held for the order (for general stock: for all orders), and available is what of those lots can still go out.
          */
         get: operations["reservation.availability"];
         put?: never;
@@ -4584,7 +4626,8 @@ export interface paths {
         put?: never;
         /**
          * Make a count sheet
-         * @description Lists every lot and location that holds stock in the chosen division and/or location, as the ledger stands now.
+         * @description Lists every lot and location that holds stock of the chosen order (or general stock) in the chosen division
+         *     and/or location, as the ledger stands now.
          */
         post: operations["stockCount.store"];
         delete?: never;
@@ -5412,6 +5455,7 @@ export interface components {
             number: unknown;
             purchase_order_id: number | null;
             purchase_order: unknown;
+            order: string | null;
             supplier: string | null;
             buyer: string | null;
             invoice?: string | null;
@@ -5561,6 +5605,22 @@ export interface components {
             inspections?: string[];
             returns?: string[];
             entries?: string[];
+        };
+        /** Machine */
+        Machine: {
+            id: number;
+            code: string;
+            name: string;
+            machine_type: string | null;
+            line_id: number | null;
+            active: boolean;
+            /** Format: date-time */
+            created_at: string | null;
+            /** Format: date-time */
+            updated_at: string | null;
+            tag_number: string | null;
+            building_floor_id: number | null;
+            status: string;
         };
         /** MachineResource */
         MachineResource: {
@@ -6014,6 +6074,8 @@ export interface components {
             division: unknown;
             location_id: unknown;
             location: unknown;
+            /** @description Sheets made before counts were per order cover all the stock there. */
+            stock_of: string;
             count_date: string;
             status: unknown;
             note: unknown;
@@ -9298,6 +9360,8 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
+                    general?: boolean;
+                    order_id?: number | null;
                     purchase_order_id?: number | null;
                     buyer_id?: number | null;
                     challan_number?: string | null;
@@ -10582,6 +10646,7 @@ export interface operations {
         parameters: {
             query: {
                 date: string;
+                order_id?: number;
             };
             header?: never;
             path?: never;
@@ -11315,6 +11380,7 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
+                    general?: boolean;
                     order_id?: number | null;
                     batch_id?: number | null;
                     /** @enum {string} */
@@ -11384,6 +11450,7 @@ export interface operations {
         requestBody?: {
             content: {
                 "application/json": {
+                    general?: boolean;
                     order_id?: number | null;
                     batch_id?: number | null;
                     /** @enum {string} */
@@ -13154,6 +13221,127 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "lineSetupPlanner.layout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The setup ID */
+                setup: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            capacity: number;
+                            stations: {
+                                position: number;
+                                machine_id: number;
+                                code: string;
+                                tag_number: string | null;
+                                machine_type: string | null;
+                            }[];
+                            machines: components["schemas"]["Machine"][];
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "lineSetupPlanner.saveLayout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The setup ID */
+                setup: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    stations: {
+                        position: number;
+                        machine_id: number;
+                    }[];
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            capacity: number;
+                            stations: {
+                                position: number;
+                                machine_id: number;
+                                code: string;
+                                tag_number: string | null;
+                                machine_type: string | null;
+                            }[];
+                            machines: components["schemas"]["Machine"][];
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "lineSetupPlanner.copyLayout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The setup ID */
+                setup: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            capacity: number;
+                            stations: {
+                                position: number;
+                                machine_id: number;
+                                code: string;
+                                tag_number: string | null;
+                                machine_type: string | null;
+                            }[];
+                            machines: components["schemas"]["Machine"][];
+                        };
+                    };
+                };
             };
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
@@ -17794,7 +17982,6 @@ export interface operations {
             content: {
                 "application/json": {
                     supplier_id: number;
-                    order_id?: number | null;
                     /** Format: date */
                     order_date: string;
                     /** Format: date */
@@ -17806,6 +17993,8 @@ export interface operations {
                     currency?: "BDT" | "USD" | "EUR" | "CNY" | "INR";
                     exchange_rate?: number | null;
                     payment_terms_days?: number | null;
+                    general?: boolean;
+                    order_id?: number | null;
                     requisition_id?: number | null;
                 };
             };
@@ -17869,7 +18058,6 @@ export interface operations {
             content: {
                 "application/json": {
                     supplier_id?: number;
-                    order_id?: number | null;
                     /** Format: date */
                     order_date?: string;
                     /** Format: date */
@@ -17881,6 +18069,8 @@ export interface operations {
                     currency?: "BDT" | "USD" | "EUR" | "CNY" | "INR";
                     exchange_rate?: number | null;
                     payment_terms_days?: number | null;
+                    general?: boolean;
+                    order_id?: number | null;
                 };
             };
         };
@@ -18540,6 +18730,7 @@ export interface operations {
         requestBody?: {
             content: {
                 "application/json": {
+                    general?: boolean;
                     order_id?: number | null;
                     /** Format: date */
                     needed_by?: string | null;
@@ -18606,6 +18797,7 @@ export interface operations {
         requestBody?: {
             content: {
                 "application/json": {
+                    general?: boolean;
                     order_id?: number | null;
                     /** Format: date */
                     needed_by?: string | null;
@@ -19890,6 +20082,8 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
+                    general?: boolean;
+                    order_id?: number | null;
                     /** @enum {string|null} */
                     division?: "fabric" | "trims" | "packing" | "finished_goods" | "scrap" | null;
                     location_id?: number | null;
@@ -20079,6 +20273,7 @@ export interface operations {
                 "application/json": {
                     material_id: number;
                     location_id: number;
+                    general?: boolean;
                     order_id?: number | null;
                     carton_id?: number | null;
                     delivery_out_id?: number | null;

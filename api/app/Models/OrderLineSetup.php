@@ -42,6 +42,12 @@ class OrderLineSetup extends Model
         return $this->hasMany(OrderLineSetupProcess::class)->orderBy('sequence')->orderBy('id');
     }
 
+    /** @return HasMany<OrderLineLayoutMachine, $this> */
+    public function layout(): HasMany
+    {
+        return $this->hasMany(OrderLineLayoutMachine::class)->orderBy('position');
+    }
+
     /** @return HasMany<LineSetupMove, $this> */
     public function moves(): HasMany
     {

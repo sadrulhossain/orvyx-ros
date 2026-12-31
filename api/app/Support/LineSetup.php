@@ -27,7 +27,7 @@ class LineSetup
     /** Orders whose lines are still in use. */
     private const ACTIVE = ['planned', 'in_production'];
 
-    public function __construct(private readonly ProcessTemplates $templates) {}
+    public function __construct(private readonly ProcessTemplates $templates, private readonly FloorLayout $floorLayout) {}
 
     /** The machines-needed calculation, the efficiency percent and the manpower ratios apply only when the setting is on. */
     public static function calculated(): bool
@@ -262,6 +262,14 @@ class LineSetup
                 $this->refuse('machine_id', "{$machine->code} is already on order {$clash->plan->order->number} from {$clash->start_date->format('Y-m-d')} to {$clash->end_date->format('Y-m-d')}.");
             }
 
+            $placed = $this->floorLayout->layouts($start, $end)->where('machine_id', $machine->id)
+                ->whereHas('setup', fn (Builder $q) => $q->where(fn (Builder $w) => $w->where('order_id', '!=', $plan->order_id)->orWhere('line_id', '!=', $plan->line_id)))
+                ->with('setup.order', 'setup.line')->first();
+
+            if ($placed !== null) {
+                $this->refuse('machine_id', "{$machine->code} is in the floor layout of order {$placed->setup->order->number} on {$placed->setup->line->code} on those days.");
+            }
+
             return $op->machineAssignments()->create(['line_plan_id' => $plan->id, 'machine_id' => $machine->id, 'start_date' => $start, 'end_date' => $end]);
         });
     }
@@ -303,11 +311,15 @@ class LineSetup
         $end = $plan->end_date->format('Y-m-d');
 
         $busyMachines = MachineAssignment::query()->tap(fn (Builder $q) => $this->overlapping($q, $start, $end))->select('machine_id');
+        // Machines in another order's floor layout, or on another line's, are taken too.
+        $placed = $this->floorLayout->layouts($start, $end)
+            ->whereHas('setup', fn (Builder $q) => $q->where(fn (Builder $w) => $w->where('order_id', '!=', $plan->order_id)->orWhere('line_id', '!=', $plan->line_id)))
+            ->select('machine_id');
         $busyOperators = OperatorAssignment::query()->whereHas('plan', fn (Builder $q) => $this->planOverlap($q, $start, $end))->select('operator_id');
 
         return [
             'machines' => $op->machine_type === null ? new Collection : Machine::query()->where('machine_type', $op->machine_type)->where('active', true)->where('status', 'available')
-                ->whereNotIn('id', $busyMachines)->orderBy('code')->limit(200)->get(),
+                ->whereNotIn('id', $busyMachines)->whereNotIn('id', $placed)->orderBy('code')->limit(200)->get(),
             'operators' => Operator::query()->where('active', true)->whereNotIn('id', $busyOperators)->orderBy('name')->limit(200)->get(),
         ];
     }
