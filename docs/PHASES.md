@@ -42,7 +42,7 @@ Tick a phase only when it is finished and committed. Each phase has its own bran
 | [x] | RS22 | Quotations moved between Styles and Orders in the Merchandising menu | 0.1 | `feature/phase-rs22-menu-style-quotation-order` |
 | [x] | RS23 | Order picker on the planning screens (line loading, line setup, hourly report, planner list): nothing shown until an order is chosen, then only that order | 0.5 | `feature/phase-rs23-order-picker` |
 | [x] | RS24 | Every purchasing and store entry, opening stock CSV included, must name an order or General stock | 1.5 | `feature/phase-rs24-order-required` |
-| [x] | RS25 | Stock balances, ledger, availability and counts per order or General stock | 1 | `feature/phase-rs25-stock-per-order` |
+| [x] | RS25 | Stock balances, ledger, availability and counts per order or General stock; security bump of league/commonmark, nette/utils and egulias/email-validator | 1 | `feature/phase-rs25-stock-per-order` |
 | [x] | RS26 | The stock and production reports and their exports per order, user manual | 1 | `feature/phase-rs26-reports-per-order` |
 | [ ] | RS27 | A floor layout per order, copied from the master lines, machines and stations; a machine is still not booked twice | 2 | `feature/phase-rs27-floor-layout-per-order` |
 | [x] | RS28 | Security fix: bump nesbot/carbon to 3.17.0 so `composer audit` passes | 0.1 | `feature/phase-rs28-carbon-security-bump` |
