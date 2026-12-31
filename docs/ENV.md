@@ -15,6 +15,7 @@ each service lists its own `environment:` (no `env_file`). Commit only `*.exampl
 | MAILPIT_SMTP_PORT / MAILPIT_UI_PORT | mailpit | 42025 / 42026 | bound to 127.0.0.1 |
 | ADMIN_DEV_PORT | node, nginx | 42301 | not published; nginx proxies to them |
 | POSTGRES_DB / POSTGRES_USER / POSTGRES_PASSWORD | postgres, php* | orvyx_ros / orvyx_ros / change-me | php gets them as DB_DATABASE / DB_USERNAME / DB_PASSWORD; tests use `<POSTGRES_DB>_testing` |
+| REDIS_VERSION / PHPREDIS_VERSION | redis image, php Dockerfile | 8.12.2 / 6.4.0 | docs/VERSIONS.md |
 | UPLOADS_CONTAINER_PATH | php*, nginx, Dockerfile | /var/www/uploads | disk root and volume mount point; nginx serves `/uploads/` |
 | UPLOADS_MAX_MB | php*, nginx | 5 | validation, php.ini upload limits and nginx `client_max_body_size` |
 | CORS_ALLOWED_ORIGINS | php | empty (closed) | comma separated exact origins allowed to call the API from a browser; credentials are never allowed |
@@ -41,6 +42,7 @@ Template: `.env.prod.example`.
 | HTTP_PORT / HTTPS_PORT | nginx | published ports, default 80 / 443. The only published ports of the stack |
 | TLS_CERT_DIR | nginx | host directory with `fullchain.pem` and `privkey.pem`, mounted read-only; one certificate for the three names |
 | POSTGRES_DB / POSTGRES_USER / POSTGRES_PASSWORD | postgres, php* | passwords required; the database is not published |
+| REDIS_PASSWORD | redis, php* | required; Redis is not published |
 | UPLOADS_CONTAINER_PATH / UPLOADS_MAX_MB | php*, nginx | uploads volume mount path (same in all three) and size limit |
 | BACKUP_PATH | php* | fixed to `/var/backups/orvyx` (the `backups-data` volume) in production; in dev it defaults to `storage/app/backups`. Written by `php artisan backup:run` and the Backups page; not part of `scripts/backup.sh` (copy it off the server) |
 | SUPERADMIN_NAME / SUPERADMIN_EMAIL / SUPERADMIN_PASSWORD | php* | read by the seeder; email and password required |

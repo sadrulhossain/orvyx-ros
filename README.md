@@ -1,7 +1,7 @@
 # orvyx-ros
 
 Inventory and purchasing for a garment factory store: a Laravel API and a React admin app.
-Admin is English only. Cache, queue and sessions use PostgreSQL (no Redis).
+Admin is English only. Data is in PostgreSQL; cache, queue and sessions are in Redis.
 
 | Part | Where | Stack |
 |------|-------|-------|

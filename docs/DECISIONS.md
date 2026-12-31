@@ -6,6 +6,8 @@ Log of architecture decisions. Format: `## NNN — Title` / Date / Decision / Wh
 Routes live in `routes/api.php` under `/api/v1`. Every exception renders as `{"error": {"code", "message", "details"?}}` via `App\Exceptions\JsonErrorRenderer`; 5xx messages are hidden unless `APP_DEBUG`. Scramble serves docs at `/docs/api` (local only).
 
 ## 002 — PostgreSQL, no Redis
+Superseded by the Redis decision below (2026-12-31).
+
 Cache, sessions and queue use the database drivers. Queue latency is polling based, which is enough at one factory's scale. Tests run in the php container against `<POSTGRES_DB>_testing`, never the dev database.
 
 ## 003 — Sign-in: Authorization Code + PKCE (Passport)
@@ -37,3 +39,6 @@ Stored on a volume shared by php, php-queue and nginx, with random server-side n
 
 ## 012 — Enums for fixed keys
 2026-12-31. Statuses and other repeated keys are backed enums in `app/Enums`. Models keep plain string columns without enum casts, so comparisons, API responses and stored data are unchanged. Config keeps the labels and flows.
+
+## 013 — Cache, sessions and queue on Redis
+2026-12-31, at the client's request. One Redis service with the phpredis extension, no published port, a password in production, the append-only file on its own volume. Failed jobs and job batches stay in PostgreSQL. Jobs are queued after the database commit. Redis is not backed up: nothing in it is a record, and restoring old queued jobs could send mail twice. `restore.sh` flushes it.
