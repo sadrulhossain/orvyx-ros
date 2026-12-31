@@ -100,6 +100,15 @@ it('shows stock, the ledger and availability for one order or for general stock'
             ->assertJsonPath('data.0.on_hand', $quantity)->assertJsonPath('data.0.available', $quantity)->assertJsonPath('data.0.locations.0.on_hand', $quantity);
     }
 
+    foreach ([(string) $this->order->id => 'FAB-1', 'general' => 'FAB-2'] as $scope => $code) {
+        foreach (['movement', 'stock-age'] as $report) {
+            $this->getJson("/api/v1/reports/{$report}?order={$scope}")->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.code', $code);
+        }
+        $this->getJson("/api/v1/reports/valuation?order={$scope}")->assertOk()->assertJsonCount(1, 'data');
+        expect($this->get("/api/v1/reports/movement/export?order={$scope}")->assertOk()->streamedContent())->toContain($code);
+    }
+
+    $this->getJson('/api/v1/reports/movement')->assertOk()->assertJsonCount(2, 'data');
     $this->getJson('/api/v1/stock')->assertOk()->assertJsonCount(2, 'data');
     $this->getJson('/api/v1/stock?order=nothing')->assertUnprocessable();
 });

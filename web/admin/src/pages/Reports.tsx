@@ -5,6 +5,8 @@ import { api } from '../api'
 import { useAuth } from '../auth/store'
 import { BarChart } from '../components/BarChart'
 import { IconButton } from '../components/IconButton'
+import { StockOrderPicker } from '../components/StockOrderPicker'
+import { useStockScope } from '../lib/orderChoice'
 import { toast } from '../components/Toast'
 import { downloadFile } from '../lib/download'
 import { today } from '../merch/data'
@@ -38,10 +40,12 @@ function StockReportPage({ report }: { report: StockReport }) {
   const can = useAuth((s) => s.can)
   const [from, setFrom] = useState(`${today().slice(0, 7)}-01`)
   const [to, setTo] = useState(today())
-  const params: Record<string, string> = report === 'movement' ? { from, to } : {}
+  const order = useStockScope()
+  const params: Record<string, string> = report === 'movement' ? { order, from, to } : { order }
   const rows = useQuery({
     queryKey: ['record', 'report', report, params],
     staleTime: 0,
+    enabled: order !== '',
     queryFn: async () => ((await api.request('GET', `/v1/reports/${report}?${new URLSearchParams(params)}`)) as { data: Row[] }).data,
   })
 
@@ -64,10 +68,11 @@ function StockReportPage({ report }: { report: StockReport }) {
             .
           </p>
         </div>
-        <IconButton showText variant="secondary" icon="download" label="Export CSV" onClick={() => void downloadFile(`/v1/reports/${report}/export`, `${report}.csv`, params).catch(() => toast.error('Export failed'))} />
+        <IconButton showText disabled={order === ''} variant="secondary" icon="download" label="Export CSV" onClick={() => void downloadFile(`/v1/reports/${report}/export`, `${report}.csv`, params).catch(() => toast.error('Export failed'))} />
       </header>
 
       <div className="flex flex-wrap items-end gap-3">
+        <StockOrderPicker />
         {report === 'movement' && (
           <>
             <label>
@@ -82,7 +87,9 @@ function StockReportPage({ report }: { report: StockReport }) {
         )}
       </div>
 
-      {rows.isError ? (
+      {order === '' ? (
+        <p className="text-ink-muted">Choose an order or General stock to see the report.</p>
+      ) : rows.isError ? (
         <p role="alert" className="text-danger">Could not load the report.</p>
       ) : !rows.data ? (
         <p className="text-ink-muted">Loading...</p>

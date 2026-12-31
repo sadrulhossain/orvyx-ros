@@ -5,7 +5,7 @@ namespace App\Support;
 use App\Models\Order;
 use Illuminate\Support\Facades\DB;
 
-/** Tables for a period, the same on screen and in the CSV file. */
+/** Tables for a period, the same on screen and in the CSV file. An order narrows them to it. */
 class FloorReports
 {
     public const NAMES = ['production', 'quality', 'fabric', 'stations', 'rework'];
@@ -13,19 +13,19 @@ class FloorReports
     public function __construct(private readonly Cutting $cutting, private readonly FloorTracking $floor) {}
 
     /** @return array{columns: list<string>, rows: list<list<string|int|float|null>>} */
-    public function build(string $name, string $from, string $to): array
+    public function build(string $name, string $from, string $to, ?int $order = null): array
     {
         return match ($name) {
-            'production' => $this->production($from, $to),
-            'quality' => $this->quality($from, $to),
-            'stations' => $this->stations(),
-            'rework' => $this->rework($from, $to),
-            default => $this->fabric($from, $to),
+            'production' => $this->production($from, $to, $order),
+            'quality' => $this->quality($from, $to, $order),
+            'stations' => $this->stations($order),
+            'rework' => $this->rework($from, $to, $order),
+            default => $this->fabric($from, $to, $order),
         };
     }
 
     /** @return array{columns: list<string>, rows: list<list<string|int|float|null>>} */
-    private function production(string $from, string $to): array
+    private function production(string $from, string $to, ?int $order): array
     {
         $rows = DB::select(<<<'SQL'
             select t.work_date, l.code as line, o.number, coalesce(s.label, t.stage_key) as stage,
@@ -35,11 +35,11 @@ class FloorReports
             join lines l on l.id = t.line_id
             join orders o on o.id = t.order_id
             left join order_stages s on s.order_id = t.order_id and s.key = t.stage_key
-            where t.work_date between ? and ?
+            where t.work_date between ? and ? and (?::bigint is null or o.id = ?::bigint)
             group by t.work_date, l.code, o.number, s.label, s.sort, t.stage_key
             having sum(t.quantity_in + t.quantity_out + t.quantity_rejected + t.quantity_reworked) > 0
             order by t.work_date, l.code, o.number, s.sort
-            SQL, [$from, $to]);
+            SQL, [$from, $to, $order, $order]);
 
         return [
             'columns' => ['Date', 'Line', 'Order', 'Stage', 'Received', 'Passed', 'Rejected', 'Reworked'],
@@ -48,7 +48,7 @@ class FloorReports
     }
 
     /** @return array{columns: list<string>, rows: list<list<string|int|float|null>>} */
-    private function quality(string $from, string $to): array
+    private function quality(string $from, string $to, ?int $order): array
     {
         $labels = (array) config('production.defect_actions');
         $rows = DB::select(<<<'SQL'
@@ -59,10 +59,10 @@ class FloorReports
             left join lines l on l.id = d.line_id
             left join order_stages s on s.order_id = d.order_id and s.key = d.stage_key
             left join defect_codes c on c.code = d.defect_code
-            where d.work_date between ? and ?
+            where d.work_date between ? and ? and (?::bigint is null or o.id = ?::bigint)
             group by o.number, l.code, s.label, d.stage_key, c.name, d.defect_code, d.action
             order by pieces desc, o.number, defect
-            SQL, [$from, $to]);
+            SQL, [$from, $to, $order, $order]);
 
         return [
             'columns' => ['Order', 'Line', 'Stage', 'Defect', 'What was done', 'Pieces'],
@@ -75,12 +75,12 @@ class FloorReports
      *
      * @return array{columns: list<string>, rows: list<list<string|int|float|null>>}
      */
-    private function stations(): array
+    private function stations(?int $only): array
     {
         $keys = array_keys([...config('stations.stations'), ...config('stations.qc_points'), 'packing' => '']);
         $rows = [];
 
-        foreach (Order::query()->where('status', 'in_production')->orderBy('number')->get() as $order) {
+        foreach (Order::query()->where('status', 'in_production')->when($only, fn ($q) => $q->whereKey($only))->orderBy('number')->get() as $order) {
             foreach ($this->floor->progress($order) as $s) {
                 if (in_array($s['key'], $keys, true)) {
                     $rows[] = [(string) $order->getAttribute('number'), $s['label'], $s['in'], $s['out'], $s['rejected'], $s['wip']];
@@ -96,7 +96,7 @@ class FloorReports
      *
      * @return array{columns: list<string>, rows: list<list<string|int|float|null>>}
      */
-    private function rework(string $from, string $to): array
+    private function rework(string $from, string $to, ?int $order): array
     {
         $labels = (array) config('stations.qc_points');
         $rows = DB::select(<<<'SQL'
@@ -112,10 +112,10 @@ class FloorReports
                 select qc_check_id, sum(reworked) as reworked, sum(recovered) as recovered, sum(scrapped) as scrapped
                 from qc_defects group by qc_check_id
             ) d on d.qc_check_id = c.id
-            where c.work_date between ? and ?
+            where c.work_date between ? and ? and (?::bigint is null or o.id = ?::bigint)
             group by l.code, c.stage_key, o.number
             order by 1, 2, 3
-            SQL, [$from, $to]);
+            SQL, [$from, $to, $order, $order]);
 
         return [
             'columns' => ['Line', 'Station', 'Order', 'Checked', 'Defective', 'Reworked', 'Recovered', 'Scrapped', 'Open'],
@@ -128,9 +128,10 @@ class FloorReports
      *
      * @return array{columns: list<string>, rows: list<list<string|int|float|null>>}
      */
-    private function fabric(string $from, string $to): array
+    private function fabric(string $from, string $to, ?int $only): array
     {
-        $orders = Order::query()->whereHas('lays', fn ($q) => $q->where('status', 'cut')->whereBetween('lay_date', [$from, $to]))->orderBy('number')->get();
+        $orders = Order::query()->whereHas('lays', fn ($q) => $q->where('status', 'cut')->whereBetween('lay_date', [$from, $to]))
+            ->when($only, fn ($q) => $q->whereKey($only))->orderBy('number')->get();
         $rows = [];
 
         foreach ($orders as $order) {
