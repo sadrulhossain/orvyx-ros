@@ -42,3 +42,6 @@ Stored on a volume shared by php, php-queue and nginx, with random server-side n
 
 ## 013 — Cache, sessions and queue on Redis
 2026-12-31, at the client's request. One Redis service with the phpredis extension, no published port, a password in production, the append-only file on its own volume. Failed jobs and job batches stay in PostgreSQL. Jobs are queued after the database commit. Redis is not backed up: nothing in it is a record, and restoring old queued jobs could send mail twice. `restore.sh` flushes it.
+
+## 014 — No database tables for cache, sessions and queue
+2027-01-01. `sessions`, `cache`, `cache_locks` and `jobs` are dropped and Redis is the default driver in the config. `failed_jobs` and `job_batches` stay. The `php-queue` worker stays: Redis stores jobs, it does not run them. Redis cannot be searched by user, so a browser session signs itself out after a password change (`EndSessionOnPasswordChange`).

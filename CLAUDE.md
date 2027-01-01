@@ -3,7 +3,7 @@
 Inventory and purchasing for a garment factory store: one factory per installation.
 
 ## Repo map
-- `api/` — Laravel API (PHP 8.5, PostgreSQL 18; cache, sessions and queue use the database)
+- `api/` — Laravel API (PHP 8.5, PostgreSQL 18; cache, sessions and queue use Redis)
 - `web/admin` — Vite + React admin app
 - `packages/` — shared packages
 - `docker/` — Dockerfiles and compose config

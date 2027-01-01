@@ -1,6 +1,7 @@
 <?php
 
 use App\Exceptions\JsonErrorRenderer;
+use App\Http\Middleware\EndSessionOnPasswordChange;
 use App\Http\Middleware\RequireLicence;
 use App\Http\Middleware\RequirePkceS256;
 use Illuminate\Auth\AuthenticationException;
@@ -19,7 +20,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias(['licence' => RequireLicence::class]);
         // Passport registers /oauth/authorize in the web group; PKCE must be S256 (see the middleware).
-        $middleware->web(prepend: [RequirePkceS256::class]);
+        $middleware->web(prepend: [RequirePkceS256::class], append: [EndSessionOnPasswordChange::class]);
         $middleware->alias(['licence' => RequireLicence::class]);
         $middleware->api(append: [RequireLicence::class]);
 

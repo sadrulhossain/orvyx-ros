@@ -51,4 +51,4 @@ Template: `.env.prod.example`.
 | LOG_LEVEL | php* | default `warning`; logs go to the container's stderr (rotated, 3 x 10 MB) |
 | CORS_ALLOWED_ORIGINS, TRUSTED_PROXY_CIDR | php*, nginx | see the dev table above and docs/SECURITY.md |
 
-Set by compose, not by you: `APP_ENV=production`, `APP_DEBUG=false`, `SESSION_SECURE_COOKIE=true`, cache/session/queue on the database.
+Set by compose, not by you: `APP_ENV=production`, `APP_DEBUG=false`, `SESSION_SECURE_COOKIE=true`, cache/session/queue on Redis.
