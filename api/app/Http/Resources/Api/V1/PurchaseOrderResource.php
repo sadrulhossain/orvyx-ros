@@ -2,11 +2,14 @@
 
 namespace App\Http\Resources\Api\V1;
 
+use App\Enums\PurchaseOrderStatus;
 use App\Models\Delivery;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseOrderLine;
 use App\Support\Documents;
+use App\Support\Licence;
 use App\Support\Purchasing;
+use App\Support\Sampling;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -46,11 +49,16 @@ class PurchaseOrderResource extends JsonResource
                     'unit' => $line->material?->unit?->code,
                     'certification_id' => $line->certification_id,
                     'certification' => $line->certification?->name,
+                    'colour_id' => $line->getAttribute('colour_id'),
+                    'colour' => $line->colour?->name,
                     'quantity' => $line->quantity,
                     'unit_price' => $line->unit_price,
                     ...($progress[$line->id] ?? []),
                 ])->all();
             }),
+            // Whether the order holds buying until the buyer approves colours, and what is held now.
+            'colour_approval' => Licence::has('sampling') && (bool) $this->order?->getAttribute('colour_approval_required'),
+            'blocked' => $this->whenLoaded('lines', fn () => $this->getAttribute('status') === PurchaseOrderStatus::Draft->value ? array_values(array_unique(Sampling::blockedLines($this->resource))) : []),
             'total_amount' => $this->whenLoaded('lines', fn () => array_sum(array_column(Purchasing::progress($this->resource), 'amount'))),
             'deliveries' => $this->whenLoaded('deliveries', fn () => $this->deliveries->map(fn (Delivery $d) => [
                 'id' => $d->id,

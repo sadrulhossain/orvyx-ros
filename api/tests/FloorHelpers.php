@@ -340,3 +340,20 @@ function ledger(object $test, string $stage): array
 {
     return collect($test->getJson("/api/v1/orders/{$test->order}/progress")->json('data'))->firstWhere('key', $stage);
 }
+
+/** A style using fabric (all garments) and a size label (size M only), two colours and two sizes. */
+function orderFixtures(): array
+{
+    $category = MaterialCategory::query()->create(['name' => 'Fabric', 'division' => 'fabric'])->id;
+    $unit = Unit::query()->create(['code' => 'm', 'name' => 'Metre'])->id;
+    $material = fn (string $code) => Material::query()->create(['code' => $code, 'name' => $code, 'material_category_id' => $category, 'unit_id' => $unit])->id;
+    [$navy, $white] = [Colour::query()->create(['name' => 'Navy'])->id, Colour::query()->create(['name' => 'White'])->id];
+    [$m, $l] = [Size::query()->create(['name' => 'M'])->id, Size::query()->create(['name' => 'L'])->id];
+    $style = Style::query()->create(['code' => 'ST-1', 'name' => 'Polo']);
+    $fabric = $material('FAB');
+    $label = $material('LBL');
+    $style->bomLines()->create(['material_id' => $fabric, 'consumption' => '1.2345', 'wastage_percent' => '3.5']);
+    $style->bomLines()->create(['material_id' => $label, 'size_id' => $m, 'consumption' => '1', 'wastage_percent' => '0']);
+
+    return compact('navy', 'white', 'm', 'l', 'style', 'fabric', 'label') + ['buyer' => Buyer::query()->create(['code' => 'B1', 'name' => 'Acme'])->id];
+}

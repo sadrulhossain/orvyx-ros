@@ -111,6 +111,17 @@ Order page, **Order plan** (planner)
 
 In the order's stages, switch off: thread cutting, check after thread cutting, check after button attach, wash and dry, label attach, check after label attach, check after ironing.
 
+### Samples before buying (Samples and LC, on the order)
+A good can be bought only in colours the buyer has approved. For each good:
+| Step | Who | What to type |
+|------|-----|--------------|
+| Add offer | purchase officer | Supplier, price per stock unit (220 for fabric), currency BDT, lead time 7 days |
+| Request sample (optional) | merchandiser | Quantity 5, unit yd, requested date; press **Received** when it arrives |
+| Send to buyer | merchandiser | Sent date and courier reference `SMPL-1` |
+| Buyer's decision | merchandiser | Approved, or Returned with the buyer's comments (then send again) |
+
+After the goods are checked in (step 6): **Request size sample** (merchandiser: size S, 1 piece), **Start making** (line supervisor), **Issue fabric** (storekeeper: 1 yd), **Mark ready**, **Send to buyer** and **Buyer's answer** (merchandiser). A returned sample needs a new request, which is the next round. Letters of credit are for goods from abroad, so this local order has none.
+
 ## 4. Requisition: ask to buy (purchase officer)
 **Requisitions, Add**: order `SAMPLE-1001`, tick **Start with the order's required materials**, Needed by today - 15. Save, **Submit for approval**. General manager: **Approve**.
 
@@ -155,7 +166,7 @@ On the approved requisition, **Make purchase order**, once for each supplier. Ke
 | Needed by | today - 8 |
 | Lines | FAB-004 218, BTN-001 7, LBL-001 125 |
 
-**Submit for approval**. Store manager: **Approve**. Storekeeper, **Issue from stock**: type the same quantities against each lot, **Issue goods**. 2 yd of fabric stay in the store.
+**Submit for approval**. Store manager: **Approve**. Storekeeper, **Issue from stock**: type the same quantities against each lot, **Issue goods**. 1 yd of fabric stays in the store (1 yd went to the size sample).
 
 ## 9. Cutting (cutting in-charge)
 **Cutting**, open the order, **New lay** (a lay is a stack of fabric layers cut together).

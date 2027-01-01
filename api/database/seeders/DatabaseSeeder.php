@@ -48,6 +48,7 @@ class DatabaseSeeder extends Seeder
             ProductionModuleSeeder::class,
             DepartmentModuleSeeder::class,
             DesignationModuleSeeder::class,
+            SamplingModuleSeeder::class,
             // <make:module seeders> new module seeders are added above this line
             SuperadminSeeder::class,
             OauthClientSeeder::class,

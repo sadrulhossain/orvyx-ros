@@ -27,6 +27,12 @@ How the store and purchasing office use the application. Every operation step by
 
 Lot labels with QR codes are printed from Lots (all rows on screen) or from one lot.
 
+## Samples, buyer approvals and letters of credit
+
+Merchandising > **Samples and LC** (also a button on each order) needs both the inventory and the production licence. Per good on the order: supplier offers, material samples per colour, and the buyer's decision per colour, every round kept. A purchase order for a good is refused until its colours are approved; a line without a colour needs all of them. Orders created before this screen existed are not held. Size samples start after goods are received, and fabric issued to them leaves stock as "Sample use". The bulk production approval is the order's buyer approval: cutting stays blocked without it. Letters of credit not shipped are listed and alerted `lc_alert_days` (Settings, default 7) before the shipment deadline.
+
+On an existing installation run once, after the update: `php artisan db:seed --class=SamplingModuleSeeder` (adds the menu entry and permissions).
+
 ## Shared store computers
 1. Create a user for the computer, give it the storekeeper role and tick "Shared store computer".
 2. Each staff member sets a PIN under their profile (or an administrator sets it on the user).

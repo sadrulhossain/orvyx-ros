@@ -79,6 +79,7 @@ return [
         'transfer' => ['label' => 'Transfer', 'sign' => 0],
         'adjustment' => ['label' => 'Adjustment', 'sign' => 0],
         'damage' => ['label' => 'Damage', 'sign' => -1],
+        'sample_use' => ['label' => 'Sample use', 'sign' => -1],
     ],
 
     // Default store divisions.

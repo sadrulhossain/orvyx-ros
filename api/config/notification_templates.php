@@ -90,6 +90,13 @@ return [
         'email' => false,
     ],
 
+    'alert.lc_deadline' => [
+        'subject' => 'Letter of credit {lc}: shipment due {date}',
+        'body' => 'Order {order}: the goods under {lc} must ship by {date}.',
+        'in_app' => true,
+        'email' => false,
+    ],
+
     'alert.shortage' => [
         'subject' => '{material} is short for order {order}',
         'body' => '{order}: {material} is short by {quantity}, needed {date}.',

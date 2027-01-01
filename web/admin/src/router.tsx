@@ -48,6 +48,8 @@ import { DeliveryPage } from './purchasing/DeliveryPage'
 import { LotPage } from './purchasing/LotPage'
 import { PurchaseOrderPage } from './purchasing/PurchaseOrderPage'
 import { RequisitionPage } from './purchasing/RequisitionPage'
+import { SamplingOrderPage } from './sampling/SamplingOrderPage'
+import { SamplingPage } from './sampling/SamplingPage'
 import { SettingsPage } from './pages/Settings'
 import { settings } from './settingsConfig'
 import { LedgerPage, StockPage } from './store/configs'
@@ -64,6 +66,8 @@ const pages: Record<string, ComponentType<{ config: CrudConfig }>> = { deliverie
 /** Records that are more than a form have their own page. */
 const records: [path: string, permission: string, Page: ComponentType][] = [
   ['orders/:id', 'orders.view', OrderPage],
+  ['sampling', 'sampling.view', SamplingPage],
+  ['sampling/:id', 'sampling.view', SamplingOrderPage],
   ['styles/:id', 'styles.view', StylePage],
   ['requisitions/:id', 'requisitions.view', RequisitionPage],
   ['purchase-orders/:id', 'purchase_orders.view', PurchaseOrderPage],

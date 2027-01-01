@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Buyer;
 use App\Models\Colour;
+use App\Models\ColourRound;
 use App\Models\Lay;
 use App\Models\Line;
 use App\Models\Location;
@@ -14,8 +15,11 @@ use App\Models\PaymentMethod;
 use App\Models\PurchaseOrder;
 use App\Models\QcDefect;
 use App\Models\Size;
+use App\Models\SizeSample;
 use App\Models\Supplier;
 use App\Models\User;
+use App\Support\Licence;
+use App\Support\Sampling;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Auth;
@@ -127,6 +131,23 @@ class SampleOrderSeeder extends Seeder
             'material_need_by' => $day(-15), 'cutting_start' => $day(-8), 'sewing_start' => $day(-6), 'finishing_start' => $day(-3),
         ]);
 
+        // Every good in every colour: a supplier's offer, and a piece approved by the buyer before it may be bought.
+        if (Licence::has('sampling')) {
+            $goods = Sampling::goods($order);
+
+            foreach ([$fabric => ['SUP-02', '220'], $button => ['SUP-04', '180'], $label => ['SUP-04', '2']] as $material => [$code, $price]) {
+                $this->send('purchase_officer', 'POST', "sampling/orders/{$order->id}/offers", [
+                    'material_id' => $material, 'supplier_id' => $id(Supplier::class, 'code', $code), 'price' => $price, 'currency' => 'BDT', 'lead_time_days' => 7,
+                ]);
+
+                foreach ($goods[$material] as $colour) {
+                    $this->send('merchandiser', 'POST', "sampling/orders/{$order->id}/colour-rounds", ['material_id' => $material, 'colour_id' => $colour, 'sent_date' => $day(-27), 'reference' => 'Courier SMPL-1']);
+                    $round = ColourRound::query()->where('order_id', $order->id)->latest('id')->firstOrFail();
+                    $this->send('merchandiser', 'PATCH', "sampling/colour-rounds/{$round->id}", ['status' => 'approved', 'decided_date' => $day(-24)]);
+                }
+            }
+        }
+
         // The optional stations this order does not use.
         foreach ($this->send('planner', 'GET', "orders/{$order->id}/stages") as $stage) {
             if (in_array($stage['key'], ['thread_cutting', 'thread_qc', 'button_qc', 'washing', 'label_attach', 'label_qc', 'iron_qc'], true)) {
@@ -180,6 +201,17 @@ class SampleOrderSeeder extends Seeder
 
         foreach ($lots as $lot) {
             $this->send('storekeeper', 'POST', "lots/{$lot->id}/inspections", ['inspected_date' => $day(-15), 'result' => 'passed']);
+        }
+
+        // A size sample, made from a yard of the fabric received and approved by the buyer.
+        if (Licence::has('sampling')) {
+            $this->send('merchandiser', 'POST', "sampling/orders/{$order->id}/size-samples", ['size_id' => (int) $order->lines()->orderBy('id')->value('size_id'), 'pieces' => 1, 'requested_date' => $day(-14)]);
+            $sample = SizeSample::query()->where('order_id', $order->id)->sole();
+            $this->send('line_supervisor', 'PATCH', "sampling/size-samples/{$sample->id}/making", ['status' => 'in_making']);
+            $this->send('storekeeper', 'POST', "sampling/size-samples/{$sample->id}/fabric", ['lot_id' => $lots[$fabric]->id, 'location_id' => $rack, 'quantity' => '1', 'issued_date' => $day(-14)]);
+            $this->send('line_supervisor', 'PATCH', "sampling/size-samples/{$sample->id}/making", ['status' => 'ready']);
+            $this->send('merchandiser', 'PATCH', "sampling/size-samples/{$sample->id}/buyer", ['status' => 'sent', 'date' => $day(-13), 'reference' => 'Courier SMPL-2']);
+            $this->send('merchandiser', 'PATCH', "sampling/size-samples/{$sample->id}/buyer", ['status' => 'approved', 'date' => $day(-10)]);
         }
 
         // 8. Issue to the cutting section; what is left over comes back.

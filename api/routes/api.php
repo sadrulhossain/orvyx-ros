@@ -75,6 +75,7 @@ use App\Http\Controllers\Api\V1\RequisitionController;
 use App\Http\Controllers\Api\V1\ReservationController;
 use App\Http\Controllers\Api\V1\RoleController;
 use App\Http\Controllers\Api\V1\RolePermissionController;
+use App\Http\Controllers\Api\V1\SamplingController;
 use App\Http\Controllers\Api\V1\SectionController;
 use App\Http\Controllers\Api\V1\SettingController;
 use App\Http\Controllers\Api\V1\SettingImageController;
@@ -281,6 +282,24 @@ Route::prefix('v1')->group(function (): void {
         Route::get('designations/options', [DesignationController::class, 'options']);
         Route::apiResource('designations', DesignationController::class);
         // <make:module routes> new modules register their routes above this line
+    });
+
+    // Goods procurement, samples and buyer approvals: only with both inventory and production (config/licence.php).
+    Route::middleware(['licence:sampling', 'auth:api', EnsureUserIsActive::class, 'throttle:api'])->prefix('sampling')->group(function (): void {
+        Route::get('/', [SamplingController::class, 'index'])->middleware('can:sampling.view');
+        Route::get('orders/{order}', [SamplingController::class, 'show'])->middleware('can:sampling.view');
+        Route::post('orders/{order}/offers', [SamplingController::class, 'offer'])->middleware('can:sampling.offers');
+        Route::delete('offers/{offer}', [SamplingController::class, 'removeOffer'])->middleware('can:sampling.offers');
+        Route::post('orders/{order}/material-samples', [SamplingController::class, 'materialSample'])->middleware('can:sampling.offers');
+        Route::patch('material-samples/{sample}', [SamplingController::class, 'receive'])->middleware('can:sampling.receive');
+        Route::post('orders/{order}/colour-rounds', [SamplingController::class, 'sendColour'])->middleware('can:sampling.decide');
+        Route::patch('colour-rounds/{round}', [SamplingController::class, 'decideColour'])->middleware('can:sampling.decide');
+        Route::post('orders/{order}/size-samples', [SamplingController::class, 'sizeSample'])->middleware('can:sampling.offers');
+        Route::patch('size-samples/{sample}/making', [SamplingController::class, 'making'])->middleware('can:sampling.make');
+        Route::patch('size-samples/{sample}/buyer', [SamplingController::class, 'buyer'])->middleware('can:sampling.decide');
+        Route::post('size-samples/{sample}/fabric', [SamplingController::class, 'fabric'])->middleware('can:sampling.issue');
+        Route::post('orders/{order}/credits', [SamplingController::class, 'credit'])->middleware('can:sampling.lc');
+        Route::patch('credits/{credit}', [SamplingController::class, 'updateCredit'])->middleware('can:sampling.lc');
     });
 
     // The production floor, planning and quotation. A shared floor computer signs each entry with an operator PIN.

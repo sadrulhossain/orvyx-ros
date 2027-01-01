@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['material_id', 'certification_id', 'quantity', 'unit_price'])]
+#[Fillable(['material_id', 'certification_id', 'colour_id', 'quantity', 'unit_price'])]
 class PurchaseOrderLine extends Model
 {
     use Auditable;
@@ -28,6 +28,12 @@ class PurchaseOrderLine extends Model
     public function certification(): BelongsTo
     {
         return $this->belongsTo(Certification::class);
+    }
+
+    /** @return BelongsTo<Colour, $this> */
+    public function colour(): BelongsTo
+    {
+        return $this->belongsTo(Colour::class);
     }
 
     /** @return BelongsTo<PurchaseOrder, $this> */

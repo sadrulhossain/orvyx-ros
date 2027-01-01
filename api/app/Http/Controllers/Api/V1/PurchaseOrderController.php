@@ -18,7 +18,7 @@ use Illuminate\Validation\Rule;
 
 class PurchaseOrderController extends Controller
 {
-    private const DETAIL = ['supplier', 'requisition', 'order', 'decider', 'lines.material.unit', 'lines.certification', 'deliveries'];
+    private const DETAIL = ['supplier', 'requisition', 'order', 'decider', 'lines.material.unit', 'lines.certification', 'lines.colour', 'deliveries'];
 
     /** List purchase orders */
     public function index(Request $request): AnonymousResourceCollection
@@ -79,6 +79,7 @@ class PurchaseOrderController extends Controller
             'lines' => ['present', 'array', 'max:300'],
             'lines.*.material_id' => ['required', 'integer', 'exists:materials,id'],
             'lines.*.certification_id' => ['nullable', 'integer', 'exists:certifications,id'],
+            'lines.*.colour_id' => ['nullable', 'integer', 'exists:colours,id'],
             'lines.*.quantity' => ['required', 'numeric', 'decimal:0,4', 'gt:0', 'lt:100000000'],
             'lines.*.unit_price' => ['required', 'integer', 'between:0,100000000000'],
         ])['lines'];
