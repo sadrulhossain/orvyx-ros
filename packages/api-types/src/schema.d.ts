@@ -4306,6 +4306,261 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/sampling": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Pending samples, letters of credit near their deadline and the open orders */
+        get: operations["sampling.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/sampling/orders/{order}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One order: each good, its colours and rounds, size samples, letters of credit and the bulk approval */
+        get: operations["sampling.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/sampling/orders/{order}/offers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record a supplier's offer for a good */
+        post: operations["sampling.offer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/sampling/offers/{offer}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove an offer entered by mistake */
+        delete: operations["sampling.removeOffer"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/sampling/orders/{order}/material-samples": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask for a sample of a good in one colour */
+        post: operations["sampling.materialSample"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/sampling/material-samples/{sample}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Record that a material sample arrived */
+        patch: operations["sampling.receive"];
+        trace?: never;
+    };
+    "/v1/sampling/orders/{order}/colour-rounds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send a piece of a colour to the buyer */
+        post: operations["sampling.sendColour"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/sampling/colour-rounds/{round}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Record the buyer's decision on a colour */
+        patch: operations["sampling.decideColour"];
+        trace?: never;
+    };
+    "/v1/sampling/colour-rounds/{round}/sample": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Mark which supplier's sample the buyer approved */
+        patch: operations["sampling.chooseSample"];
+        trace?: never;
+    };
+    "/v1/sampling/orders/{order}/size-samples": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask the floor for a size sample; after a return this is the next round */
+        post: operations["sampling.sizeSample"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/sampling/size-samples/{sample}/making": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** The floor marks a size sample in making or ready */
+        patch: operations["sampling.making"];
+        trace?: never;
+    };
+    "/v1/sampling/size-samples/{sample}/buyer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Send a size sample to the buyer, or record what the buyer said */
+        patch: operations["sampling.buyer"];
+        trace?: never;
+    };
+    "/v1/sampling/size-samples/{sample}/fabric": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Issue fabric from stock to a size sample */
+        post: operations["sampling.fabric"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/sampling/orders/{order}/credits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Open a letter of credit for an order */
+        post: operations["sampling.credit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/sampling/credits/{credit}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Correct a letter of credit or move it on */
+        patch: operations["sampling.updateCredit"];
+        trace?: never;
+    };
     "/v1/sections": {
         parameters: {
             query?: never;
@@ -5810,6 +6065,9 @@ export interface components {
             next_statuses: unknown[];
             decided_by?: string | null;
             lines?: string[];
+            /** @description Whether the order holds buying until the buyer approves colours, and what is held now. */
+            colour_approval: boolean;
+            blocked?: unknown[];
             total_amount?: number;
             deliveries?: string[];
         };
@@ -6691,6 +6949,7 @@ export interface components {
             approval_stock_count_limit?: number | null;
             approval_stock_count_role?: string | null;
             backup_retention_days?: number;
+            lc_alert_days?: number;
             manpower_rules?: {
                 helper_percent?: number;
                 quality_percent?: number;
@@ -18134,6 +18393,7 @@ export interface operations {
                     lines: {
                         material_id: number;
                         certification_id?: number | null;
+                        colour_id?: number | null;
                         quantity: number;
                         unit_price: number;
                     }[];
@@ -19261,6 +19521,926 @@ export interface operations {
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
+        };
+    };
+    "sampling.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            pending: [
+                                ({
+                                    /** @constant */
+                                    waiting_for: "Sample from the supplier";
+                                } & {
+                                    [key: string]: unknown;
+                                })[],
+                                ({
+                                    /** @constant */
+                                    waiting_for: "Buyer's decision on the colour";
+                                } & {
+                                    [key: string]: unknown;
+                                })[],
+                                {
+                                    order_id: string;
+                                    number: string;
+                                    item: string;
+                                    detail: string;
+                                    since: string;
+                                    /** @enum {string} */
+                                    waiting_for: "The floor to start it" | "The floor to finish it" | "Sending to the buyer" | "Buyer's decision";
+                                }[]
+                            ];
+                            credits: string[];
+                            orders: string;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "sampling.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The order ID */
+                order: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            order: {
+                                id: string;
+                                number: unknown;
+                                buyer: string;
+                                open: boolean;
+                                colour_approval_required: boolean;
+                                goods_received: boolean;
+                                approval: {
+                                    date: string;
+                                    reference: unknown;
+                                    by: unknown;
+                                } | null;
+                            };
+                            sizes: {
+                                id: number;
+                                code: string | "";
+                            }[];
+                            goods: {
+                                material_id: string;
+                                code: string;
+                                name: string;
+                                unit_id: string;
+                                offers: string[];
+                                colours: unknown[];
+                            }[];
+                            size_samples: string[];
+                            fabric_stock: Record<string, never>[];
+                            credits: string[];
+                            deliveries: string[];
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "sampling.offer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The order ID */
+                order: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    material_id: number;
+                    supplier_id: number;
+                    price: number;
+                    /** @enum {string} */
+                    currency: "BDT" | "USD" | "EUR" | "CNY" | "INR";
+                    exchange_rate?: number | null;
+                    lead_time_days: number;
+                    note?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            order: {
+                                id: string;
+                                number: unknown;
+                                buyer: string;
+                                open: boolean;
+                                colour_approval_required: boolean;
+                                goods_received: boolean;
+                                approval: {
+                                    date: string;
+                                    reference: unknown;
+                                    by: unknown;
+                                } | null;
+                            };
+                            sizes: {
+                                id: number;
+                                code: string | "";
+                            }[];
+                            goods: {
+                                material_id: string;
+                                code: string;
+                                name: string;
+                                unit_id: string;
+                                offers: string[];
+                                colours: unknown[];
+                            }[];
+                            size_samples: string[];
+                            fabric_stock: Record<string, never>[];
+                            credits: string[];
+                            deliveries: string[];
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "sampling.removeOffer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The offer ID */
+                offer: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "sampling.materialSample": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The order ID */
+                order: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    material_id: number;
+                    colour_id: number;
+                    supplier_id?: number | null;
+                    quantity: number;
+                    unit_id: number;
+                    /** Format: date */
+                    requested_date: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            order: {
+                                id: string;
+                                number: unknown;
+                                buyer: string;
+                                open: boolean;
+                                colour_approval_required: boolean;
+                                goods_received: boolean;
+                                approval: {
+                                    date: string;
+                                    reference: unknown;
+                                    by: unknown;
+                                } | null;
+                            };
+                            sizes: {
+                                id: number;
+                                code: string | "";
+                            }[];
+                            goods: {
+                                material_id: string;
+                                code: string;
+                                name: string;
+                                unit_id: string;
+                                offers: string[];
+                                colours: unknown[];
+                            }[];
+                            size_samples: string[];
+                            fabric_stock: Record<string, never>[];
+                            credits: string[];
+                            deliveries: string[];
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "sampling.receive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The sample ID */
+                sample: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: date */
+                    received_date: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            order: {
+                                id: number;
+                                number: unknown;
+                                buyer: string;
+                                open: boolean;
+                                colour_approval_required: boolean;
+                                goods_received: boolean;
+                                approval: {
+                                    date: string;
+                                    reference: unknown;
+                                    by: unknown;
+                                } | null;
+                            };
+                            sizes: {
+                                id: number;
+                                code: string | "";
+                            }[];
+                            goods: {
+                                material_id: string;
+                                code: string;
+                                name: string;
+                                unit_id: string;
+                                offers: string[];
+                                colours: unknown[];
+                            }[];
+                            size_samples: string[];
+                            fabric_stock: Record<string, never>[];
+                            credits: string[];
+                            deliveries: string[];
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "sampling.sendColour": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The order ID */
+                order: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    material_id: number;
+                    colour_id: number;
+                    /** Format: date */
+                    sent_date: string;
+                    reference: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            order: {
+                                id: string;
+                                number: unknown;
+                                buyer: string;
+                                open: boolean;
+                                colour_approval_required: boolean;
+                                goods_received: boolean;
+                                approval: {
+                                    date: string;
+                                    reference: unknown;
+                                    by: unknown;
+                                } | null;
+                            };
+                            sizes: {
+                                id: number;
+                                code: string | "";
+                            }[];
+                            goods: {
+                                material_id: string;
+                                code: string;
+                                name: string;
+                                unit_id: string;
+                                offers: string[];
+                                colours: unknown[];
+                            }[];
+                            size_samples: string[];
+                            fabric_stock: Record<string, never>[];
+                            credits: string[];
+                            deliveries: string[];
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "sampling.decideColour": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The round ID */
+                round: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    status: "approved" | "returned";
+                    /** Format: date */
+                    decided_date: string;
+                    comments?: string | null;
+                    material_sample_id?: number | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            order: {
+                                id: number;
+                                number: unknown;
+                                buyer: string;
+                                open: boolean;
+                                colour_approval_required: boolean;
+                                goods_received: boolean;
+                                approval: {
+                                    date: string;
+                                    reference: unknown;
+                                    by: unknown;
+                                } | null;
+                            };
+                            sizes: {
+                                id: number;
+                                code: string | "";
+                            }[];
+                            goods: {
+                                material_id: string;
+                                code: string;
+                                name: string;
+                                unit_id: string;
+                                offers: string[];
+                                colours: unknown[];
+                            }[];
+                            size_samples: string[];
+                            fabric_stock: Record<string, never>[];
+                            credits: string[];
+                            deliveries: string[];
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "sampling.chooseSample": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The round ID */
+                round: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    material_sample_id: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            order: {
+                                id: number;
+                                number: unknown;
+                                buyer: string;
+                                open: boolean;
+                                colour_approval_required: boolean;
+                                goods_received: boolean;
+                                approval: {
+                                    date: string;
+                                    reference: unknown;
+                                    by: unknown;
+                                } | null;
+                            };
+                            sizes: {
+                                id: number;
+                                code: string | "";
+                            }[];
+                            goods: {
+                                material_id: string;
+                                code: string;
+                                name: string;
+                                unit_id: string;
+                                offers: string[];
+                                colours: unknown[];
+                            }[];
+                            size_samples: string[];
+                            fabric_stock: Record<string, never>[];
+                            credits: string[];
+                            deliveries: string[];
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "sampling.sizeSample": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The order ID */
+                order: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    size_id: number;
+                    pieces: number;
+                    /** Format: date */
+                    requested_date: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            order: {
+                                id: string;
+                                number: unknown;
+                                buyer: string;
+                                open: boolean;
+                                colour_approval_required: boolean;
+                                goods_received: boolean;
+                                approval: {
+                                    date: string;
+                                    reference: unknown;
+                                    by: unknown;
+                                } | null;
+                            };
+                            sizes: {
+                                id: number;
+                                code: string | "";
+                            }[];
+                            goods: {
+                                material_id: string;
+                                code: string;
+                                name: string;
+                                unit_id: string;
+                                offers: string[];
+                                colours: unknown[];
+                            }[];
+                            size_samples: string[];
+                            fabric_stock: Record<string, never>[];
+                            credits: string[];
+                            deliveries: string[];
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "sampling.making": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The sample ID */
+                sample: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    status: "in_making" | "ready";
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            order: {
+                                id: number;
+                                number: unknown;
+                                buyer: string;
+                                open: boolean;
+                                colour_approval_required: boolean;
+                                goods_received: boolean;
+                                approval: {
+                                    date: string;
+                                    reference: unknown;
+                                    by: unknown;
+                                } | null;
+                            };
+                            sizes: {
+                                id: number;
+                                code: string | "";
+                            }[];
+                            goods: {
+                                material_id: string;
+                                code: string;
+                                name: string;
+                                unit_id: string;
+                                offers: string[];
+                                colours: unknown[];
+                            }[];
+                            size_samples: string[];
+                            fabric_stock: Record<string, never>[];
+                            credits: string[];
+                            deliveries: string[];
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "sampling.buyer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The sample ID */
+                sample: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    status: "sent" | "approved" | "returned";
+                    /** Format: date */
+                    date: string;
+                    reference?: string | null;
+                    comments?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            order: {
+                                id: number;
+                                number: unknown;
+                                buyer: string;
+                                open: boolean;
+                                colour_approval_required: boolean;
+                                goods_received: boolean;
+                                approval: {
+                                    date: string;
+                                    reference: unknown;
+                                    by: unknown;
+                                } | null;
+                            };
+                            sizes: {
+                                id: number;
+                                code: string | "";
+                            }[];
+                            goods: {
+                                material_id: string;
+                                code: string;
+                                name: string;
+                                unit_id: string;
+                                offers: string[];
+                                colours: unknown[];
+                            }[];
+                            size_samples: string[];
+                            fabric_stock: Record<string, never>[];
+                            credits: string[];
+                            deliveries: string[];
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "sampling.fabric": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The sample ID */
+                sample: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    lot_id: number;
+                    location_id: number;
+                    quantity: number;
+                    /** Format: date */
+                    issued_date: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            order: {
+                                id: number;
+                                number: unknown;
+                                buyer: string;
+                                open: boolean;
+                                colour_approval_required: boolean;
+                                goods_received: boolean;
+                                approval: {
+                                    date: string;
+                                    reference: unknown;
+                                    by: unknown;
+                                } | null;
+                            };
+                            sizes: {
+                                id: number;
+                                code: string | "";
+                            }[];
+                            goods: {
+                                material_id: string;
+                                code: string;
+                                name: string;
+                                unit_id: string;
+                                offers: string[];
+                                colours: unknown[];
+                            }[];
+                            size_samples: string[];
+                            fabric_stock: Record<string, never>[];
+                            credits: string[];
+                            deliveries: string[];
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "sampling.credit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The order ID */
+                order: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            order: {
+                                id: string;
+                                number: unknown;
+                                buyer: string;
+                                open: boolean;
+                                colour_approval_required: boolean;
+                                goods_received: boolean;
+                                approval: {
+                                    date: string;
+                                    reference: unknown;
+                                    by: unknown;
+                                } | null;
+                            };
+                            sizes: {
+                                id: number;
+                                code: string | "";
+                            }[];
+                            goods: {
+                                material_id: string;
+                                code: string;
+                                name: string;
+                                unit_id: string;
+                                offers: string[];
+                                colours: unknown[];
+                            }[];
+                            size_samples: string[];
+                            fabric_stock: Record<string, never>[];
+                            credits: string[];
+                            deliveries: string[];
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "sampling.updateCredit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The credit ID */
+                credit: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            order: {
+                                id: number;
+                                number: unknown;
+                                buyer: string;
+                                open: boolean;
+                                colour_approval_required: boolean;
+                                goods_received: boolean;
+                                approval: {
+                                    date: string;
+                                    reference: unknown;
+                                    by: unknown;
+                                } | null;
+                            };
+                            sizes: {
+                                id: number;
+                                code: string | "";
+                            }[];
+                            goods: {
+                                material_id: string;
+                                code: string;
+                                name: string;
+                                unit_id: string;
+                                offers: string[];
+                                colours: unknown[];
+                            }[];
+                            size_samples: string[];
+                            fabric_stock: Record<string, never>[];
+                            credits: string[];
+                            deliveries: string[];
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
         };
     };
     "sections.index": {

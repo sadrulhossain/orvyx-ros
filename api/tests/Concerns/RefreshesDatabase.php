@@ -16,18 +16,15 @@ trait RefreshesDatabase
         refreshTestDatabase as private refreshWithoutSeeding;
     }
 
-    /** Whether the migrated database currently holds the seeded data. */
-    private static bool $databaseSeeded = false;
-
     protected function refreshTestDatabase(): void
     {
-        if (self::$databaseSeeded !== $this->wantsSeededDatabase()) {
+        if (SeededDatabase::$seeded !== $this->wantsSeededDatabase()) {
             RefreshDatabaseState::$migrated = false;
         }
 
         $this->refreshWithoutSeeding();
 
-        self::$databaseSeeded = $this->wantsSeededDatabase();
+        SeededDatabase::$seeded = $this->wantsSeededDatabase();
     }
 
     protected function shouldSeed(): bool
@@ -37,7 +34,7 @@ trait RefreshesDatabase
 
     public function databaseIsSeeded(): bool
     {
-        return self::$databaseSeeded;
+        return SeededDatabase::$seeded;
     }
 
     private function wantsSeededDatabase(): bool

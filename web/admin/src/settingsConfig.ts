@@ -79,6 +79,11 @@ export const settings: SingletonConfig = {
       ],
     },
     {
+      id: 'sampling',
+      label: 'Letters of credit',
+      fields: [{ name: 'lc_alert_days', label: 'Days of warning before the shipment deadline', required: true, hint: 'Letters of credit not shipped yet are listed and alerted this many days ahead.' }],
+    },
+    {
       id: 'backups',
       label: 'Backups',
       fields: [{ name: 'backup_retention_days', label: 'Days to keep backups', required: true, hint: 'Older backups are removed each time a backup is made.' }],

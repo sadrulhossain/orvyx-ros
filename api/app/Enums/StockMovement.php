@@ -13,4 +13,5 @@ enum StockMovement: string
     case Transfer = 'transfer';
     case Adjustment = 'adjustment';
     case Damage = 'damage';
+    case SampleUse = 'sample_use';
 }

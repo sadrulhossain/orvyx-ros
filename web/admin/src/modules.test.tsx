@@ -79,6 +79,7 @@ describe('settings config', () => {
       'approval_stock_count_role',
       'backup_retention_days',
       'email',
+      'lc_alert_days',
       'phone',
       'site_name',
     ])

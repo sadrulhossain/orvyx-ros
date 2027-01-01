@@ -40,6 +40,9 @@ return [
         // Backups (App\Support\Backups): days of backups to keep. The folder is BACKUP_PATH (config/backup.php).
         'backup_retention_days' => ['type' => 'integer', 'default' => 14, 'rules' => ['required', 'integer', 'min:1', 'max:3650']],
 
+        // Letters of credit: warn this many days before the shipment deadline.
+        'lc_alert_days' => ['type' => 'integer', 'default' => 7, 'rules' => ['required', 'integer', 'min:0', 'max:365']],
+
         // The factory floor (licence: production).
         // Support people added to a line as a share of its operators (percent, rounded up), and supervisors per line.
         'manpower_rules' => [

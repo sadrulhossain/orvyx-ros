@@ -15,6 +15,7 @@ interface PurchaseOrder {
   number: string
   supplier: string
   requisition_id: number | null
+  order_id: number | null
   requisition: string | null
   order: string | null
   order_date: string
@@ -27,8 +28,10 @@ interface PurchaseOrder {
   next_statuses: string[]
   decided_by: string | null
   total_amount: number
-  lines: { id: number; material_id: number; material: string; material_code: string; unit: string; certification_id: number | null; certification: string | null; quantity: string; unit_price: number; received: string; pending: string; outstanding: string; amount: number }[]
+  lines: { id: number; material_id: number; material: string; material_code: string; unit: string; certification_id: number | null; certification: string | null; colour_id: number | null; colour: string | null; quantity: string; unit_price: number; received: string; pending: string; outstanding: string; amount: number }[]
   deliveries: { id: number; number: string; received_date: string; status: string }[]
+  colour_approval: boolean
+  blocked: string[]
 }
 
 export function PurchaseOrderPage() {
@@ -37,6 +40,7 @@ export function PurchaseOrderPage() {
   const { record, run } = useRecord<PurchaseOrder>(`/v1/purchase-orders/${id}`)
   const materials = useOptions('materials')
   const certifications = useOptions('certifications')
+  const colours = useOptions('colours', can('colours.view'))
   const [printing, setPrinting] = useState(false)
 
   if (record.isError) return <p role="alert" className="text-danger">Could not load the purchase order.</p>
@@ -90,19 +94,34 @@ export function PurchaseOrderPage() {
         {po.note ? ` · ${po.note}` : ''}
       </PageHeader>
 
+      {po.blocked.length > 0 && (
+        <div role="alert" className="card space-y-1 p-3 text-danger">
+          <p className="font-semibold">This purchase order is blocked until the buyer approves the colours.</p>
+          {po.blocked.map((why) => (
+            <p key={why}>{why}</p>
+          ))}
+          {can('sampling.view') && (
+            <Link className="text-link underline" to={`/sampling/${po.order_id}`}>
+              Samples of the order
+            </Link>
+          )}
+        </div>
+      )}
+
       {editing ? (
         <LineGrid
           key={JSON.stringify(po.lines)}
           columns={[
             { name: 'material_id', label: 'Material', options: materials },
             { name: 'certification_id', label: 'Certification', options: certifications, blank: 'None' },
+            ...(po.colour_approval ? [{ name: 'colour_id', label: 'Colour', options: colours, blank: 'Every colour' }] : []),
             { name: 'quantity', label: 'Quantity (stock unit)' },
             { name: 'unit_price', label: `Price per unit (${po.currency})` },
           ]}
-          initial={po.lines.map((l) => ({ material_id: String(l.material_id), certification_id: String(l.certification_id ?? ''), quantity: qty(l.quantity), unit_price: fromMoney(l.unit_price) }))}
+          initial={po.lines.map((l) => ({ material_id: String(l.material_id), certification_id: String(l.certification_id ?? ''), colour_id: String(l.colour_id ?? ''), quantity: qty(l.quantity), unit_price: fromMoney(l.unit_price) }))}
           onSave={(lines) =>
             run(
-              () => api.request('PUT', `/v1/purchase-orders/${po.id}/lines`, { body: { lines: lines.map((l) => ({ ...l, certification_id: l.certification_id || null, unit_price: toMoney(l.unit_price) })) } }),
+              () => api.request('PUT', `/v1/purchase-orders/${po.id}/lines`, { body: { lines: lines.map((l) => ({ ...l, certification_id: l.certification_id || null, colour_id: l.colour_id || null, unit_price: toMoney(l.unit_price) })) } }),
               'Lines saved',
             )
           }
@@ -110,7 +129,7 @@ export function PurchaseOrderPage() {
       ) : (
         <Table
           headers={['Material', 'Certification', 'Ordered', 'Received', 'Waiting', 'Still due', 'Price', 'Amount']}
-          rows={po.lines.map((l) => [`${l.material_code} - ${l.material}`, l.certification ?? '-', `${qty(l.quantity)} ${l.unit}`, qty(l.received), qty(l.pending), qty(l.outstanding), money(l.unit_price, po.currency), money(l.amount, po.currency)])}
+          rows={po.lines.map((l) => [`${l.material_code} - ${l.material}${l.colour ? `, ${l.colour}` : ''}`, l.certification ?? '-', `${qty(l.quantity)} ${l.unit}`, qty(l.received), qty(l.pending), qty(l.outstanding), money(l.unit_price, po.currency), money(l.amount, po.currency)])}
         />
       )}
       <p className="text-right font-semibold">Total: {money(po.total_amount, po.currency)}</p>

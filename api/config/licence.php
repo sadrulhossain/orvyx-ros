@@ -17,6 +17,12 @@ return [
         'production' => (bool) env('LICENCE_PRODUCTION', true),
     ],
 
+    // Modules of the full ROS edition: on only when every module named here is on. Production alone keeps the order's
+    // manual buyer approval.
+    'requires' => [
+        'sampling' => ['inventory', 'production'],
+    ],
+
     // Module => address segments that belong to it, for the routes that are not grouped by licence in routes/api.php.
     'paths' => [
         'inventory' => [
@@ -26,6 +32,7 @@ return [
 
     // Module => the permission groups of config/permissions.php it covers.
     'permissions' => [
+        'sampling' => ['sampling'],
         'inventory' => [
             'suppliers', 'supplier_materials', 'locations', 'requisitions', 'purchase_orders', 'deliveries', 'invoices', 'lots',
             'stock', 'issue_requests', 'issues', 'store_receipts', 'adjustments', 'payments', 'buyer_invoices', 'payment_methods',

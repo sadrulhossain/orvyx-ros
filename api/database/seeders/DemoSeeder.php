@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Enums\ColourRoundStatus;
 use App\Models\Buyer;
 use App\Models\Colour;
 use App\Models\Location;
@@ -20,6 +21,7 @@ use App\Support\Orders;
 use App\Support\Payments;
 use App\Support\Purchasing;
 use App\Support\Receiving;
+use App\Support\Sampling;
 use App\Support\Store;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Auth;
@@ -89,6 +91,14 @@ class DemoSeeder extends Seeder
         Orders::syncLines($order, [['colour_id' => $colour->id, 'size_id' => $size->id, 'quantity' => 3000]]);
         Orders::setStatus($order, 'confirmed');
         app(OrderPlanner::class)->plan($order, ['material_need_by' => $day(20), 'cutting_start' => $day(15)]);
+
+        // The buyer approves each colour of each good before it may be bought.
+        if (Licence::has('sampling')) {
+            foreach ([$jersey, $button] as $good) {
+                $round = Sampling::sendColour($order, ['material_id' => $good->id, 'colour_id' => $colour->id, 'sent_date' => $day(38), 'reference' => 'DEMO-AWB-1']);
+                Sampling::decideColour($round, ['status' => ColourRoundStatus::Approved, 'decided_date' => $day(36)]);
+            }
+        }
 
         $purchase = Purchasing::createOrder(['supplier_id' => $mill->id, 'order_id' => $order->id, 'order_date' => $day(35), 'ownership' => 'own']);
         Purchasing::setLines($purchase, [

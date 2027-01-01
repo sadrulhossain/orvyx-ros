@@ -7,6 +7,12 @@ final class Licence
 {
     public static function has(string $module): bool
     {
+        $needs = config("licence.requires.{$module}");
+
+        if ($needs !== null) {
+            return array_filter((array) $needs, fn (string $m) => ! self::has($m)) === [];
+        }
+
         return (bool) config("licence.enabled.{$module}");
     }
 

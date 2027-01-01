@@ -47,6 +47,10 @@ final class Purchasing
     {
         self::assertDraft($document);
 
+        if ($document instanceof PurchaseOrder && ($blocked = Sampling::blocked($document->order, $lines)) !== []) {
+            throw ValidationException::withMessages(collect($blocked)->mapWithKeys(fn (string $why, int $i) => ["lines.{$i}.material_id" => $why])->all());
+        }
+
         DB::transaction(function () use ($document, $lines): void {
             $document->lines()->get()->each->delete();
 
@@ -112,6 +116,10 @@ final class Purchasing
 
     public static function moveOrder(PurchaseOrder $order, string $to): void
     {
+        if (in_array($to, [PurchaseOrderStatus::Submitted->value, PurchaseOrderStatus::Approved->value], true)) {
+            Sampling::assertPurchasable($order);
+        }
+
         if ($to === PurchaseOrderStatus::Submitted->value && $order->lines()->doesntExist()) {
             throw ValidationException::withMessages(['status' => 'Add at least one line before submitting.']);
         }

@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Models\Line;
 use App\Models\LineStaff;
+use App\Models\Order;
 use App\Models\User;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -48,6 +49,16 @@ class Alerts
         foreach ($this->planner->shortages($today) as $short) {
             $tell($buyers, "shortage:{$short->order_id}:{$short->material_id}:{$short->need_by}", 'alert.shortage',
                 ['order' => $short->order_number, 'material' => $short->material, 'quantity' => "{$short->short} {$short->unit}", 'date' => $short->need_by], '/shortages');
+        }
+
+        if (Licence::has('sampling')) {
+            $watchers = User::query()->whereNull('suspended_at')->get()->filter(fn (User $u) => $u->can('sampling.lc'));
+
+            foreach (Sampling::dueCredits() as $credit) {
+                $date = $credit->getAttribute('shipment_deadline')->format('Y-m-d');
+                $tell($watchers, "lc:{$credit->id}:{$date}", 'alert.lc_deadline',
+                    ['lc' => (string) $credit->getAttribute('number'), 'order' => (string) Order::query()->find($credit->getAttribute('order_id'))?->getAttribute('number'), 'date' => $date], "/sampling/{$credit->getAttribute('order_id')}");
+            }
         }
 
         return $new;

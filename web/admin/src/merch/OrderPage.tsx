@@ -94,6 +94,11 @@ export function OrderPage() {
             {o.delivery_date ? ` · delivery ${o.delivery_date}` : ''} · <strong>{statusLabel(o.status)}</strong>
           </p>
         </div>
+        {can('sampling.view') && (
+          <Link to={`/sampling/${o.id}`} className="btn btn-secondary">
+            Samples and LC
+          </Link>
+        )}
         {can('orders.update') && (
           <div className="flex flex-wrap gap-2">
             {can('cutting.view') && ['planned', 'in_production'].includes(o.status) && (
