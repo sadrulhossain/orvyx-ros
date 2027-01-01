@@ -294,6 +294,7 @@ Route::prefix('v1')->group(function (): void {
         Route::patch('material-samples/{sample}', [SamplingController::class, 'receive'])->middleware('can:sampling.receive');
         Route::post('orders/{order}/colour-rounds', [SamplingController::class, 'sendColour'])->middleware('can:sampling.decide');
         Route::patch('colour-rounds/{round}', [SamplingController::class, 'decideColour'])->middleware('can:sampling.decide');
+        Route::patch('colour-rounds/{round}/sample', [SamplingController::class, 'chooseSample'])->middleware('can:sampling.decide');
         Route::post('orders/{order}/size-samples', [SamplingController::class, 'sizeSample'])->middleware('can:sampling.offers');
         Route::patch('size-samples/{sample}/making', [SamplingController::class, 'making'])->middleware('can:sampling.make');
         Route::patch('size-samples/{sample}/buyer', [SamplingController::class, 'buyer'])->middleware('can:sampling.decide');

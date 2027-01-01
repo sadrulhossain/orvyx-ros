@@ -4442,6 +4442,23 @@ export interface paths {
         patch: operations["sampling.decideColour"];
         trace?: never;
     };
+    "/v1/sampling/colour-rounds/{round}/sample": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Mark which supplier's sample the buyer approved */
+        patch: operations["sampling.chooseSample"];
+        trace?: never;
+    };
     "/v1/sampling/orders/{order}/size-samples": {
         parameters: {
             query?: never;
@@ -19928,6 +19945,71 @@ export interface operations {
                     /** Format: date */
                     decided_date: string;
                     comments?: string | null;
+                    material_sample_id?: number | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            order: {
+                                id: number;
+                                number: unknown;
+                                buyer: string;
+                                open: boolean;
+                                colour_approval_required: boolean;
+                                goods_received: boolean;
+                                approval: {
+                                    date: string;
+                                    reference: unknown;
+                                    by: unknown;
+                                } | null;
+                            };
+                            sizes: {
+                                id: number;
+                                code: string | "";
+                            }[];
+                            goods: {
+                                material_id: string;
+                                code: string;
+                                name: string;
+                                unit_id: string;
+                                offers: string[];
+                                colours: unknown[];
+                            }[];
+                            size_samples: string[];
+                            fabric_stock: Record<string, never>[];
+                            credits: string[];
+                            deliveries: string[];
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "sampling.chooseSample": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The round ID */
+                round: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    material_sample_id: number;
                 };
             };
         };

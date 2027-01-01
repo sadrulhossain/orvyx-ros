@@ -118,7 +118,7 @@ A good can be bought only in colours the buyer has approved. For each good:
 | Add offer | purchase officer | Supplier, price per stock unit (220 for fabric), currency BDT, lead time 7 days |
 | Request sample (optional) | merchandiser | Quantity 5, unit yd, requested date; press **Received** when it arrives |
 | Send to buyer | merchandiser | Sent date and courier reference `SMPL-1` |
-| Buyer's decision | merchandiser | Approved, or Returned with the buyer's comments (then send again) |
+| Buyer's decision | merchandiser | Approved (and which received sample, if any), or Returned with the buyer's comments (then send again) |
 
 After the goods are checked in (step 6): **Request size sample** (merchandiser: size S, 1 piece), **Start making** (line supervisor), **Issue fabric** (storekeeper: 1 yd), **Mark ready**, **Send to buyer** and **Buyer's answer** (merchandiser). A returned sample needs a new request, which is the next round. Letters of credit are for goods from abroad, so this local order has none.
 

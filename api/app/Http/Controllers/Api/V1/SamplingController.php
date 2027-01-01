@@ -141,7 +141,20 @@ class SamplingController extends Controller
             'status' => ['required', Rule::in([ColourRoundStatus::Approved->value, ColourRoundStatus::Returned->value])],
             'decided_date' => self::DATE,
             'comments' => ['nullable', 'required_if:status,'.ColourRoundStatus::Returned->value, 'string', 'max:1000'],
+            'material_sample_id' => ['nullable', 'integer'],
         ]));
+
+        return $this->detail($order);
+    }
+
+    /** Mark which supplier's sample the buyer approved */
+    public function chooseSample(Request $request, ColourRound $round): JsonResponse
+    {
+        $order = Order::query()->findOrFail($round->getAttribute('order_id'));
+        Orders::assertOpen($order);
+        /** @var array{material_sample_id: int} $data */
+        $data = $request->validate(['material_sample_id' => ['required', 'integer']]);
+        Sampling::chooseSample($round, (int) $data['material_sample_id']);
 
         return $this->detail($order);
     }
@@ -305,9 +318,10 @@ class SamplingController extends Controller
                     'requests' => $requests->where('material_id', $m->id)->where('colour_id', $colour)->values()->map(fn (MaterialSample $s) => [
                         'id' => $s->id, 'supplier' => $suppliers[$s->getAttribute('supplier_id')] ?? null, 'quantity' => (string) $s->getAttribute('quantity'), 'unit' => $units[$s->getAttribute('unit_id')] ?? '',
                         'requested_date' => $day($s->getAttribute('requested_date')), 'received_date' => $day($s->getAttribute('received_date')),
+                        'approved' => $rounds->contains(fn (ColourRound $r) => $r->getAttribute('material_sample_id') === $s->id),
                     ])->all(),
                     'rounds' => $rounds->where('material_id', $m->id)->where('colour_id', $colour)->values()->map(fn (ColourRound $r) => [
-                        'id' => $r->id, 'sent_date' => $day($r->getAttribute('sent_date')), 'reference' => $r->getAttribute('reference'), 'status' => $r->getAttribute('status')->value,
+                        'id' => $r->id, 'material_sample_id' => $r->getAttribute('material_sample_id'), 'sent_date' => $day($r->getAttribute('sent_date')), 'reference' => $r->getAttribute('reference'), 'status' => $r->getAttribute('status')->value,
                         'decided_date' => $day($r->getAttribute('decided_date')), 'comments' => $r->getAttribute('comments'),
                         'recorded_by' => $users[$r->getAttribute('recorded_by')] ?? null, 'decided_by' => $users[$r->getAttribute('decided_by')] ?? null,
                     ])->all(),

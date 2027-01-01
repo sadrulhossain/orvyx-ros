@@ -32241,11 +32241,236 @@
                                             "null"
                                         ],
                                         "maxLength": 1000
+                                    },
+                                    "material_sample_id": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ]
                                     }
                                 },
                                 "required": [
                                     "status",
                                     "decided_date"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "order": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "integer"
+                                                        },
+                                                        "number": {},
+                                                        "buyer": {
+                                                            "type": "string"
+                                                        },
+                                                        "open": {
+                                                            "type": "boolean"
+                                                        },
+                                                        "colour_approval_required": {
+                                                            "type": "boolean"
+                                                        },
+                                                        "goods_received": {
+                                                            "type": "boolean"
+                                                        },
+                                                        "approval": {
+                                                            "type": [
+                                                                "object",
+                                                                "null"
+                                                            ],
+                                                            "properties": {
+                                                                "date": {
+                                                                    "type": "string"
+                                                                },
+                                                                "reference": {},
+                                                                "by": {}
+                                                            },
+                                                            "required": [
+                                                                "date",
+                                                                "reference",
+                                                                "by"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "number",
+                                                        "buyer",
+                                                        "open",
+                                                        "colour_approval_required",
+                                                        "goods_received",
+                                                        "approval"
+                                                    ]
+                                                },
+                                                "sizes": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "code": {
+                                                                "anyOf": [
+                                                                    {
+                                                                        "type": "string"
+                                                                    },
+                                                                    {
+                                                                        "type": "string",
+                                                                        "enum": [
+                                                                            ""
+                                                                        ]
+                                                                    }
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "code"
+                                                        ]
+                                                    }
+                                                },
+                                                "goods": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "material_id": {
+                                                                "type": "string"
+                                                            },
+                                                            "code": {
+                                                                "type": "string"
+                                                            },
+                                                            "name": {
+                                                                "type": "string"
+                                                            },
+                                                            "unit_id": {
+                                                                "type": "string"
+                                                            },
+                                                            "offers": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "string"
+                                                                }
+                                                            },
+                                                            "colours": {
+                                                                "type": "array",
+                                                                "items": {}
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "material_id",
+                                                            "code",
+                                                            "name",
+                                                            "unit_id",
+                                                            "offers",
+                                                            "colours"
+                                                        ]
+                                                    }
+                                                },
+                                                "size_samples": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "fabric_stock": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object"
+                                                    }
+                                                },
+                                                "credits": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "deliveries": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "order",
+                                                "sizes",
+                                                "goods",
+                                                "size_samples",
+                                                "fabric_stock",
+                                                "credits",
+                                                "deliveries"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/sampling/colour-rounds/{round}/sample": {
+            "patch": {
+                "operationId": "sampling.chooseSample",
+                "summary": "Mark which supplier's sample the buyer approved",
+                "tags": [
+                    "Sampling"
+                ],
+                "parameters": [
+                    {
+                        "name": "round",
+                        "in": "path",
+                        "required": true,
+                        "description": "The round ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "material_sample_id": {
+                                        "type": "integer"
+                                    }
+                                },
+                                "required": [
+                                    "material_sample_id"
                                 ]
                             }
                         }

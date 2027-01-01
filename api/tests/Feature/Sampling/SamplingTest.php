@@ -6,8 +6,10 @@ use App\Models\ColourRound;
 use App\Models\LetterOfCredit;
 use App\Models\Location;
 use App\Models\Lot;
+use App\Models\MaterialSample;
 use App\Models\Order;
 use App\Models\Supplier;
+use App\Models\Unit;
 use App\Models\User;
 use App\Support\Alerts;
 use App\Support\Cutting;
@@ -85,6 +87,30 @@ it('keeps every round of a colour with who recorded it', function () {
         ->and($rounds[0]['comments'])->toBe('Too dark')
         ->and($rounds[0]['recorded_by'])->not->toBeNull()
         ->and(AuditLog::query()->where('auditable_type', 'ColourRound')->count())->toBe(4);
+});
+
+it('marks which supplier sample the buyer approved', function () {
+    $unit = Unit::query()->firstOrFail()->id;
+    $ids = [];
+    foreach (['A', 'B'] as $code) {
+        $supplier = Supplier::query()->create(['code' => $code, 'name' => "Mill {$code}"])->id;
+        $this->postJson("{$this->url}/material-samples", ['material_id' => $this->f['fabric'], 'colour_id' => $this->f['navy'], 'supplier_id' => $supplier, 'quantity' => '5', 'unit_id' => $unit, 'requested_date' => '2026-12-07'])->assertOk();
+        $ids[$code] = MaterialSample::query()->latest('id')->value('id');
+    }
+    $this->postJson("{$this->url}/colour-rounds", ['material_id' => $this->f['fabric'], 'colour_id' => $this->f['navy'], 'sent_date' => '2026-12-08', 'reference' => 'AWB-1'])->assertOk();
+    $round = '/api/v1/sampling/colour-rounds/'.ColourRound::query()->firstOrFail()->id;
+    $approve = ['status' => 'approved', 'decided_date' => '2026-12-10'];
+    $this->patchJson("{$round}/sample", ['material_sample_id' => $ids['A']])->assertUnprocessable();
+    $this->patchJson("/api/v1/sampling/material-samples/{$ids['A']}", ['received_date' => '2026-12-08'])->assertOk();
+
+    // A sample that has arrived must be named, and one that has not cannot be.
+    $this->patchJson($round, $approve)->assertUnprocessable();
+    $this->patchJson($round, $approve + ['material_sample_id' => $ids['B']])->assertUnprocessable();
+    $this->patchJson($round, $approve + ['material_sample_id' => $ids['A']])->assertOk()->assertJsonPath('data.goods.0.colours.0.requests.0.approved', true);
+
+    $this->patchJson("/api/v1/sampling/material-samples/{$ids['B']}", ['received_date' => '2026-12-09'])->assertOk();
+    $this->patchJson("{$round}/sample", ['material_sample_id' => $ids['B']])->assertOk()
+        ->assertJsonPath('data.goods.0.colours.0.requests.0.approved', false)->assertJsonPath('data.goods.0.colours.0.requests.1.approved', true);
 });
 
 it('warns once when a letter of credit reaches the set number of days', function () {

@@ -56,6 +56,10 @@ export function SamplingOrderPage() {
   function colourBlock(good: Good, colour: GoodColour) {
     const last = colour.rounds[colour.rounds.length - 1]
     const of = { material_id: good.material_id, colour_id: colour.colour_id }
+    const samples = colour.requests.filter((r) => r.received_date).map((r) => ({ value: r.id, label: `${r.supplier ?? 'No supplier'}, ${Number(r.quantity)} ${r.unit}, received ${r.received_date}` }))
+    const sampleField = (optional: boolean): Ask[] =>
+      samples.length === 0 ? [] : [{ name: 'material_sample_id', label: optional ? 'Approved sample (needed when approved)' : 'Approved sample', options: samples, initial: samples.length === 1 ? String(samples[0]!.value) : '', optional }]
+    const approvedRound = colour.rounds.find((r) => r.status === 'approved')
 
     return (
       <div key={colour.colour_id} className="space-y-1 border-t border-line pt-2">
@@ -78,13 +82,17 @@ export function SamplingOrderPage() {
             ask(`Buyer's decision on ${colour.name}`, [
               { name: 'status', label: 'Decision', options: [{ value: 'approved', label: 'Approved' }, { value: 'returned', label: 'Returned with comments' }] },
               { name: 'decided_date', label: 'Decided on', type: 'date' },
+              ...sampleField(true),
               { name: 'comments', label: 'Comments (needed when returned)', optional: true },
             ], 'PATCH', `sampling/colour-rounds/${last.id}`), 'pencil')}
+          {approvedRound && samples.length > 0 && action(approvedRound.material_sample_id ? 'Change approved sample' : 'Mark approved sample', 'sampling.decide', () =>
+            ask(`Approved sample of ${good.name}, ${colour.name}`, sampleField(false), 'PATCH', `sampling/colour-rounds/${approvedRound.id}/sample`), 'check')}
         </div>
         {colour.requests.map((r) => (
           <p key={r.id} className="flex flex-wrap items-center gap-2 text-sm">
             Sample {Number(r.quantity)} {r.unit}
             {r.supplier ? ` from ${r.supplier}` : ''}, requested {r.requested_date}, {r.received_date ? `received ${r.received_date}` : 'not received'}
+            {r.approved && <span className="rounded-lg bg-primary-50 px-2 text-primary-700">Buyer approved this sample</span>}
             {!r.received_date && action('Received', 'sampling.receive', () => ask('Sample received', [{ name: 'received_date', label: 'Received on', type: 'date' }], 'PATCH', `sampling/material-samples/${r.id}`), 'check')}
           </p>
         ))}

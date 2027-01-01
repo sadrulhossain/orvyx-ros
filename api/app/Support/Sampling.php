@@ -13,6 +13,7 @@ use App\Models\Delivery;
 use App\Models\LetterOfCredit;
 use App\Models\Lot;
 use App\Models\Material;
+use App\Models\MaterialSample;
 use App\Models\Order;
 use App\Models\PurchaseOrder;
 use App\Models\SizeSample;
@@ -143,7 +144,45 @@ final class Sampling
             throw ValidationException::withMessages(['status' => 'This round is already decided.']);
         }
 
-        $round->update([...$data, 'decided_by' => Station::actorId()]);
+        $sample = null;
+
+        if ($data['status'] === ColourRoundStatus::Approved->value) {
+            $sample = $data['material_sample_id'] ?? null;
+
+            if ($sample === null && self::receivedSamples($round)->exists()) {
+                throw ValidationException::withMessages(['material_sample_id' => 'Choose the sample the buyer approved.']);
+            }
+        }
+
+        if ($sample !== null) {
+            self::assertSample($round, (int) $sample);
+        }
+
+        $round->update([...$data, 'material_sample_id' => $sample, 'decided_by' => Station::actorId()]);
+    }
+
+    /** Mark, or correct, the sample the buyer chose on a colour already approved. */
+    public static function chooseSample(ColourRound $round, int $sample): void
+    {
+        if ($round->getAttribute('status') !== ColourRoundStatus::Approved) {
+            throw ValidationException::withMessages(['material_sample_id' => 'The buyer has not approved this round.']);
+        }
+
+        self::assertSample($round, $sample);
+        $round->update(['material_sample_id' => $sample]);
+    }
+
+    /** @return Builder<MaterialSample> samples of the round's good and colour that have arrived */
+    private static function receivedSamples(ColourRound $round): Builder
+    {
+        return MaterialSample::query()->where($round->only(['order_id', 'material_id', 'colour_id']))->whereNotNull('received_date');
+    }
+
+    private static function assertSample(ColourRound $round, int $sample): void
+    {
+        if (! self::receivedSamples($round)->whereKey($sample)->exists()) {
+            throw ValidationException::withMessages(['material_sample_id' => 'Choose a received sample of this material and colour.']);
+        }
     }
 
     public static function goodsReceived(Order $order): bool

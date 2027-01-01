@@ -25,6 +25,7 @@ export interface Credit {
 
 export interface ColourRound {
   id: number
+  material_sample_id: number | null
   sent_date: string
   reference: string
   status: string
@@ -38,7 +39,7 @@ export interface GoodColour {
   colour_id: number
   name: string
   approved: boolean
-  requests: { id: number; supplier: string | null; quantity: string; unit: string; requested_date: string; received_date: string | null }[]
+  requests: { id: number; supplier: string | null; quantity: string; unit: string; requested_date: string; received_date: string | null; approved: boolean }[]
   rounds: ColourRound[]
 }
 
