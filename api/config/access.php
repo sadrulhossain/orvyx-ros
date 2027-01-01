@@ -20,6 +20,9 @@ return [
         'password' => env('SUPERADMIN_PASSWORD'),
     ],
 
+    // Password of the demonstration users (RoleUsersSeeder). Not used in production.
+    'demo_password' => env('DEMO_USER_PASSWORD'),
+
     /*
     |--------------------------------------------------------------------------
     | First-party admin OAuth client

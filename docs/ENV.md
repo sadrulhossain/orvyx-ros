@@ -28,7 +28,7 @@ each service lists its own `environment:` (no `env_file`). Commit only `*.exampl
 
 `php*` = php, php-queue, php-scheduler.
 
-Read from `api/.env` (not compose; see `api/.env.example`, `config/access.php`): `SUPERADMIN_NAME`, `SUPERADMIN_EMAIL`, `SUPERADMIN_PASSWORD` (seeder skips if empty), `OAUTH_ADMIN_CLIENT_ID` (fixed UUID), `OAUTH_ADMIN_REDIRECT_URI`. Fixed in compose for php*: `CACHE_STORE`, `SESSION_DRIVER`, `QUEUE_CONNECTION` = database, `LOG_CHANNEL` = stderr, `DB_CONNECTION` = mariadb.
+Read from `api/.env` (not compose; see `api/.env.example`, `config/access.php`): `SUPERADMIN_NAME`, `SUPERADMIN_EMAIL`, `SUPERADMIN_PASSWORD` (seeder skips if empty), `DEMO_USER_PASSWORD` (only for the demo users, SAMPLE-ORDER.md), `OAUTH_ADMIN_CLIENT_ID` (fixed UUID), `OAUTH_ADMIN_REDIRECT_URI`. Fixed in compose for php*: `CACHE_STORE`, `SESSION_DRIVER`, `QUEUE_CONNECTION` = database, `LOG_CHANNEL` = stderr, `DB_CONNECTION` = mariadb.
 
 ## Production (docker-compose.prod.yml, `.env.prod`)
 
