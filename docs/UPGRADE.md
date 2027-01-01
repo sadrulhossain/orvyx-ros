@@ -39,6 +39,8 @@ After it, everyone signs in again. Run the jobs still waiting in the old databas
 docker compose -f docker-compose.prod.yml --env-file .env.prod exec php-queue php artisan queue:work database --stop-when-empty
 ```
 
+The `jobs` table is dropped by a later migration only if it is empty then. If it was kept, it is harmless once these jobs have run.
+
 ## Upgrade pinned software
 
 The single source of truth is [VERSIONS.md](VERSIONS.md): a **pin** (what we build against) and a **floor** (never go below). The routine, in a branch:
