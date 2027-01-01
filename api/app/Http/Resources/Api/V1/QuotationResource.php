@@ -42,6 +42,8 @@ class QuotationResource extends JsonResource
             'normal_rate' => $this->normal_rate,
             'profit_amount' => $this->profit_amount === null ? null : Money::toAmount($this->profit_amount),
             'profit_percent' => $this->profit_percent,
+            // The unit price typed in place of a profit; a confirmed quotation has its price in the totals.
+            'final_unit_price' => $this->resource->isDraft() && $this->unit_price !== null ? Money::toAmount($this->unit_price) : null,
             'notes' => $this->notes,
             'batches' => $costing->batches($this->resource),
             'totals' => array_map(fn (int $stored) => Money::toAmount($stored), $totals),

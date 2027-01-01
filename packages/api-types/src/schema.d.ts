@@ -5836,6 +5836,7 @@ export interface components {
             normal_rate: (number | null) | unknown;
             profit_amount: (string | null) | unknown;
             profit_percent: (string | null) | unknown;
+            final_unit_price: (string | null) | unknown;
             notes: (string | null) | unknown;
             batches: string | unknown;
             totals: unknown[] | unknown;
@@ -6036,6 +6037,7 @@ export interface components {
             };
             profit_amount?: number | null;
             profit_percent?: number | null;
+            unit_price?: number | null;
             colours: {
                 colour_id: number;
                 quantity?: number | null;
@@ -6327,7 +6329,7 @@ export interface components {
             }[] | null;
             fabric_quality?: string | null;
             fabric_certification_id?: number | null;
-            supplier_preference?: string | null;
+            preferred_supplier_id?: number | null;
             buttons_front?: number | null;
             buttons_cuff?: number | null;
             pocket_count?: number | null;
@@ -6420,7 +6422,7 @@ export interface components {
             fabric_composition: unknown[];
             fabric_quality: string | null;
             fabric_certification_id: number | null;
-            supplier_preference: string | null;
+            preferred_supplier_id: number | null;
             buttons_front: number | null;
             buttons_cuff: number | null;
             pocket_count: number | null;
@@ -6739,7 +6741,7 @@ export interface components {
             }[] | null;
             fabric_quality?: string | null;
             fabric_certification_id?: number | null;
-            supplier_preference?: string | null;
+            preferred_supplier_id?: number | null;
             buttons_front?: number | null;
             buttons_cuff?: number | null;
             pocket_count?: number | null;

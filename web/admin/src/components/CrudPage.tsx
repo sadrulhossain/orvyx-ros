@@ -57,6 +57,8 @@ export interface CrudField {
   orGeneral?: boolean
   /** Starting value on create. */
   initial?: unknown
+  /** Fields next to each other with the same row name are shown three to a line. */
+  row?: string
 }
 
 /**
@@ -313,6 +315,18 @@ export function CrudPage({ config }: { config: CrudConfig }) {
   )
 }
 
+/** Neighbouring fields of one row name together; every other field on its own. */
+function inRows(fields: CrudField[]): CrudField[][] {
+  const groups: CrudField[][] = []
+  for (const f of fields) {
+    const last = groups[groups.length - 1]
+    if (f.row && last?.[0]!.row === f.row) last.push(f)
+    else groups.push([f])
+  }
+
+  return groups
+}
+
 export function CrudForm({ config, row, onDone, onCancel }: { config: CrudConfig; row: Row | null; onDone: () => void; onCancel: () => void }) {
   const queryClient = useQueryClient()
   const [values, setValues] = useState<Record<string, unknown>>(() => {
@@ -357,9 +371,17 @@ export function CrudForm({ config, row, onDone, onCancel }: { config: CrudConfig
         save.mutate()
       }}
     >
-      {visible.map((f) => (
-        <OptionsField key={f.name} field={f} value={values[f.name]} error={errors[f.name]} onChange={(v) => set(f.name, v)} />
-      ))}
+      {inRows(visible).map((group) => {
+        const inputs = group.map((f) => <OptionsField key={f.name} field={f} value={values[f.name]} error={errors[f.name]} onChange={(v) => set(f.name, v)} />)
+
+        return group[0]!.row ? (
+          <div key={group[0]!.name} className="grid items-start gap-3 sm:grid-cols-3">
+            {inputs}
+          </div>
+        ) : (
+          inputs
+        )
+      })}
       {config.image &&
         (row ? (
           <ImagePanel endpoint={`${config.endpoint}/${row.id}/image`} image={row.image as { url: string } | null | undefined} onChange={() => void queryClient.invalidateQueries({ queryKey: ['crud', config.endpoint] })} />

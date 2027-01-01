@@ -144,10 +144,13 @@ class Costing
         $lines = $quotation->lines()->get(['kind', 'amount']);
         $goods = (int) $lines->whereIn('kind', ['goods', 'lump'])->sum('amount');
         $manufacturing = (int) $lines->where('kind', 'cost')->sum('amount');
-        $profit = $quotation->profit_percent !== null
-            ? BigDecimal::of($quotation->profit_percent)->multipliedBy($goods + $manufacturing)->dividedBy(100, 0, RoundingMode::HalfUp)->toInt()
-            : (int) $quotation->profit_amount;
-        $price = $quotation->batch_price ?? $goods + $manufacturing + $profit;
+        $cost = $goods + $manufacturing;
+        // A unit price typed on a draft is kept, and the profit is what it leaves over the costs.
+        $typed = $quotation->isDraft() && $quotation->unit_price !== null ? $quotation->unit_price * $batch : null;
+        $profit = $typed !== null ? $typed - $cost : ($quotation->profit_percent !== null
+            ? BigDecimal::of($quotation->profit_percent)->multipliedBy($cost)->dividedBy(100, 0, RoundingMode::HalfUp)->toInt()
+            : (int) $quotation->profit_amount);
+        $price = $quotation->batch_price ?? $cost + $profit;
         $step = Money::toStored((string) config('quotations.price_step'));
         // Rounded up from the exact batch price, so the unit price is never rounded twice.
         $quoted = $quotation->unit_price ?? BigDecimal::of($price)->dividedBy($batch * $step, 0, RoundingMode::Up)->toInt() * $step;

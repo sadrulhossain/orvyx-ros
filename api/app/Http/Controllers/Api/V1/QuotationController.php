@@ -120,6 +120,7 @@ class QuotationController extends Controller
             $quotation->update([
                 'profit_amount' => isset($data['profit_amount']) ? Money::toStored((string) $data['profit_amount']) : null,
                 'profit_percent' => $data['profit_percent'] ?? null,
+                'unit_price' => isset($data['unit_price']) ? Money::toStored((string) $data['unit_price']) : null,
                 'colours' => array_map(fn (array $c) => ['colour_id' => (int) $c['colour_id'], 'quantity' => isset($c['quantity']) ? (int) $c['quantity'] : null], $data['colours']),
                 'size_ratio' => $ratio,
             ]);
@@ -201,6 +202,11 @@ class QuotationController extends Controller
             $order->forceFill(['status' => OrderStatus::Confirmed->value, 'unit_price' => $totals['quoted_unit_price'], 'production_days' => $locked->production_days])->save();
             SyncLines::sync($order->lines(), $breakdown, ['colour_id', 'size_id']);
             Orders::copyBom($order);
+
+            // A typed price leaves its profit on the record, so the confirmed sheet still adds up.
+            if ($locked->unit_price !== null) {
+                $locked->fill(['profit_amount' => $totals['profit'], 'profit_percent' => null]);
+            }
 
             $locked->update([
                 'status' => QuotationStatus::Confirmed->value,

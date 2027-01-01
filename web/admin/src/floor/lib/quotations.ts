@@ -37,6 +37,7 @@ export interface Quotation {
   normal_rate: number | null
   profit_amount: string | null
   profit_percent: string | null
+  final_unit_price: string | null
   notes: string | null
   batches: number
   totals: Totals

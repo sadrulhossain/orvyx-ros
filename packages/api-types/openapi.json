@@ -39245,6 +39245,18 @@
                             {}
                         ]
                     },
+                    "final_unit_price": {
+                        "anyOf": [
+                            {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "description": "The unit price typed in place of a profit; a confirmed quotation has its price in the totals."
+                            },
+                            {}
+                        ]
+                    },
                     "notes": {
                         "anyOf": [
                             {
@@ -39380,6 +39392,7 @@
                     "normal_rate",
                     "profit_amount",
                     "profit_percent",
+                    "final_unit_price",
                     "notes",
                     "batches",
                     "totals",
@@ -40115,6 +40128,12 @@
                         ]
                     },
                     "profit_percent": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "unit_price": {
                         "type": [
                             "number",
                             "null"
@@ -41291,12 +41310,11 @@
                             "null"
                         ]
                     },
-                    "supplier_preference": {
+                    "preferred_supplier_id": {
                         "type": [
-                            "string",
+                            "integer",
                             "null"
-                        ],
-                        "maxLength": 150
+                        ]
                     },
                     "buttons_front": {
                         "type": [
@@ -41715,9 +41733,9 @@
                             "null"
                         ]
                     },
-                    "supplier_preference": {
+                    "preferred_supplier_id": {
                         "type": [
-                            "string",
+                            "integer",
                             "null"
                         ]
                     },
@@ -41770,7 +41788,7 @@
                     "fabric_composition",
                     "fabric_quality",
                     "fabric_certification_id",
-                    "supplier_preference",
+                    "preferred_supplier_id",
                     "buttons_front",
                     "buttons_cuff",
                     "pocket_count",
@@ -43111,12 +43129,11 @@
                             "null"
                         ]
                     },
-                    "supplier_preference": {
+                    "preferred_supplier_id": {
                         "type": [
-                            "string",
+                            "integer",
                             "null"
-                        ],
-                        "maxLength": 150
+                        ]
                     },
                     "buttons_front": {
                         "type": [
