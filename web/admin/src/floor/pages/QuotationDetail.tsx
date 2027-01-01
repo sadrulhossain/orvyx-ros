@@ -119,7 +119,7 @@ export function QuotationDetailPage() {
         <QuotationSuggestion quotationId={q.id} />
       </Section>
 
-      <SheetEditor key={JSON.stringify([q.goods, q.lumps, q.costs, q.colours, q.size_ratio, q.profit_amount, q.profit_percent, editable])} quotation={q} editable={editable} />
+      <SheetEditor key={JSON.stringify([q.goods, q.lumps, q.costs, q.colours, q.size_ratio, q.profit_amount, q.profit_percent, q.final_unit_price, editable])} quotation={q} editable={editable} />
 
       <Section title="Breakdown">
         <BreakdownTable rows={q.breakdown} cell={`${td} border border-line text-left`} />

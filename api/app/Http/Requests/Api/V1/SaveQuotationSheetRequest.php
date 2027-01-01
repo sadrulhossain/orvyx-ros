@@ -32,6 +32,7 @@ class SaveQuotationSheetRequest extends FormRequest
             'costs.*' => ['nullable', ...self::MONEY],
             'profit_amount' => ['nullable', 'prohibits:profit_percent', ...self::MONEY],
             'profit_percent' => ['nullable', 'numeric', 'between:0,1000', 'decimal:0,2'],
+            'unit_price' => ['nullable', 'prohibits:profit_amount,profit_percent', 'numeric', 'gt:0', 'lt:1000000', 'decimal:0,4'],
             'colours' => ['present', 'array', 'max:50'],
             'colours.*.colour_id' => ['required', 'integer', 'distinct', 'exists:colours,id'],
             'colours.*.quantity' => ['nullable', 'integer', 'min:1', 'max:10000000'],

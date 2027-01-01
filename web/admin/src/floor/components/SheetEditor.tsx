@@ -14,6 +14,7 @@ export function SheetEditor({ quotation, editable }: { quotation: Quotation; edi
   const [costs, setCosts] = useState<Record<string, string>>(() => Object.fromEntries(quotation.costs.map((c) => [c.key, trim(c.amount)])))
   const [profitType, setProfitType] = useState(quotation.profit_percent !== null ? 'percent' : 'amount')
   const [profit, setProfit] = useState(quotation.profit_percent ?? (quotation.profit_amount === null ? '' : trim(quotation.profit_amount)))
+  const [finalPrice, setFinalPrice] = useState(quotation.final_unit_price === null ? '' : trim(quotation.final_unit_price))
   const [chosen, setChosen] = useState(() => quotation.colours.map((c) => ({ colour_id: c.colour_id, quantity: c.quantity === null ? '' : String(c.quantity) })))
   const [ratio, setRatio] = useState<Record<number, string>>(() => Object.fromEntries(quotation.size_ratio.map((r) => [r.size_id, String(r.pieces)])))
 
@@ -28,8 +29,9 @@ export function SheetEditor({ quotation, editable }: { quotation: Quotation; edi
           goods: goods.map((g) => ({ material_id: g.material_id, description: g.description, unit_label: g.unit_label || null, quantity: g.quantity, unit_price: g.unit_price || '0' })),
           lumps: lumps.map((l) => ({ description: l.description, amount: l.amount || '0' })),
           costs: Object.fromEntries(Object.entries(costs).map(([k, v]) => [k, v || '0'])),
-          profit_amount: profitType === 'amount' && profit !== '' ? profit : null,
-          profit_percent: profitType === 'percent' && profit !== '' ? profit : null,
+          unit_price: finalPrice || null,
+          profit_amount: finalPrice === '' && profitType === 'amount' && profit !== '' ? profit : null,
+          profit_percent: finalPrice === '' && profitType === 'percent' && profit !== '' ? profit : null,
           colours: chosen.map((c) => ({ colour_id: c.colour_id, quantity: c.quantity === '' ? null : Number(c.quantity) })),
           size_ratio: Object.entries(ratio).filter(([, v]) => Number(v) > 0).map(([size_id, v]) => ({ size_id: Number(size_id), pieces: Number(v) })),
         } as never,
@@ -133,9 +135,21 @@ export function SheetEditor({ quotation, editable }: { quotation: Quotation; edi
               <option value="percent">Percent</option>
             </select>
           </label>
-          {number('Profit', profit, setProfit)}
+          {number('Profit', profit, (v) => {
+            setProfit(v)
+            setFinalPrice('')
+          })}
+          <label className="block">
+            <span className="block text-sm text-ink-muted">Final unit price ({quotation.currency})</span>
+            {number('Final unit price', finalPrice, (v) => {
+              setFinalPrice(v)
+              setProfit('')
+            })}
+          </label>
         </div>
-        <p className="text-sm text-ink-muted">Profit is lowered when lines are idle.</p>
+        <p className="text-sm text-ink-muted">
+          Type a final unit price to set the price yourself: the profit becomes what is left over the costs. Leave it empty to price from the profit. Profit is lowered when lines are idle.
+        </p>
       </Section>
 
       <Section title="Colours and size ratio">

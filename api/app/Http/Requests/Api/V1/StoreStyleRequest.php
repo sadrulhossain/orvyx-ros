@@ -40,7 +40,7 @@ class StoreStyleRequest extends FormRequest
             'fabric_composition.*.percent' => ['required', 'numeric', 'decimal:0,2', 'gt:0', 'max:100'],
             'fabric_quality' => ['nullable', 'string', 'max:100'],
             'fabric_certification_id' => ['nullable', 'integer', 'exists:certifications,id'],
-            'supplier_preference' => ['nullable', 'string', 'max:150'],
+            'preferred_supplier_id' => ['nullable', 'integer', 'exists:suppliers,id'],
             'buttons_front' => ['nullable', 'integer', 'between:0,100'],
             'buttons_cuff' => ['nullable', 'integer', 'between:0,100'],
             'pocket_count' => ['nullable', 'integer', 'between:0,100'],

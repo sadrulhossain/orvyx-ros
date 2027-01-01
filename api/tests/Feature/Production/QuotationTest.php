@@ -100,3 +100,27 @@ it('seeds its menu entry idempotently', function () {
 
     expect(DB::table('menus')->where('permission_name', 'quotations.view')->count())->toBe(1);
 });
+
+it('keeps a typed unit price and works the profit out from it', function () {
+    actingAsRole('merchandiser', QUOTE_PERMISSIONS);
+    $id = newQuotation($this);
+    $url = "/api/v1/quotations/{$id}/sheet";
+    $typed = exampleSheet($this, ['profit_amount' => null, 'unit_price' => '9.75']);
+
+    $data = $this->putJson($url, $typed)->assertOk()->json('data');
+    $totals = $data['totals'];
+
+    expect($data['final_unit_price'])->toBe('9.7500')
+        ->and($totals['quoted_unit_price'])->toBe('9.7500')
+        ->and($totals['batch_price'])->toBe('117.0000')
+        ->and((float) $totals['profit'])->toBe(117 - (float) $totals['goods'] - (float) $totals['manufacturing']);
+
+    $this->putJson($url, [...$typed, 'profit_percent' => '5'])->assertUnprocessable()->assertJsonPath('error.details.unit_price.0', fn ($message) => $message !== null);
+
+    $confirmed = $this->postJson("/api/v1/quotations/{$id}/confirm", ['number' => 'ORD-PRICE', 'order_date' => '2027-01-01', 'delivery_date' => '2027-02-01'])->assertOk()->json('data');
+
+    expect($confirmed['final_unit_price'])->toBeNull()
+        ->and($confirmed['profit_amount'])->toBe($totals['profit'])
+        ->and($confirmed['totals']['profit'])->toBe($totals['profit'])
+        ->and(Order::query()->where('number', 'ORD-PRICE')->value('unit_price'))->toBe(97500);
+});

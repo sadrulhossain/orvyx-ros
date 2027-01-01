@@ -27,7 +27,7 @@ class StyleResource extends JsonResource
             'fabric_composition' => $this->fabric_composition ?? [],
             'fabric_quality' => $this->fabric_quality,
             'fabric_certification_id' => $this->fabric_certification_id,
-            'supplier_preference' => $this->supplier_preference,
+            'preferred_supplier_id' => $this->preferred_supplier_id,
             'buttons_front' => $this->buttons_front,
             'buttons_cuff' => $this->buttons_cuff,
             'pocket_count' => $this->pocket_count,

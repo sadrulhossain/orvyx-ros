@@ -49,7 +49,9 @@ Buyers, suppliers, materials, colours, sizes and lines come from the demo master
 | Buyer | Northwind Apparel (demo) | who orders it |
 | Garment type | Woven shirt | decides the production stages |
 
-Leave the rest empty. **Bill of materials** = what one shirt uses:
+The rest is optional. Fabric quality is how the fabric is made ("poplin, 40s x 40s yarn, 120 GSM"); the three label fields are short words on which label goes where ("Woven brand label, back neck"), not quantities (those are in the bill of materials). Preferred supplier is picked from your suppliers.
+
+**Bill of materials** = what one shirt uses:
 | Material | Consumption (per piece) | Wastage % |
 |----------|-------------------------|-----------|
 | FAB-004 poplin (yd) | 1.75 | 3 |
@@ -86,7 +88,7 @@ Open it and fill the cost sheet. **All amounts are for one batch of 12 shirts**,
 | Colour, quantity | Navy, 120 |
 | Size ratio S, M, L, XL | 2, 4, 4, 2 (must add up to 12) |
 
-**Save cost sheet**: the quoted price is 570.70 a shirt. Then **Confirm as order**:
+**Save cost sheet**: the quoted price is 570.70 a shirt. To quote a different price, type it in **Final unit price** and save: the profit becomes what that price leaves over the costs. Then **Confirm as order**:
 | Field | Type |
 |-------|------|
 | Order number | `SAMPLE-1001` |

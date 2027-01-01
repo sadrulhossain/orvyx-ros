@@ -49,5 +49,6 @@ Tick a phase only when it is finished and committed. Each phase has its own bran
 | [x] | RS29 | Backed enums in the API for statuses and other repeated keys | 1 | `feature/phase-rs29-enums` |
 | [x] | RS30 | Cache, sessions and queue on Redis | 1 | `feature/phase-rs30-redis` |
 | [x] | RS31 | Demo user for every role, one complete sample order, field-by-field guide | 0.5 | `feature/phase-rs31-demo-accounts-order-cycle` |
+| [ ] | RS32 | Feedback: supplier dropdown and short fields on the style, editable final unit price on the quotation | 0.5 | `feature/phase-rs32-style-quotation-feedback` |
 
 Before RI2: collect blank factory forms (requisition slip, challan, GRN, invoice).
